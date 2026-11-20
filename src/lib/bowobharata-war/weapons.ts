@@ -153,9 +153,10 @@ const near: number[] = [];
 
 /**
  * Moves every arrow one step of `dt`, cut short at the end of its life, along its exact ballistic path, and ends it
- * on its first hit along that step, on reaching the ground, or when its life is spent. A unit takes 1 (`hit`, or `defeated` when it falls). A vulnerable boss takes 1
- * (`boss-hit`) off `boss.hp`; one that is not vulnerable stops the arrow and takes nothing. Only the rider's height
- * band stops an arrow, so arrows below it fly past the animals. Mutates `arrows`, `units` and `boss` in place.
+ * on its first hit along that step, on reaching the ground, or when its life is spent. A unit takes 1 (`hit`, or
+ * `defeated` when it falls). A vulnerable boss takes 1 (`boss-hit`) off `boss.hp`; one that is not vulnerable stops the
+ * arrow and takes nothing. Only the rider's height band stops an arrow, so arrows below it fly past the animals. Mutates
+ * `arrows`, `units` and `boss` in place.
  */
 export function stepArrows(
   arrows: Arrow[], units: Unit[], grid: Grid, boss: Boss | null, bossVulnerable: boolean, dt: number, ev: (e: ArrowEvent) => void,
@@ -210,7 +211,7 @@ export function stepArrows(
     a.x = to.x;
     a.z = to.z;
     a.life -= step;
-    if (a.y <= groundHeight(a.x, a.z) || a.life <= EPS) continue;
+    if (a.y <= groundHeight(a.x, a.z) || !(a.life > EPS)) continue;
     arrows[w++] = a;
   }
   arrows.length = w;

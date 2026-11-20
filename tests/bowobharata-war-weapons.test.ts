@@ -451,7 +451,7 @@ describe('the Brahmastra and the Chakra on units', () => {
     const spots = [
       [half - 1, R - 1], [-(half - 1), R - 1], [0, R - 1], [0, 2],
       [half + 1, 30], [-(half + 1), 30], [0, R + 1], [180, 10],
-      // Near the range edge: outside the cone at range − 1 m, inside it at range + 1 m.
+      // Near the range edge, all excluded: outside the cone at range − 1 m, in the cone but beyond range at range + 1 m.
       [half + 1, R - 1], [-(half + 1), R - 1], [half - 1, R + 1], [-(half - 1), R + 1],
     ] as const;
     const units = spots.map(([deg, d], i) => {
@@ -492,6 +492,8 @@ describe('the ultimates on a boss', () => {
     expect(ultimateOnBoss(boss(0, 0, { hp: 30, max: 100 }), 0.35)).toBe(1);
     expect(ultimateOnBoss(boss(0, 0, { hp: 30, max: 30 }), 0.35)).toBeCloseTo(19.5, 12);
     expect(ultimateOnBoss(boss(0, 0, { hp: 40, max: 100 }), NaN)).toBe(40);
+    // Just above 1 (day 14's 10.5 hp reaches 1.5 by arrows): the ultimate still takes it to exactly 1.
+    for (const hp of [1.0000001, 1.2, 1.5]) for (const f of [0.25, 0.35, 1, 5]) expect(ultimateOnBoss(boss(0, 0, { hp, max: 30 }), f)).toBe(1);
     expect(ultimateOnBoss(boss(0, 0, { hp: 40, max: 100 }), -1)).toBe(40);
   });
 
