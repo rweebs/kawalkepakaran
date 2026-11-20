@@ -76,6 +76,11 @@ describe('spawnWave', () => {
     const mixed = kinds({ foot: 1, archer: NaN, shield: 1 });
     expect(mixed).toHaveLength(30);
     expect(mixed.filter((k) => k === 'shield')).toHaveLength(15);
+    // Shares that are not whole numbers still sum to size (the largest remainders take the spare unit).
+    const odd = spawnWave(31, { x: 0, z: 0 }, 0, 7, 0, { foot: 1, archer: NaN, shield: 1 }).units.map((u) => u.kind);
+    expect(odd).toHaveLength(31);
+    expect(odd.filter((k) => k === 'shield')).toHaveLength(16);
+    expect(odd.filter((k) => k === 'foot')).toHaveLength(15);
   });
 });
 
@@ -201,6 +206,12 @@ describe('stepUnits: archers and arrows', () => {
     bad.arrows.push({ x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, life: 3, tele: -0.3, dmg: 5 });
     stepUnits(units, parked(), H, bad);
     expect(bad.arrows[0].tele).toBe(0);
+    // The 1e-9 snap: a remainder under it is 0, one over it is not.
+    const snap = freshOut();
+    snap.arrows.push({ x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, life: 3, tele: 0.5 + 5e-10, dmg: 5 }, { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, life: 3, tele: 0.5 + 5e-9, dmg: 5 });
+    stepUnits(units, parked(), 0.5, snap);
+    expect(snap.arrows[0].tele).toBe(0);
+    expect(snap.arrows[1].tele).toBeGreaterThan(0);
   });
 
   /**
@@ -251,7 +262,8 @@ describe('stepUnits: archers and arrows', () => {
       const out = freshOut();
       stepUnits(units, car, H, out);
       expect(out.arrows[0].y).toBeCloseTo(groundHeight(units[0].x, units[0].z) + 1.4, 9);
-      expect(miss(out.arrows[0], car)).toBeLessThan(WAR.enemyArrow.hitR);
+      // The real error is the Euler step's floor (about 0.2 m); hitR (1.6) would let a half-applied terrain correction pass.
+      expect(miss(out.arrows[0], car)).toBeLessThan(0.5);
     }
   });
 });
@@ -325,17 +337,19 @@ describe('hitUnit, liveCount and prune', () => {
     const mid = hullMid(car);
     // Unit 0 stands 10 m beyond the stand-off, where a live unit would advance; unit 2 stands in reach, where a live
     // unit would strike.
-    const units = [unit('foot', mid.x, mid.z + 14.95, 0), unit('foot', 0, 40, 1), unit('foot', mid.x, mid.z - 4.95, 2)];
+    const units = [unit('foot', mid.x, mid.z + 14.95, 0), unit('foot', 0, 40, 1), unit('foot', mid.x, mid.z - 4.95, 2), unit('archer', 0, 30, 3)];
     hitUnit(units[0], 1);
     hitUnit(units[2], 1);
+    hitUnit(units[3], 1);
     const at = { x: units[0].x, z: units[0].z };
     const out = freshOut();
     expect(liveCount(units)).toBe(1);
     for (let k = 0; k < 89; k++) stepUnits(units, car, H, out);
     prune(units);
-    expect(units.map((u) => u.id)).toEqual([0, 1, 2]);
+    expect(units.map((u) => u.id)).toEqual([0, 1, 2, 3]);
     expect({ x: units[0].x, z: units[0].z }).toEqual(at);
     expect(out.damage).toBe(0);
+    expect(out.arrows).toHaveLength(0); // a fallen archer in range makes no arrow
     stepUnits(units, car, H, out);
     prune(units);
     expect(units.map((u) => u.id)).toEqual([1]);
@@ -365,7 +379,7 @@ describe('buildGrid', () => {
   });
 
   it('a unit off the map (NaN or infinite) is never indexed and hides no good unit', () => {
-    const units = [unit('foot', NaN, 0, 0), unit('foot', 1, 1, 1), unit('foot', Infinity, 2, 2), unit('foot', 3, -Infinity, 3)];
+    const units = [unit('foot', NaN, 0, 0), unit('foot', 1, 1, 1), unit('foot', Infinity, 2, 2), unit('foot', 3, -Infinity, 3), unit('foot', 2, NaN, 4)];
     const out: number[] = [];
     expect(buildGrid(units).query({ x: 1, z: 1 }, 1, out)).toEqual([1]);
     expect(buildGrid(units).query({ x: 0, z: 0 }, 1e9, out)).toEqual([1]);
