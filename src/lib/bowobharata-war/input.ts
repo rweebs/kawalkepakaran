@@ -43,6 +43,8 @@ const DEG = Math.PI / 180;
 /** The right stick's dead zone (as the left's in the case game) and the reticle's top speed in ndc per second. */
 const PAD_DEAD = 0.15;
 const RETICLE_RATE = 1.25;
+/** The longest step the reticle takes in one call: the scene's frame cap, so a stray long dt cannot fling it. */
+const RETICLE_DT_MAX = 0.05;
 /** The cast's march: at most this many steps of at least STEP m along the ray, then BISECT halvings of the crossing. */
 const STEP = 0.5;
 const MAX_STEPS = 400;
@@ -134,7 +136,8 @@ export function aimFromScreen(ndc: { x: number; y: number }, view: WarView): Aim
 /**
  * The pad's reticle `dt` seconds on from `prev`: the right stick (axes 2 and 3, pushed up reads negative) past a radial
  * 0.15 dead zone moves it at up to 1.25 ndc/s, scaled from the dead zone's edge to full tilt; it is kept within ±1. A
- * value that is not finite counts as 0, and a step that is not a finite positive time does not move it.
+ * value that is not finite counts as 0, a step that is not a finite positive time does not move it, and a step longer
+ * than 0.05 s counts as 0.05 s.
  */
 export function padReticle(axes: readonly number[], prev: { x: number; y: number }, dt: number): { x: number; y: number } {
   const x = clamp(finite(prev.x), -1, 1);
@@ -142,7 +145,7 @@ export function padReticle(axes: readonly number[], prev: { x: number; y: number
   const ax = clamp(finite(axes[2] ?? 0), -1, 1);
   const ay = clamp(finite(axes[3] ?? 0), -1, 1);
   const m = Math.hypot(ax, ay);
-  const h = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  const h = Number.isFinite(dt) && dt > 0 ? Math.min(dt, RETICLE_DT_MAX) : 0;
   if (m <= PAD_DEAD || h === 0) return { x, y };
   const k = (RETICLE_RATE * h * Math.min(1, (m - PAD_DEAD) / (1 - PAD_DEAD))) / m;
   return { x: clamp(x + ax * k, -1, 1), y: clamp(y - ay * k, -1, 1) };

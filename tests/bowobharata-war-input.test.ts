@@ -55,6 +55,68 @@ function landing(from: { x: number; y: number; z: number }, aim: Aim): { x: numb
   throw new Error('the arrow never came down within 4 s');
 }
 
+type P3 = { x: number; y: number; z: number };
+
+/**
+ * An independent cast for the tests: the camera's basis built here from the look-at definition (forward toward look,
+ * right = forward x up(+y), up' = right x forward), the ray through `ndc` at vertical FOV `fovDeg` and `aspect`, marched in
+ * 1 cm steps against groundHeight up to 200 m and bisected. Where it meets no ground within 80 m of the bow (across the
+ * ground), the ground 80 m from the bow along the ray's heading.
+ */
+function castGround(pose: Pose, fovDeg: number, aspect: number, ndc: { x: number; y: number }, bow: P3): P3 {
+  const norm = (v: P3): P3 => {
+    const l = Math.hypot(v.x, v.y, v.z);
+    return { x: v.x / l, y: v.y / l, z: v.z / l };
+  };
+  const f = norm({ x: pose.look.x - pose.pos.x, y: pose.look.y - pose.pos.y, z: pose.look.z - pose.pos.z });
+  const right = norm({ x: -f.z, y: 0, z: f.x });
+  const up = { x: right.y * f.z - right.z * f.y, y: right.z * f.x - right.x * f.z, z: right.x * f.y - right.y * f.x };
+  const t = Math.tan((fovDeg * Math.PI) / 360);
+  const d = norm({
+    x: f.x + right.x * ndc.x * t * aspect + up.x * ndc.y * t,
+    y: f.y + right.y * ndc.x * t * aspect + up.y * ndc.y * t,
+    z: f.z + right.z * ndc.x * t * aspect + up.z * ndc.y * t,
+  });
+  const at = (s: number): P3 => ({ x: pose.pos.x + d.x * s, y: pose.pos.y + d.y * s, z: pose.pos.z + d.z * s });
+  const under = (s: number) => {
+    const p = at(s);
+    return p.y <= groundHeight(p.x, p.z);
+  };
+  for (let k = 1; k <= 20000; k++) {
+    if (!under(k * 0.01)) continue;
+    let lo = (k - 1) * 0.01;
+    let hi = k * 0.01;
+    for (let b = 0; b < 30; b++) {
+      const mid = (lo + hi) / 2;
+      if (under(mid)) hi = mid;
+      else lo = mid;
+    }
+    const p = at(hi);
+    if (Math.hypot(p.x - bow.x, p.z - bow.z) <= R) return p;
+    break;
+  }
+  const h = Math.hypot(d.x, d.z);
+  const x = bow.x + (d.x / h) * R;
+  const z = bow.z + (d.z / h) * R;
+  return { x, y: groundHeight(x, z), z };
+}
+
+/** The nearest an arrow from `from` along `aim` at Gandiva speed comes to `p` in its first 3 s, sampled every 0.1 ms. */
+function passes(from: P3, aim: Aim, p: P3): number {
+  const f = forward(aim.yaw);
+  const across = V * Math.cos(aim.pitch);
+  const up = V * Math.sin(aim.pitch);
+  let best = Infinity;
+  for (let k = 0; k <= 30000; k++) {
+    const t = k * 1e-4;
+    const x = from.x + f.x * across * t;
+    const y = from.y + up * t - (G * t * t) / 2;
+    const z = from.z + f.z * across * t;
+    best = Math.min(best, Math.hypot(x - p.x, y - p.y, z - p.z));
+  }
+  return best;
+}
+
 const dist3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) =>
   Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
@@ -79,6 +141,44 @@ describe('aimFromScreen', () => {
       // The brief asks for 1 m; the cast and the lob are both exact to centimetres.
       expect(dist3(landing(view.bow, aim), want), `car at ${car.x}, ${car.z}`).toBeLessThan(0.1);
     }
+  });
+
+  it('off the centre, at a wide and a tall screen, the arrow passes where an independently cast ray meets the ground', () => {
+    const points = [{ x: 0.6, y: -0.3 }, { x: -0.6, y: -0.3 }, { x: 0.8, y: 0.2 }, { x: -0.9, y: -0.8 }];
+    for (const aspect of [16 / 9, 0.5]) {
+      for (const car of CARS) {
+        const view = viewOf(car, aspect);
+        for (const ndc of points) {
+          const want = castGround(view.pose, view.fovDeg, aspect, ndc, view.bow);
+          const miss = passes(view.bow, aimFromScreen(ndc, view), want);
+          expect(miss, `aspect ${aspect}, car at ${car.x}, ${car.z}, ndc ${ndc.x}, ${ndc.y}`).toBeLessThan(0.1);
+        }
+      }
+    }
+  });
+
+  it('rays grazing the crest of the pavilion mound meet it as an independent fine cast does', () => {
+    // Level rays along the mound's line through its centre; find the crest's height on that line in 1 cm steps.
+    const z = PAVILION.z;
+    let crest = -Infinity;
+    for (let k = 0; k <= 2000; k++) crest = Math.max(crest, groundHeight(PAVILION.x - 10 + k * 0.01, z));
+    const bow = { x: PAVILION.x - 20, y: groundHeight(PAVILION.x - 20, z) + 2.65, z };
+    let hits = 0;
+    // Rays 37.5 mm to 7.5 mm under the crest (the shallowest runs 0.9 m inside the mound) and 2.5 to 12.5 mm over it,
+    // 5 mm apart. The one 2.5 mm under is left out: it runs inside for 0.34 m, less than the cast's 0.5 m step. The
+    // camera stands off the 0.5 m grid's alignment with the crest, so no march sample lands on it by chance.
+    for (let k = -7; k <= 3; k++) {
+      const y = crest + (k - 0.5) * 0.005;
+      if (k === 0) continue;
+      const pose = { pos: { x: PAVILION.x - 27.3, y, z }, look: { x: PAVILION.x + 75, y, z } };
+      const want = castGround(pose, 55, 1.5, { x: 0, y: 0 }, bow);
+      if (Math.hypot(want.x - bow.x, want.z - bow.z) < R - 1) hits++;
+      const miss = passes(bow, aimFromScreen({ x: 0, y: 0 }, { pose, fovDeg: 55, aspect: 1.5, bow }), want);
+      expect(miss, `ray ${(k - 0.5) * 5} mm off the crest`).toBeLessThan(0.05);
+    }
+    // Both sides of the crest are tried: some rays clip the mound, the others clear it to the 80 m fallback.
+    expect(hits).toBeGreaterThan(0);
+    expect(hits).toBe(7);
   });
 
   it('right of centre turns the aim right of the heading, left of centre left', () => {
@@ -239,16 +339,23 @@ describe('padReticle', () => {
       // Pads read the stick pushed up as a negative axis 3; the reticle's ndc y grows upward.
       expect(Math.sign(p.y) + 0).toBe(-Math.sign(y) + 0);
     }
-    const half = padReticle(at(0.575, 0), { x: 0, y: 0 }, 1);
-    expect(half.x).toBeCloseTo(0.625, 12);
+    const half = padReticle(at(0.575, 0), { x: 0, y: 0 }, 0.04);
+    expect(half.x).toBeCloseTo(0.625 * 0.04, 12);
   });
 
   it('stays within ±1, however long it is held or the frame lasts', () => {
     let p = { x: 0.9, y: -0.9 };
     for (let k = 0; k < 200; k++) p = padReticle(at(1, 1), p, 0.05);
     expect(p).toEqual({ x: 1, y: -1 });
-    expect(padReticle(at(-1, -1), { x: 0, y: 0 }, 5)).toEqual({ x: -1, y: 1 });
+    expect(padReticle(at(-1, -1), { x: -0.99, y: 0.99 }, 5)).toEqual({ x: -1, y: 1 });
     expect(padReticle(at(0, 0), { x: 3, y: -7 }, 0.05)).toEqual({ x: 1, y: -1 });
+  });
+
+  it('a long frame (a tab back from the background) moves it no further than a 0.05 s frame', () => {
+    for (const [x, y] of [[1, 0], [-0.6, 0.8], [0.3, -0.3]]) {
+      const capped = padReticle(at(x, y), { x: 0.1, y: -0.2 }, 0.05);
+      for (const dt of [0.06, 1, 30]) expect(padReticle(at(x, y), { x: 0.1, y: -0.2 }, dt)).toEqual(capped);
+    }
   });
 
   it('gives finite numbers for any input, and missing axes hold', () => {
