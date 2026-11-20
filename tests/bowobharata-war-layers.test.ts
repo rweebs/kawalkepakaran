@@ -14,10 +14,16 @@ import { forward } from '../src/lib/bowobharata-game/geom';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
 import { ENEMY_ARROW_CAP, type EnemyArrow, type Unit, type UnitKind } from '../src/lib/bowobharata-war/units';
 import type { Arrow } from '../src/lib/bowobharata-war/weapons';
-import { initWar, type WarState } from '../src/lib/bowobharata-war/engine';
+import { initWar, stepWar, type DayId, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
+import type { Boss } from '../src/lib/bowobharata-war/weapons';
+import { NO_INPUT } from '../src/lib/bowobharata-game/drive';
+import { HULL } from '../src/lib/bowobharata-game/collide';
 import type { SceneGame } from '../src/lib/bowobharata-war/world/types';
 import { createUnits } from '../src/lib/bowobharata-war/world/units3d';
 import { GANDIVA_CAP, TELEGRAPH, createArrows } from '../src/lib/bowobharata-war/world/projectiles3d';
+import { WHEEL_SINK, createBosses } from '../src/lib/bowobharata-war/world/bosses3d';
+import { RING_TURN, createUltimates } from '../src/lib/bowobharata-war/world/ultimates3d';
+import { bannedIn } from './bowobharata-war-banned';
 
 // Every Matrix4 and Vector3 made through three's module is counted: a frame of a layer must make none.
 const made = vi.hoisted(() => ({ matrix4: 0, vector3: 0 }));
@@ -638,6 +644,521 @@ describe('projectiles3d', () => {
   });
 });
 
+const BOSS_KINDS: readonly Boss['kind'][] = ['bhishma', 'jayadratha', 'karna'];
+const DAY_OF: Record<Boss['kind'], DayId> = { bhishma: 'day10', jayadratha: 'day14', karna: 'day17' };
+/** The day's opening state with no units, its boss changed by `boss` and the rest by `more`. */
+function bossState(day: DayId, boss: Partial<Boss> = {}, more: Partial<WarState> = {}): WarState {
+  const s = initWar(day, 7, false);
+  return { ...s, units: [], ...more, boss: { ...s.boss, ...boss } };
+}
+const bossRoot = (game: SceneGame, kind: Boss['kind']) => named(game.root, `boss-${kind}`);
+/** Every horse and elephant a boss has. */
+function animalsOf(root: THREE.Object3D): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [];
+  root.traverse((o) => { if (/^horse-\d$/.test(o.name) || o.name === 'elephant') out.push(o); });
+  return out;
+}
+/** Where an object is, how it is turned and how big it is in the world, after the whole scene's matrices are brought up to date. */
+function world(o: THREE.Object3D): { at: THREE.Vector3; turn: THREE.Quaternion; size: THREE.Vector3 } {
+  let top = o;
+  while (top.parent) top = top.parent;
+  top.updateMatrixWorld(true);
+  const at = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  const size = new THREE.Vector3();
+  o.matrixWorld.decompose(at, turn, size);
+  return { at, turn, size };
+}
+/** Degrees between an object's own up and the world's up. */
+function worldTilt(o: THREE.Object3D): number {
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(world(o).turn);
+  return (Math.acos(Math.min(1, Math.max(-1, up.y))) * 180) / Math.PI;
+}
+/** Shown on screen: it and every ancestor visible. */
+function drawn(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+  return true;
+}
+/** An object's own scale, 0 when it is hidden. */
+const sizeOf = (o: THREE.Object3D) => (o.visible ? o.scale.x : 0);
+const boxOf = (o: THREE.Object3D) => {
+  world(o);
+  return new THREE.Box3().setFromObject(o);
+};
+
+describe('bosses3d', () => {
+  it('shows only the boss of the current day, the day switching within one scene, each where the engine has him', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    for (const kind of BOSS_KINDS) expect(bossRoot(game, kind).visible, `${kind} before the first frame`).toBe(false);
+    let time = 0;
+    for (const day of ['day10', 'day17', 'day14', 'day10'] as const) {
+      const s = bossState(day);
+      layer.sync(s, (time += DT));
+      for (const kind of BOSS_KINDS) expect(bossRoot(game, kind).visible, `${day}: ${kind}`).toBe(kind === s.boss.kind);
+      const root = bossRoot(game, s.boss.kind);
+      expect([root.position.x, root.position.y, root.position.z]).toEqual([
+        expect.closeTo(s.boss.x, 6), expect.closeTo(groundHeight(s.boss.x, s.boss.z), 6), expect.closeTo(s.boss.z, 6),
+      ]);
+      // Each faces +x, turned to the boss's yaw.
+      const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(world(root).turn);
+      const f = forward(s.boss.yaw);
+      expect(Math.hypot(ahead.x - f.x, ahead.y, ahead.z - f.z), day).toBeLessThan(1e-6);
+    }
+  });
+
+  it('stands a boss on the pavilion mound on the ground under him', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    for (const kind of BOSS_KINDS) {
+      layer.sync(bossState(DAY_OF[kind], { x: PAVILION.x, z: PAVILION.z }), 0);
+      expect(bossRoot(game, kind).position.y, kind).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z), 6);
+    }
+    expect(groundHeight(PAVILION.x, PAVILION.z)).toBeGreaterThan(3);
+  });
+
+  it('sinks Karna’s left wheel 0.35 m over 0.8 s from rule.wheelT and tilts only the chariot body; no other boss’s wheel sinks', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const karna = bossRoot(game, 'karna');
+    const left = named(karna, 'wheel-left');
+    const right = named(karna, 'wheel-right');
+    const body = named(karna, 'chariot-body');
+    const base = bossState('day17', { speed: 0, hp: 25 });
+    const at = (wheelT: number, sunk = true): WarState => ({ ...base, rule: { ...base.rule, vulnerable: sunk, wheelT } });
+    expect(WHEEL_SINK).toEqual({ depth: 0.35, time: 0.8 });
+
+    layer.sync(at(0, false), 0);
+    const y0 = world(left).at.y;
+    const r0 = world(right).at.y;
+    expect(worldTilt(body)).toBeLessThan(1e-6);
+    // The frame that sinks it (wheelT 0) has not moved it yet.
+    layer.sync(at(0), DT);
+    expect(world(left).at.y).toBeCloseTo(y0, 6);
+    let prev = y0;
+    for (let k = 1; k <= 48; k++) {
+      layer.sync(at(k * DT), (k + 1) * DT);
+      const y = world(left).at.y;
+      expect(y, `wheelT ${(k * DT).toFixed(3)}`).toBeLessThanOrEqual(prev + 1e-9);
+      if (k < 47) expect(y0 - y, `wheelT ${(k * DT).toFixed(3)}`).toBeLessThan(0.35 - 1e-3);
+      prev = y;
+    }
+    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
+    expect(world(right).at.y).toBeCloseTo(r0, 6);
+    // The body rolls onto the sunk side: about asin(0.35 / 2.16), 9.3°.
+    expect(worldTilt(body)).toBeCloseTo((Math.asin(0.35 / 2.16) * 180) / Math.PI, 3);
+    // A huge wheelT holds it at 0.35; it never sinks further.
+    layer.sync(at(1e9), 2);
+    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
+
+    // Bhishma's chariot has wheels too; a rule open on his day sinks none of them.
+    layer.sync({ ...bossState('day10'), rule: { vulnerable: false, wheelT: 0, volley: 0 } }, 3);
+    const bhishma = bossRoot(game, 'bhishma');
+    const level = () => world(named(bhishma, 'wheel-left')).at.y - world(named(bhishma, 'wheel-right')).at.y;
+    let time = 3;
+    for (const wheelT of [0, 0.4, 0.8, 1e9]) {
+      layer.sync({ ...bossState('day10'), rule: { vulnerable: true, wheelT, volley: 0 } }, (time += DT));
+      expect(level(), `wheelT ${wheelT}`).toBeCloseTo(0, 9);
+      expect(worldTilt(named(bhishma, 'chariot-body'))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('raises Karna’s wheel back over 0.8 s when the window closes with him standing', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const left = named(bossRoot(game, 'karna'), 'wheel-left');
+    const base = bossState('day17', { speed: 0, hp: 25 });
+    layer.sync({ ...base, rule: { ...base.rule, vulnerable: false, wheelT: 0 } }, 0);
+    const y0 = world(left).at.y;
+    layer.sync({ ...base, rule: { ...base.rule, vulnerable: true, wheelT: 5 } }, DT);
+    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
+    const closed = { ...base, boss: { ...base.boss, hp: 40, speed: 0 }, rule: { ...base.rule, vulnerable: false, wheelT: 0 } };
+    layer.sync(closed, 2 * DT);
+    expect(y0 - world(left).at.y).toBeGreaterThan(0.3);
+    for (let k = 3; k <= 2 + 48; k++) layer.sync(closed, k * DT);
+    expect(world(left).at.y).toBeCloseTo(y0, 6);
+  });
+
+  it('lays Bhishma back over 0.6 s onto a bed of arrows under him, then he and the bed shrink to 0 by 1.5 s, never faster than 2 Hz', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const root = bossRoot(game, 'bhishma');
+    const rider = named(root, 'rider');
+    const bed = named(root, 'arrow-bed');
+    layer.sync(bossState('day10'), 10);
+    expect([bed.visible, sizeOf(rider), worldTilt(rider)]).toEqual([false, 1, 0]);
+
+    const down = bossState('day10', { hp: 0 });
+    const fell = 10 + DT; // the first frame that sees hp 0
+    layer.sync(down, fell);
+    layer.sync(down, fell + 0.3);
+    const midway = worldTilt(rider);
+    expect(midway).toBeGreaterThan(1);
+    expect(midway).toBeLessThan(89);
+    layer.sync(down, fell + 0.6);
+    expect(worldTilt(rider)).toBeCloseTo(90, 3);
+    // Lying back: his own up points behind the chariot, away from its heading.
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(world(rider).turn);
+    const f = forward(down.boss.yaw);
+    expect(up.x * f.x + up.z * f.z).toBeCloseTo(-1, 6);
+    expect([sizeOf(rider), sizeOf(bed), bed.scale.y]).toEqual([1, 1, 1]);
+    // The shafts stand under his back, none rising into him, and none on a horse.
+    const him = boxOf(rider);
+    const horses = animalsOf(root).map(boxOf);
+    expect(bed.children.length).toBeGreaterThanOrEqual(12);
+    for (const shaft of bed.children) {
+      const b = boxOf(shaft);
+      expect(b.max.y, 'top under his back').toBeLessThan(him.min.y);
+      expect(b.max.y, 'top close under his back').toBeGreaterThan(him.min.y - 0.06);
+      const mid = b.getCenter(new THREE.Vector3());
+      expect(mid.x).toBeGreaterThan(him.min.x);
+      expect(mid.x).toBeLessThan(him.max.x);
+      expect(mid.z).toBeGreaterThan(him.min.z);
+      expect(mid.z).toBeLessThan(him.max.z);
+      for (const h of horses) expect(b.intersectsBox(h), 'an arrow on a horse').toBe(false);
+    }
+    layer.sync(down, fell + 1.5);
+    expect([sizeOf(rider), sizeOf(bed)]).toEqual([0, 0]);
+
+    // Frame by frame from the fall: each scale only falls once it has peaked, and no faster than 2 Hz allows.
+    const g2 = fakeGame().game;
+    const again = createBosses(g2);
+    const r2 = named(bossRoot(g2, 'bhishma'), 'rider');
+    const b2 = named(bossRoot(g2, 'bhishma'), 'arrow-bed');
+    again.sync(bossState('day10'), 0);
+    let prevRider = 1;
+    let prevBed = 0;
+    for (let k = 1; k <= 120; k++) {
+      again.sync(down, k * DT);
+      const r = sizeOf(r2);
+      const b = b2.visible ? Math.min(b2.scale.x, b2.scale.y) : 0;
+      expect(r, `frame ${k}`).toBeLessThanOrEqual(prevRider + 1e-9);
+      expect(prevRider - r, `frame ${k}`).toBeLessThanOrEqual(STEP_2HZ + 1e-9);
+      expect(Math.abs(b - prevBed), `bed frame ${k}`).toBeLessThanOrEqual(STEP_2HZ + 1e-9);
+      prevRider = r;
+      prevBed = b;
+    }
+    expect([prevRider, prevBed]).toEqual([0, 0]);
+  });
+
+  it('brings Karna and Jayadratha down and to scale 0 by 1.5 s, like a unit; their animals keep scale 1, and the elephant walks off', () => {
+    for (const kind of ['karna', 'jayadratha'] as const) {
+      const { game } = fakeGame();
+      const layer = createBosses(game);
+      const root = bossRoot(game, kind);
+      const rider = named(root, 'rider');
+      const s = bossState(DAY_OF[kind], { speed: 0 });
+      layer.sync(s, 0);
+      const down = { ...s, boss: { ...s.boss, hp: 0 } };
+      layer.sync(down, 1);
+      layer.sync(down, 1.3);
+      expect(worldTilt(rider), kind).toBeGreaterThan(1);
+      layer.sync(down, 1.6);
+      expect(worldTilt(rider), kind).toBeCloseTo(90, 3);
+      expect(sizeOf(rider), kind).toBe(1);
+      layer.sync(down, 2.5);
+      expect(sizeOf(rider), kind).toBe(0);
+      for (const a of animalsOf(root)) {
+        expect(world(a).size.toArray(), `${kind} ${a.name}`).toEqual([expect.closeTo(1, 9), expect.closeTo(1, 9), expect.closeTo(1, 9)]);
+        expect(drawn(a), `${kind} ${a.name}`).toBe(true);
+      }
+    }
+    // Jayadratha's elephant turns round and walks away, upright and whole.
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const s = bossState('day14');
+    layer.sync(s, 0);
+    const elephant = named(bossRoot(game, 'jayadratha'), 'elephant');
+    const from = world(elephant).at.clone();
+    layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 1);
+    layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 11);
+    const now = world(elephant);
+    expect(Math.hypot(now.at.x - from.x, now.at.z - from.z)).toBeGreaterThan(5);
+    const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(now.turn);
+    const f = forward(s.boss.yaw);
+    expect(ahead.x * f.x + ahead.z * f.z).toBeCloseTo(-1, 6);
+    expect(now.at.y).toBeCloseTo(groundHeight(now.at.x, now.at.z), 6);
+  });
+
+  it('keeps every horse and elephant at scale 1, upright and shown through each defeat and the wheel sink', () => {
+    for (const kind of BOSS_KINDS) {
+      const { game } = fakeGame();
+      const layer = createBosses(game);
+      const root = bossRoot(game, kind);
+      const animals = animalsOf(root);
+      expect(animals.length, kind).toBe(kind === 'jayadratha' ? 1 : 4);
+      const s = bossState(DAY_OF[kind], { speed: 0, hp: 20 });
+      const check = (label: string) => {
+        for (const a of animals) {
+          const w = world(a);
+          expect(w.size.toArray(), `${kind} ${a.name} ${label}`).toEqual([expect.closeTo(1, 9), expect.closeTo(1, 9), expect.closeTo(1, 9)]);
+          expect(worldTilt(a), `${kind} ${a.name} ${label}`).toBeLessThan(1e-4);
+          expect(drawn(a), `${kind} ${a.name} ${label}`).toBe(true);
+        }
+      };
+      let time = 0;
+      // The wheel sink (it sinks only Karna's), then the defeat and well past it.
+      for (let k = 0; k <= 60; k++) {
+        layer.sync({ ...s, rule: { ...s.rule, vulnerable: true, wheelT: k * DT } }, (time += DT));
+        check(`sink ${k}`);
+      }
+      const down = { ...s, boss: { ...s.boss, hp: 0 }, rule: { ...s.rule, vulnerable: true, wheelT: 1 } };
+      for (let k = 0; k <= 240; k++) {
+        layer.sync(down, (time += DT));
+        check(`defeat ${k}`);
+      }
+    }
+  });
+
+  it('a retry after a defeat shows the boss at full size at once and restarts the fall; so does the battle clock run back', () => {
+    for (const kind of BOSS_KINDS) {
+      const { game } = fakeGame();
+      const layer = createBosses(game);
+      const root = bossRoot(game, kind);
+      const rider = named(root, 'rider');
+      const s = bossState(DAY_OF[kind], { speed: 0 }, { t: 30 });
+      const down = { ...s, boss: { ...s.boss, hp: 0 } };
+      layer.sync(s, 0);
+      layer.sync(down, 1);
+      layer.sync(down, 3);
+      expect(sizeOf(rider), kind).toBe(0);
+      // hp above 0 again, the battle clock running on: full size at once, and a fall after it starts from its own first frame.
+      layer.sync({ ...s, t: 31 }, 3 + DT);
+      expect([sizeOf(rider), worldTilt(rider) < 1e-6], kind).toEqual([1, true]);
+      layer.sync({ ...down, t: 32 }, 4);
+      layer.sync({ ...down, t: 33 }, 4.3);
+      expect(worldTilt(rider), kind).toBeGreaterThan(1);
+      expect(worldTilt(rider), kind).toBeLessThan(89);
+      layer.sync({ ...down, t: 34 }, 6);
+      expect(sizeOf(rider), kind).toBe(0);
+      // The retry: hp above 0 again, the battle clock back at 0.
+      layer.sync({ ...s, t: 0 }, 6 + DT);
+      expect([sizeOf(rider), worldTilt(rider) < 1e-6, drawn(rider)], kind).toEqual([1, true, true]);
+      expect(root.position.x).toBeCloseTo(s.boss.x, 6);
+      if (kind === 'bhishma') expect(named(root, 'arrow-bed').visible).toBe(false);
+      // Defeated again: the fall starts over from this frame.
+      layer.sync({ ...down, t: 5 }, 10);
+      layer.sync({ ...down, t: 5 }, 10.3);
+      const midway = worldTilt(rider);
+      expect(midway, kind).toBeGreaterThan(1);
+      expect(midway, kind).toBeLessThan(89);
+      expect(sizeOf(rider), kind).toBe(1);
+      // A new battle whose boss is already down (the battle clock run back): full size at once, the fall started afresh.
+      layer.sync({ ...down, t: 6 }, 13);
+      expect(sizeOf(rider), kind).toBe(0);
+      layer.sync({ ...down, t: 1 }, 13 + DT);
+      expect([sizeOf(rider), worldTilt(rider) < 1e-6], kind).toEqual([1, true]);
+    }
+  });
+
+  it('dispose removes its group and frees every geometry and material it made, once; twice is safe', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    layer.sync(bossState('day14', { hp: 0 }), 0);
+    layer.sync(bossState('day14', { hp: 0 }), 3);
+    const group = named(game.root, 'war-bosses');
+    const owned = ownedBy(group);
+    expect(owned.size).toBeGreaterThan(20);
+    expectFreed(owned, () => layer.dispose());
+    expect(game.root.children).not.toContain(group);
+    expect(() => layer.dispose()).not.toThrow();
+  });
+
+  it('cuts the howdah’s own archer from the elephant, so Jayadratha rides it alone', () => {
+    const { game } = fakeGame();
+    createBosses(game);
+    const elephant = named<THREE.Mesh>(bossRoot(game, 'jayadratha'), 'elephant');
+    const p = elephant.geometry.getAttribute('position');
+    const index = elephant.geometry.index!;
+    const seat = (i: number) => Math.abs(p.getX(i) - 0.05) < 0.2 && p.getY(i) > 3.05 && Math.abs(p.getZ(i)) < 0.2;
+    let left = 0;
+    for (let t = 0; t < index.count; t += 3) if (seat(index.getX(t)) && seat(index.getX(t + 1)) && seat(index.getX(t + 2))) left++;
+    expect(left).toBe(0);
+    expect(index.count / 3).toBeGreaterThan(1000);
+  });
+});
+
+/** Krishna's group on the game's chariot, with a prabha that has a material of its own (the chariot's update owns it). */
+function withPrabha(game: SceneGame): { krishna: THREE.Group; prabha: THREE.Group; prabhaMat: THREE.MeshBasicMaterial } {
+  const krishna = new THREE.Group();
+  krishna.name = 'krishna';
+  const prabha = new THREE.Group();
+  prabha.name = 'prabha';
+  prabha.position.set(-0.1, 1.75, 0);
+  const prabhaMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6 });
+  prabha.add(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.02, 4, 16), prabhaMat));
+  krishna.add(prabha);
+  game.chariot.root.add(krishna);
+  return { krishna, prabha, prabhaMat };
+}
+const IDLE: WarInput = { drive: NO_INPUT, aim: null, fire: false, brahmastra: false, chakra: false, snap: false };
+const lit = (b: number, c: number, over: Partial<WarState['brahmastra']> = {}): WarState => {
+  const s = bossState('day10');
+  return { ...s, brahmastra: { ...s.brahmastra, light: b, ...over }, chakra: { ...s.chakra, light: c } };
+};
+/** The signed turn from a to b, within ±π. */
+const turnOf = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+describe('ultimates3d', () => {
+  it('draws brahmastra-light, chakra-ring and chakra-glow at the state’s light values, and none of them while dark', () => {
+    const { game } = fakeGame();
+    const { krishna } = withPrabha(game);
+    const layer = createUltimates(game);
+    const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
+    const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
+    const glow = named<THREE.Sprite>(krishna, 'chakra-glow');
+    const opacity = (o: THREE.Mesh | THREE.Sprite) => (o.material as THREE.Material).opacity;
+    for (const [b, c] of [[0.37, 0.62], [1, 1], [0.013, 0.5]]) {
+      layer.sync(lit(b, c), 0);
+      expect([opacity(fan), opacity(ring), opacity(glow)]).toEqual([b, c, c]);
+      expect([fan.visible, ring.visible, glow.visible]).toEqual([true, true, true]);
+    }
+    layer.sync(lit(0, 0), DT);
+    expect([fan.visible, ring.visible, glow.visible]).toEqual([false, false, false]);
+    expect([opacity(fan), opacity(ring), opacity(glow)]).toEqual([0, 0, 0]);
+    // Each glows: additive, so its colour times its opacity is its light.
+    for (const o of [fan, ring, glow]) expect((o.material as THREE.Material).blending, o.name).toBe(THREE.AdditiveBlending);
+  });
+
+  it('the engine eases each light from 0 to 1 over at least 0.6 s: no substep moves it more than 1/36', () => {
+    const H = 1 / 60;
+    for (const which of ['brahmastra', 'chakra'] as const) {
+      const s = initWar('day10', 7, false);
+      s.units.length = 0;
+      s.brahmastra.charge = WAR.brahmastra.full;
+      const light = () => s[which].light;
+      const seen = [light()];
+      stepWar(s, { ...IDLE, [which]: true }, H);
+      seen.push(light());
+      // Up to its peak and back down to 0, well within 600 substeps.
+      for (let k = 0; k < 600 && (seen.length < 3 || light() > 0); k++) {
+        stepWar(s, IDLE, H);
+        seen.push(light());
+      }
+      expect(Math.max(...seen), which).toBe(1);
+      expect(light(), which).toBe(0);
+      for (let k = 1; k < seen.length; k++) expect(Math.abs(seen[k] - seen[k - 1]), `${which} substep ${k}`).toBeLessThanOrEqual(H / 0.6 + 1e-12);
+    }
+  });
+
+  it('spreads the Brahmastra’s fan from where it fired toward its yaw, and rings the chariot’s middle at radius 22', () => {
+    const { game } = fakeGame();
+    const layer = createUltimates(game);
+    const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
+    const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
+    const s = lit(1, 1, { x: PAVILION.x, z: PAVILION.z, yaw: 0.9 });
+    s.car = { ...s.car, x: -20, z: 15, yaw: 2.1 };
+    layer.sync(s, 0);
+    expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(PAVILION.x, 6), expect.closeTo(PAVILION.z, 6)]);
+    expect(fan.position.y).toBeGreaterThan(groundHeight(PAVILION.x, PAVILION.z));
+    // The fan's middle lies along the yaw: the far middle of its box, turned by the mesh, is ahead.
+    fan.geometry.computeBoundingBox();
+    const box = fan.geometry.boundingBox!;
+    expect(box.max.x).toBeCloseTo(WAR.brahmastra.range, 0);
+    expect(box.max.z).toBeCloseTo(-box.min.z, 6);
+    const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(world(fan).turn);
+    const f = forward(0.9);
+    expect(Math.hypot(ahead.x - f.x, ahead.y, ahead.z - f.z)).toBeLessThan(1e-6);
+    // The ring: round the hull's middle, at the Chakra's radius.
+    const mid = { x: -20 + Math.cos(2.1) * HULL.offsets[1], z: 15 - Math.sin(2.1) * HULL.offsets[1] };
+    expect([ring.position.x, ring.position.z]).toEqual([expect.closeTo(mid.x, 6), expect.closeTo(mid.z, 6)]);
+    ring.geometry.computeBoundingBox();
+    const rb = ring.geometry.boundingBox!;
+    expect(rb.max.x).toBeGreaterThan(WAR.chakra.radius);
+    expect(rb.max.x).toBeLessThan(WAR.chakra.radius + 1.2);
+    expect(rb.max.y - rb.min.y).toBeLessThan(1);
+  });
+
+  it('turns the ring no faster than 0.5 rev/s, however the frames fall', () => {
+    expect(RING_TURN).toBeLessThanOrEqual(0.5);
+    const { game } = fakeGame();
+    const layer = createUltimates(game);
+    const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
+    const s = lit(0, 1);
+    let time = 0;
+    layer.sync(s, time);
+    let total = 0;
+    // Steady frames, then long ones, a jump back in scene time, and a tab back from the background.
+    const steps = [...Array(60).fill(DT), ...Array(10).fill(0.3), -50, DT, 30, DT];
+    for (const dt of steps) {
+      const before = ring.rotation.y;
+      const was = time;
+      time += dt;
+      layer.sync(s, time);
+      const turned = Math.abs(turnOf(before, ring.rotation.y));
+      expect(turned, `dt ${dt}`).toBeLessThanOrEqual(0.5 * 2 * Math.PI * Math.max(0, time - was) + 1e-9);
+      total += turned;
+    }
+    expect(total).toBeGreaterThan(1);
+  });
+
+  it('sets chakra-glow beside the prabha in Krishna’s group, never writes the prabha, and dispose removes the glow', () => {
+    const { game } = fakeGame();
+    const { krishna, prabha, prabhaMat } = withPrabha(game);
+    const layer = createUltimates(game);
+    const glow = named<THREE.Sprite>(krishna, 'chakra-glow');
+    expect(glow.parent).toBe(krishna);
+    expect(glow.position.toArray()).toEqual(prabha.position.toArray());
+    expect(glow.material.map).toBe(game.textures.glow);
+    for (let k = 0; k <= 30; k++) layer.sync(lit(0, k / 30), k * DT);
+    expect(glow.material.opacity).toBe(1);
+    expect([prabhaMat.opacity, prabha.children.length]).toEqual([0.6, 1]);
+    const freed: string[] = [];
+    glow.material.addEventListener('dispose', () => freed.push('glow'));
+    layer.dispose();
+    expect(krishna.getObjectByName('chakra-glow')).toBeUndefined();
+    expect(freed).toEqual(['glow']);
+    expect(krishna.getObjectByName('prabha')).toBe(prabha);
+    expect(() => layer.dispose()).not.toThrow();
+    expect(freed).toEqual(['glow']);
+  });
+
+  it('draws no glow, and throws nothing, when Krishna’s group has no prabha or there is no Krishna', () => {
+    for (const setup of ['no prabha', 'no krishna'] as const) {
+      const { game } = fakeGame();
+      if (setup === 'no prabha') {
+        const k = new THREE.Group();
+        k.name = 'krishna';
+        game.chariot.root.add(k);
+      }
+      const layer = createUltimates(game);
+      expect(game.chariot.root.getObjectByName('chakra-glow'), setup).toBeUndefined();
+      expect(() => layer.sync(lit(0.5, 0.5), 0)).not.toThrow();
+      layer.dispose();
+    }
+  });
+
+  it('dispose removes its group and frees every geometry and material it made', () => {
+    const { game } = fakeGame();
+    withPrabha(game);
+    const layer = createUltimates(game);
+    layer.sync(lit(0.5, 0.5), 0);
+    const group = named(game.root, 'war-ultimates');
+    const owned = ownedBy(group);
+    expect(owned.size).toBe(4); // the fan's and the ring's geometry and material
+    expectFreed(owned, () => layer.dispose());
+    expect(game.root.children).not.toContain(group);
+    expect(() => layer.dispose()).not.toThrow();
+  });
+});
+
+describe('bosses and ultimates: names and sources', () => {
+  it('no object name and no source string in these files holds a banned word', () => {
+    const { game } = fakeGame();
+    withPrabha(game);
+    createBosses(game);
+    createUltimates(game);
+    const names: string[] = [];
+    game.root.traverse((o) => { if (o.name) names.push(o.name); });
+    game.chariot.root.traverse((o) => { if (o.name) names.push(o.name); });
+    expect(names).toEqual(expect.arrayContaining(['boss-bhishma', 'boss-jayadratha', 'boss-karna', 'vijaya', 'brahmastra-light', 'chakra-ring', 'chakra-glow']));
+    for (const n of names) expect(bannedIn(n), n).toEqual([]);
+    for (const f of ['src/lib/bowobharata-war/world/bosses3d.ts', 'src/lib/bowobharata-war/world/ultimates3d.ts']) {
+      expect(bannedIn(readFileSync(f, 'utf8')), f).toEqual([]);
+    }
+  });
+});
+
 describe('a frame allocates nothing', () => {
   it('100 syncs of the baked units and the arrows, units appearing among them, make no Matrix4 and no Vector3', async () => {
     const { game, models } = fakeGame();
@@ -667,14 +1188,41 @@ describe('a frame allocates nothing', () => {
     expect(made).toEqual({ matrix4: 0, vector3: 0 });
     expect(live).toHaveLength(70);
   });
+
+  it('100 syncs of the bosses and the ultimates, through a wheel sink, a defeat, a day switch and the lights, make no Matrix4 and no Vector3', () => {
+    const { game } = fakeGame();
+    withPrabha(game);
+    const bosses = createBosses(game);
+    const ultimates = createUltimates(game);
+    const states = (['day17', 'day14', 'day10'] as const).map((d) => bossState(d, { speed: d === 'day17' ? 9 : 0 }));
+    for (const s of states) {
+      bosses.sync(s, 0);
+      ultimates.sync(s, 0);
+    }
+    made.matrix4 = 0;
+    made.vector3 = 0;
+    for (let k = 1; k <= 100; k++) {
+      const s = states[Math.min(2, Math.floor(k / 40))];
+      s.t += DT;
+      if (k === 10) { s.boss.speed = 0; s.rule.vulnerable = true; }
+      if (s.rule.vulnerable) s.rule.wheelT += DT;
+      if (k % 40 === 20) s.boss.hp = 0;
+      s.brahmastra.light = Math.min(1, s.brahmastra.light + DT / 0.8);
+      s.chakra.light = Math.min(1, s.chakra.light + DT / 0.8);
+      bosses.sync(s, k * DT);
+      ultimates.sync(s, k * DT);
+    }
+    expect(made).toEqual({ matrix4: 0, vector3: 0 });
+  });
 });
 
 describe('the war’s three allow-list', () => {
   // The THREE names and three/examples/jsm imports the war files use so far; tests/bowobharata-game-layers.test.ts
-  // ("three allow-list (all of src)") bounds them to the 74 and 11 already in src. Tasks 9 and 10 add theirs.
+  // ("three allow-list (all of src)") bounds them to the 74 and 11 already in src. Task 10 adds its own.
   const WAR_THREE = new Set([
-    'AdditiveBlending', 'BufferAttribute', 'BufferGeometry', 'Color', 'ConeGeometry', 'CylinderGeometry', 'Euler', 'Group', 'InstancedBufferAttribute',
-    'InstancedMesh', 'Matrix4', 'MeshBasicMaterial', 'Quaternion', 'TorusGeometry', 'Vector3',
+    'AdditiveBlending', 'BoxGeometry', 'BufferAttribute', 'BufferGeometry', 'Color', 'ConeGeometry', 'CylinderGeometry', 'DoubleSide', 'Euler', 'Group',
+    'InstancedBufferAttribute', 'InstancedMesh', 'Material', 'Matrix4', 'Mesh', 'MeshBasicMaterial', 'MeshStandardMaterial', 'Object3D', 'PlaneGeometry',
+    'Quaternion', 'SphereGeometry', 'TorusGeometry', 'Vector3',
   ]);
   const WAR_JSM = new Set(['three/examples/jsm/utils/BufferGeometryUtils.js']);
   const walk = (p: string): string[] => {
@@ -690,6 +1238,8 @@ describe('the war’s three allow-list', () => {
   it('walks the war files, the world among them', () => {
     expect(FILES).toContain('src/lib/bowobharata-war/world/units3d.ts');
     expect(FILES).toContain('src/lib/bowobharata-war/world/projectiles3d.ts');
+    expect(FILES).toContain('src/lib/bowobharata-war/world/bosses3d.ts');
+    expect(FILES).toContain('src/lib/bowobharata-war/world/ultimates3d.ts');
   });
 
   it('every THREE name a war file uses is pinned, and every pinned name is used', () => {
