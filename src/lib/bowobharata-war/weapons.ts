@@ -128,8 +128,12 @@ export function snapAim(
   return shot;
 }
 
-/** A Gandiva arrow leaving `bowPoint(car)` along `aim` at Gandiva speed. */
-export function fireGandiva(car: ChariotState, aim: Aim): Arrow {
+/**
+ * A Gandiva arrow leaving `bowPoint(car)` along `aim` at Gandiva speed; null for an aim with a non-finite yaw or pitch.
+ * The engine replaces a null aim with the chariot's heading, so this guards only against a bad number.
+ */
+export function fireGandiva(car: ChariotState, aim: Aim): Arrow | null {
+  if (!Number.isFinite(aim.yaw) || !Number.isFinite(aim.pitch)) return null;
   const b = bowPoint(car);
   const v = WAR.gandiva.speed;
   const f = forward(aim.yaw);
@@ -148,8 +152,8 @@ function closestT(a: XZ, b: XZ, c: XZ): number {
 const near: number[] = [];
 
 /**
- * Moves every arrow one step of `dt` along its exact ballistic path and ends it on its first hit, on reaching the
- * ground, or when its life is spent. A unit takes 1 (`hit`, or `defeated` when it falls). A vulnerable boss takes 1
+ * Moves every arrow one step of `dt`, cut short at the end of its life, along its exact ballistic path, and ends it
+ * on its first hit along that step, on reaching the ground, or when its life is spent. A unit takes 1 (`hit`, or `defeated` when it falls). A vulnerable boss takes 1
  * (`boss-hit`) off `boss.hp`; one that is not vulnerable stops the arrow and takes nothing. Only the rider's height
  * band stops an arrow, so arrows below it fly past the animals. Mutates `arrows`, `units` and `boss` in place.
  */
@@ -161,9 +165,10 @@ export function stepArrows(
   const riderY = boss ? groundHeight(boss.x, boss.z) + boss.y : 0;
   let w = 0;
   for (const a of arrows) {
+    const step = Math.min(dt, a.life);
     const from = { x: a.x, z: a.z };
-    const to = { x: a.x + a.vx * dt, z: a.z + a.vz * dt };
-    const yAt = (k: number) => a.y + a.vy * k * dt - 0.5 * g * (k * dt) ** 2;
+    const to = { x: a.x + a.vx * step, z: a.z + a.vz * step };
+    const yAt = (k: number) => a.y + a.vy * k * step - 0.5 * g * (k * step) ** 2;
 
     let hitT = Infinity;
     let hitIdx = -1;
@@ -201,10 +206,10 @@ export function stepArrows(
     }
 
     a.y = yAt(1);
-    a.vy -= g * dt;
+    a.vy -= g * step;
     a.x = to.x;
     a.z = to.z;
-    a.life -= dt;
+    a.life -= step;
     if (a.y <= groundHeight(a.x, a.z) || a.life <= EPS) continue;
     arrows[w++] = a;
   }
@@ -251,10 +256,11 @@ export function chakraHitsBoss(car: ChariotState, boss: Boss): boolean {
 }
 
 /**
- * The boss's hp after an ultimate that takes `fraction` of its max: never below 1, so only a Gandiva arrow can
- * finish a boss. A fraction that is not positive (NaN included) takes nothing.
+ * The boss's hp after an ultimate that takes `fraction` of its max. It never leaves the boss below 1, so only a
+ * Gandiva arrow can finish one, and never raises it: a boss already at hp ≤ 1 keeps its hp. A fraction that is not
+ * positive (NaN included) takes nothing.
  */
 export function ultimateOnBoss(boss: Boss, fraction: number): number {
   const f = fraction > 0 ? fraction : 0;
-  return Math.max(1, boss.hp - f * boss.max);
+  return boss.hp <= 1 ? boss.hp : Math.max(1, boss.hp - f * boss.max);
 }

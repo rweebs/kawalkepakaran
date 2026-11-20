@@ -22,6 +22,13 @@ function unit(kind: UnitKind, x: number, z: number, id = 0, over: Partial<Unit> 
   return { id, kind, x, z, yaw: 0, hp: WAR.units[kind].hp, state: 'engage', t: 0, cool: 0, hold: null, ring: 0, ...over };
 }
 
+/** fireGandiva for an aim known to be finite: the arrow it makes. */
+function shoot(car: ChariotState, aim: Aim): Arrow {
+  const a = fireGandiva(car, aim);
+  if (!a) throw new Error('fireGandiva refused a finite aim');
+  return a;
+}
+
 function onFoot(p: { x: number; z: number }, id: number, over: Partial<Unit> = {}): Unit {
   return unit('foot', p.x, p.z, id, over);
 }
@@ -81,12 +88,20 @@ describe('bowPoint and fireGandiva', () => {
     expect(b.z).toBeCloseTo(car.z + f.z * WAR.gandiva.from.ahead, 12);
     expect(b.y).toBeCloseTo(groundHeight(b.x, b.z) + WAR.gandiva.from.up, 12);
     const aim: Aim = { yaw: 1.1, pitch: 0.2 };
-    const a = fireGandiva(car, aim);
+    const a = shoot(car, aim);
     expect([a.x, a.y, a.z]).toEqual([b.x, b.y, b.z]);
     expect(Math.hypot(a.vx, a.vy, a.vz)).toBeCloseTo(V, 9);
     expect(Math.atan2(a.vy, Math.hypot(a.vx, a.vz))).toBeCloseTo(0.2, 12);
     expect(yawOf({ x: a.vx, z: a.vz })).toBeCloseTo(1.1, 12);
     expect(a.life).toBe(WAR.gandiva.life);
+  });
+
+  it('refuses an aim with a non-finite yaw or pitch: no arrow', () => {
+    const car = initChariot(0, 0, 0);
+    for (const aim of [{ yaw: NaN, pitch: 0 }, { yaw: 0, pitch: NaN }, { yaw: Infinity, pitch: 0 }, { yaw: 0, pitch: -Infinity }]) {
+      expect(fireGandiva(car, aim)).toBeNull();
+    }
+    expect(fireGandiva(car, { yaw: 0, pitch: 0 })).not.toBeNull();
   });
 });
 
@@ -95,7 +110,7 @@ describe('stepArrows: flight', () => {
     const car = levelSpot();
     const b = bowPoint(car);
     const u = unit('foot', b.x + 40, b.z, 7);
-    const arrows = [fireGandiva(car, { yaw: 0, pitch: 0 })];
+    const arrows = [shoot(car, { yaw: 0, pitch: 0 })];
     let lastY = NaN;
     const evs = fly(arrows, [u], null, false, 400, () => { if (arrows.length) lastY = arrows[0].y; });
     expect(evs).toEqual([{ type: 'defeated', unit: 7 }]);
@@ -109,7 +124,7 @@ describe('stepArrows: flight', () => {
     expect(lastY - groundHeight(u.x, u.z)).toBeLessThan(at40 + 0.15);
 
     const v = unit('foot', b.x + 40, b.z, 8);
-    const off = [fireGandiva(car, { yaw: 20 * DEG, pitch: 0 })];
+    const off = [shoot(car, { yaw: 20 * DEG, pitch: 0 })];
     expect(fly(off, [v], null, false)).toEqual([]);
     expect(v.state).toBe('engage');
   });
@@ -117,7 +132,7 @@ describe('stepArrows: flight', () => {
   it('a flat arrow drops ½·g·t² by 40 m out (1.6 m), and ends in the substep where it meets the ground', () => {
     const car = levelSpot();
     const b = bowPoint(car);
-    const arrows = [fireGandiva(car, { yaw: 0, pitch: 0 })];
+    const arrows = [shoot(car, { yaw: 0, pitch: 0 })];
     const a = arrows[0];
     let prev = { x: a.x, y: a.y };
     let k = 0;
@@ -148,7 +163,7 @@ describe('stepArrows: flight', () => {
 
   it('a dt of 0 or NaN changes nothing', () => {
     const car = initChariot(-80, -60, 0);
-    const arrows = [fireGandiva(car, { yaw: 0, pitch: 0 })];
+    const arrows = [shoot(car, { yaw: 0, pitch: 0 })];
     const before = { ...arrows[0] };
     const evs: Ev[] = [];
     for (const dt of [0, NaN, -1]) stepArrows(arrows, [], buildGrid([]), null, true, dt, (e) => evs.push(e));
@@ -156,9 +171,29 @@ describe('stepArrows: flight', () => {
     expect(evs).toEqual([]);
   });
 
+  it('one huge step is cut at the end of the arrow\'s life: a unit beyond its reach is not hit', () => {
+    // 200 m on the lob takes about 2.9 s, past the 2.5 s life; a single 5 s step would otherwise sweep 350 m.
+    const car = initChariot(-120, -60, 0);
+    const b = bowPoint(car);
+    const u = unit('foot', b.x + 200, b.z, 3);
+    const aim = lob(b, { x: u.x, y: groundHeight(u.x, u.z) + 1, z: u.z });
+    expect(200 / (V * Math.cos(aim.pitch))).toBeGreaterThan(WAR.gandiva.life);
+    const arrows = [shoot(car, aim)];
+    const evs: Ev[] = [];
+    stepArrows(arrows, [u], buildGrid([u]), null, false, 5, (e) => evs.push(e));
+    expect(evs).toEqual([]);
+    expect(arrows).toHaveLength(0);
+    expect(u.state).toBe('engage');
+    // Control: the same unit at 150 m, inside the arrow's reach, is hit by one 5 s step.
+    const near = unit('foot', b.x + 150, b.z, 4);
+    const close = [shoot(car, lob(b, { x: near.x, y: groundHeight(near.x, near.z) + 1, z: near.z }))];
+    stepArrows(close, [near], buildGrid([near]), null, false, 5, (e) => evs.push(e));
+    expect(evs).toEqual([{ type: 'defeated', unit: 4 }]);
+  });
+
   it('an arrow ends after its 2.5 s life', () => {
     const car = initChariot(-80, -60, 0);
-    const arrows = [fireGandiva(car, { yaw: 0, pitch: 80 * DEG })];
+    const arrows = [shoot(car, { yaw: 0, pitch: 80 * DEG })];
     const steps = Math.round(WAR.gandiva.life / H);
     fly(arrows, [], null, false, steps - 1);
     expect(arrows).toHaveLength(1);
@@ -172,13 +207,13 @@ describe('stepArrows: flight', () => {
     for (const [dz, hit] of [[0.45, true], [-0.45, true], [0.55, false]] as const) {
       // Between substep ends: an arrow that moves about 1.17 m a substep is never sampled at the unit.
       const u = unit('foot', b.x + 20.6, b.z + dz, 1);
-      expect(fly([fireGandiva(car, { yaw: 0, pitch: 0 })], [u], null, false).length).toBe(hit ? 1 : 0);
+      expect(fly([shoot(car, { yaw: 0, pitch: 0 })], [u], null, false).length).toBe(hit ? 1 : 0);
     }
     // A shot that passes 2.2 m over the unit's ground at the closest approach flies on.
     const u = unit('foot', b.x + 20, b.z, 1);
     const t = 20 / V;
     const rise = groundHeight(u.x, u.z) + 2.2 - (b.y - 0.5 * G * t * t);
-    const over = [fireGandiva(car, { yaw: 0, pitch: Math.atan2(rise, 20) })];
+    const over = [shoot(car, { yaw: 0, pitch: Math.atan2(rise, 20) })];
     expect(fly(over, [u], null, false)).toEqual([]);
   });
 
@@ -187,7 +222,7 @@ describe('stepArrows: flight', () => {
     const b = bowPoint(car);
     const s = unit('shield', b.x + 30, b.z, 4);
     const evs: Ev[] = [];
-    for (let i = 0; i < 4; i++) evs.push(...fly([fireGandiva(car, { yaw: 0, pitch: 0 })], [s], null, false));
+    for (let i = 0; i < 4; i++) evs.push(...fly([shoot(car, { yaw: 0, pitch: 0 })], [s], null, false));
     expect(evs).toEqual([{ type: 'hit', unit: 4 }, { type: 'hit', unit: 4 }, { type: 'defeated', unit: 4 }]);
   });
 
@@ -195,7 +230,7 @@ describe('stepArrows: flight', () => {
     const car = levelSpot();
     const b = bowPoint(car);
     const units = [unit('foot', b.x + 30, b.z, 1), unit('foot', b.x + 20, b.z, 2)];
-    expect(fly([fireGandiva(car, { yaw: 0, pitch: 0 })], units, null, false)).toEqual([{ type: 'defeated', unit: 2 }]);
+    expect(fly([shoot(car, { yaw: 0, pitch: 0 })], units, null, false)).toEqual([{ type: 'defeated', unit: 2 }]);
     expect(units[0].state).toBe('engage');
     // Substep 18 runs from 19.83 m to 21.0 m: both units lie within 0.5 m of it and of no earlier one. The farther
     // comes first in the array, so the grid lists it first.
@@ -203,7 +238,7 @@ describe('stepArrows: flight', () => {
     expect(17 * step + 0.5).toBeLessThan(20.4);
     expect(18 * step).toBeGreaterThan(20.9);
     const pair = [unit('foot', b.x + 20.9, b.z, 3), unit('foot', b.x + 20.4, b.z, 4)];
-    expect(fly([fireGandiva(car, { yaw: 0, pitch: 0 })], pair, null, false)).toEqual([{ type: 'defeated', unit: 4 }]);
+    expect(fly([shoot(car, { yaw: 0, pitch: 0 })], pair, null, false)).toEqual([{ type: 'defeated', unit: 4 }]);
     expect(pair[0].state).toBe('engage');
   });
 });
@@ -211,7 +246,7 @@ describe('stepArrows: flight', () => {
 describe('stepArrows: the boss', () => {
   const shotAt = (car: ChariotState, bs: Boss, up: number) => {
     const b = bowPoint(car);
-    return fireGandiva(car, lob(b, { x: bs.x, y: groundHeight(bs.x, bs.z) + up, z: bs.z }));
+    return shoot(car, lob(b, { x: bs.x, y: groundHeight(bs.x, bs.z) + up, z: bs.z }));
   };
 
   it('hits the rider for 1 only when vulnerable; otherwise ends there and the boss keeps its hp', () => {
@@ -249,7 +284,7 @@ describe('stepArrows: the boss', () => {
     // A low rider, so a shot at the unit's centre behind passes through the rider's band.
     const shot = () => {
       const b = bowPoint(car);
-      return fireGandiva(car, lob(b, { x: -45, y: groundHeight(-45, -60) + 1, z: -60 }));
+      return shoot(car, lob(b, { x: -45, y: groundHeight(-45, -60) + 1, z: -60 }));
     };
     const live = boss(-50, -60, { hp: 5, y: 1 });
     expect(fly([shot()], [unit('foot', -45, -60, 9)], live, true)).toEqual([{ type: 'boss-hit', dmg: 1 }]);
@@ -269,7 +304,7 @@ describe('lob', () => {
       const to = { x: p.x, y: groundHeight(p.x, p.z) + 1, z: p.z };
       const aim = lob(b, to);
       expect(aim.pitch).toBeLessThan(Math.PI / 4);
-      const a = fireGandiva(car, aim);
+      const a = shoot(car, aim);
       // The arrow's height where it has flown d m, from its path sampled each substep.
       let px = a.x;
       let pz = a.z;
@@ -346,7 +381,7 @@ describe('snapAim', () => {
       if (over.state === 'advance') u.hold = { x: p.x, z: p.z };
       const s = snapAim(from, aim, [u], null);
       expect(s).not.toEqual(aim);
-      expect(fly([fireGandiva(car, s)], [u], null, false)).toEqual([{ type: 'defeated', unit: 5 }]);
+      expect(fly([shoot(car, s)], [u], null, false)).toEqual([{ type: 'defeated', unit: 5 }]);
     }
   });
 
@@ -361,7 +396,7 @@ describe('snapAim', () => {
       u.x += f.x * WAR.units.foot.speed * H;
       u.z += f.z * WAR.units.foot.speed * H;
     };
-    expect(fly([fireGandiva(car, s)], [u], null, false, 400, move)).toEqual([{ type: 'defeated', unit: 6 }]);
+    expect(fly([shoot(car, s)], [u], null, false, 400, move)).toEqual([{ type: 'defeated', unit: 6 }]);
   });
 
   it('leads a boss moving at boss.speed along its yaw: crossing 50 m out, and running away 75 m out', () => {
@@ -376,11 +411,11 @@ describe('snapAim', () => {
         bs.z += f.z * bs.speed * H;
       };
       const start = { x: bs.x, z: bs.z };
-      expect(fly([fireGandiva(car, s)], [], bs, true, 400, move)).toEqual([{ type: 'boss-hit', dmg: 1 }]);
+      expect(fly([shoot(car, s)], [], bs, true, 400, move)).toEqual([{ type: 'boss-hit', dmg: 1 }]);
       // The lead is exact, not just inside the hit band: flown past (no boss to stop it), the arrow passes within
       // 0.05 m of the moving rider's centre.
       Object.assign(bs, start);
-      const a = fireGandiva(car, s);
+      const a = shoot(car, s);
       let miss = Infinity;
       fly([a], [], null, false, 200, () => {
         const ax = a.x;
@@ -416,6 +451,8 @@ describe('the Brahmastra and the Chakra on units', () => {
     const spots = [
       [half - 1, R - 1], [-(half - 1), R - 1], [0, R - 1], [0, 2],
       [half + 1, 30], [-(half + 1), 30], [0, R + 1], [180, 10],
+      // Near the range edge: outside the cone at range − 1 m, inside it at range + 1 m.
+      [half + 1, R - 1], [-(half + 1), R - 1], [half - 1, R + 1], [-(half - 1), R + 1],
     ] as const;
     const units = spots.map(([deg, d], i) => {
       const p = at(c, aimYaw, deg, d);
@@ -444,6 +481,12 @@ describe('the Brahmastra and the Chakra on units', () => {
 });
 
 describe('the ultimates on a boss', () => {
+  it('ultimateOnBoss never raises a boss: at hp −2, 0, 0.5 or 1 the hp is unchanged', () => {
+    for (const hp of [-2, 0, 0.5, 1]) {
+      for (const f of [0.25, 0.35, 1, 5]) expect(ultimateOnBoss(boss(0, 0, { hp, max: 30 }), f)).toBe(hp);
+    }
+  });
+
   it('ultimateOnBoss takes fraction × max, and never leaves the boss below 1', () => {
     expect(ultimateOnBoss(boss(0, 0, { hp: 100, max: 100 }), 0.35)).toBeCloseTo(65, 12);
     expect(ultimateOnBoss(boss(0, 0, { hp: 30, max: 100 }), 0.35)).toBe(1);
@@ -511,7 +554,7 @@ describe('determinism', () => {
       for (let k = 0; k < 240; k++) {
         if (k % 12 === 0) {
           const aim = snapAim(bowPoint(car), { yaw: ((k % 5) - 2) * 3 * DEG, pitch: 0 }, units, bs);
-          arrows.push(fireGandiva(car, aim));
+          arrows.push(shoot(car, aim));
         }
         stepArrows(arrows, units, buildGrid(units), bs, k > 120, H, (e) => evs.push(e));
       }
