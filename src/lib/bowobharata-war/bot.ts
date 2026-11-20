@@ -3,7 +3,7 @@
 import { hullMid } from '../bowobharata-game/collide';
 import { speedOf, turnRadius, type ChariotInput, type ChariotState } from '../bowobharata-game/drive';
 import { angleDiff, clamp, nextRand, yawOf, type XZ } from '../bowobharata-game/geom';
-import { DAYS } from './days';
+import { DAY_RULES } from './days';
 import type { WarInput, WarState } from './engine';
 import { WAR } from './tuning';
 import { bowPoint, brahmastraHitsBoss, chakraHitsBoss, snapAim, type Aim } from './weapons';
@@ -97,7 +97,7 @@ function wantsChakra(s: WarState): boolean {
 }
 
 export function botInput(s: WarState, o: BotOpts): WarInput {
-  const drive = steer(s.car, DAYS[s.day].centre, o.steer);
+  const drive = steer(s.car, DAY_RULES[s.day].centre, o.steer);
   const from = bowPoint(s.car);
   const t = target(s, from);
   const yawToBoss = yawOf({ x: s.boss.x - s.car.x, z: s.boss.z - s.car.z });

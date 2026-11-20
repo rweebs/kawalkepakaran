@@ -142,7 +142,7 @@ export function fireGandiva(car: ChariotState, aim: Aim): Arrow | null {
 }
 
 /** Where along the segment a→b (0..1) the point c comes closest across the ground. */
-function closestT(a: XZ, b: XZ, c: XZ): number {
+export function closestT(a: XZ, b: XZ, c: XZ): number {
   const dx = b.x - a.x;
   const dz = b.z - a.z;
   const len2 = dx * dx + dz * dz;

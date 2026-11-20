@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { initChariot, NO_INPUT } from '../src/lib/bowobharata-game/drive';
 import { hullMid } from '../src/lib/bowobharata-game/collide';
-import { angleDiff, yawOf } from '../src/lib/bowobharata-game/geom';
-import { groundHeight } from '../src/lib/bowobharata/stage-math';
+import { angleDiff, forward, yawOf } from '../src/lib/bowobharata-game/geom';
+import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
 import { ENEMY_ARROW_CAP, hitUnit, type EnemyArrow, type Unit } from '../src/lib/bowobharata-war/units';
 import { bowPoint, brahmastraTargets, chakraTargets, fireGandiva, snapAim, type Aim, type Arrow } from '../src/lib/bowobharata-war/weapons';
@@ -188,9 +188,11 @@ describe('the Brahmastra', () => {
     let up = 0;
     let down = 0;
     let prev = 0;
+    let peak = 0;
     for (let k = 0; k < 240; k++) {
       steps(s, 1, input({ brahmastra: k === 0 }));
       const l = s.brahmastra.light;
+      peak = Math.max(peak, l);
       expect(Math.abs(l - prev)).toBeLessThanOrEqual(H / 0.6 + 1e-12);
       if (l > prev) up++;
       if (l < prev) down++;
@@ -198,6 +200,7 @@ describe('the Brahmastra', () => {
     }
     expect(up * H).toBeGreaterThanOrEqual(0.6);
     expect(down * H).toBeGreaterThanOrEqual(0.6);
+    expect(peak).toBe(1);
     expect(prev).toBe(0);
   });
 
@@ -427,7 +430,7 @@ describe('the days', () => {
     it('Gandiva hits alone take Karna from 100 to 30 and open the window; his hp is never below 1 outside it', () => {
       const s = duel();
       let ev: Timed[] = [];
-      while (s.t < 120 && !ev.some((x) => x.e.type === 'wheel-sunk')) {
+      while (s.outcome === 'play' && s.t < 120 && !ev.some((x) => x.e.type === 'wheel-sunk')) {
         ev = ev.concat(steps(s, 1, (x) => input({ aim: aimAt(x, 'boss'), fire: true })));
         if (!s.rule.vulnerable) expect(s.boss.hp).toBeGreaterThanOrEqual(1);
       }
@@ -495,5 +498,288 @@ describe('the bot', () => {
     expect(s.outcome).toBe('lost');
     expect(s.hp).toBeLessThanOrEqual(0);
     expect(s.boss.hp).toBe(60);
+  });
+});
+
+/** A unit of `kind` standing (held) `d` m straight ahead of the chariot's bow. */
+function ahead(s: WarState, kind: Unit['kind'], d: number, id: number): Unit {
+  const b = bowPoint(s.car);
+  const f = forward(s.car.yaw);
+  const x = b.x + f.x * d;
+  const z = b.z + f.z * d;
+  const u: Unit = { id, kind, x, z, yaw: 0, hp: WAR.units[kind].hp, state: 'engage', t: 0, cool: 99, hold: { x, z }, ring: 0 };
+  s.units.push(u);
+  return u;
+}
+
+/** Fires one shot at `u` and steps until it is struck (at most 1 s); returns the events. */
+function shootAt(s: WarState, u: Unit): Timed[] {
+  let ev: Timed[] = [];
+  for (let k = 0; k < 60 && !ev.some((x) => (x.e.type === 'hit' || x.e.type === 'defeated') && x.e.unit === u.id); k++) {
+    ev = ev.concat(steps(s, 1, input({ aim: aimAt(s, u), fire: k === 0 })));
+  }
+  return ev;
+}
+
+describe('the step: cadence and copies', () => {
+  it('fire held gives a shot every 21 substeps (0.35 s)', () => {
+    const s = quiet('day10');
+    const at: number[] = [];
+    for (let k = 0; k < 106; k++) if (stepWar(s, input({ fire: true, aim: { yaw: Math.PI, pitch: 0.1 } }), H).some((e) => e.type === 'shot')) at.push(k);
+    expect(at).toEqual([0, 21, 42, 63, 84, 105]);
+  });
+
+  it("the state never holds the caller's aim object, snapped or not", () => {
+    for (const snap of [false, true]) {
+      const s = quiet('day10');
+      const aim = { yaw: Math.PI, pitch: 0.1 };
+      steps(s, 1, input({ aim, snap }));
+      expect(s.aim).toEqual(aim);
+      expect(s.aim).not.toBe(aim);
+    }
+  });
+
+  it('scoreOf: units only on a loss; on a win at hp ≤ 0 the hp adds nothing', () => {
+    const s = quiet('day10');
+    s.defeated = 3;
+    s.outcome = 'lost';
+    expect(scoreOf(s)).toBe(3 * WAR.score.unit);
+    s.outcome = 'won';
+    s.hp = -5;
+    expect(scoreOf(s)).toBe(3 * WAR.score.unit + WAR.score.boss);
+    s.hp = 7;
+    expect(scoreOf(s)).toBe(3 * WAR.score.unit + WAR.score.boss + 7 * WAR.score.hpPoint);
+  });
+});
+
+describe('waves: cadence, sizes and the cap', () => {
+  it('on desktop: every 25 s from the first, 30, 40, 50, 60, then 60 again', () => {
+    const s = initWar('day10', 4, false);
+    s.hp = 1e9;
+    const at: number[] = [];
+    const sizes: number[] = [];
+    while (s.t < 151) {
+      const n = s.units.length;
+      const w = s.wave;
+      stepWar(s, IDLE, H);
+      if (s.wave > w) {
+        at.push(s.t);
+        sizes.push(s.units.length - n);
+      }
+    }
+    expect(at.length).toBe(6);
+    at.forEach((t, k) => expect(Math.abs(t - (25 + 25 * k))).toBeLessThanOrEqual(H));
+    for (let k = 1; k < at.length; k++) expect(Math.abs(at[k] - at[k - 1] - 25)).toBeLessThan(1e-6);
+    expect(sizes).toEqual([30, 40, 50, 60, 60, 60]);
+  });
+
+  it('fallen units still count against the cap until they are pruned', () => {
+    const s = initWar('day10', 4, true);
+    s.hp = 1e9;
+    while (s.t < 124.5) stepWar(s, IDLE, H);
+    expect(s.wave).toBe(4);
+    const before = s.units.length;
+    expect(before).toBe(16 + 30 + 40 + 50 + 60);
+    let k = 0;
+    for (const u of s.units) if (u.ring === 0 && k < 5 && hitUnit(u, u.hp)) k++;
+    while (s.wave === 4) stepWar(s, IDLE, H);
+    expect(s.units.filter((u) => u.state === 'fallen')).toHaveLength(5);
+    expect(s.units.length).toBe(WAR.units.cap.mobile);
+  });
+});
+
+describe('the Brahmastra: charge and aim', () => {
+  it('a hit that defeats a unit adds 1; the charge never passes full', () => {
+    const s = quiet('day10');
+    const u = ahead(s, 'foot', 30, 800);
+    expect(ofType(shootAt(s, u), 'defeated').map((x) => x.e.unit)).toEqual([u.id]);
+    expect(s.brahmastra.charge).toBe(1);
+    s.brahmastra.charge = WAR.brahmastra.full;
+    const v = ahead(s, 'shield', 30, 801);
+    expect(ofType(shootAt(s, v), 'hit').map((x) => x.e.unit)).toEqual([v.id]);
+    expect(s.brahmastra.charge).toBe(WAR.brahmastra.full);
+  });
+
+  it('it records the aim yaw, not the heading, and once spent no hit charges it again', () => {
+    const s = quiet('day10');
+    s.car = initChariot(60, -10, 0);
+    s.brahmastra.charge = WAR.brahmastra.full;
+    steps(s, 1, input({ aim: { yaw: 0.5, pitch: 0 }, brahmastra: true }));
+    expect(s.brahmastra).toMatchObject({ used: true, yaw: 0.5, x: s.car.x, z: s.car.z });
+    steps(s, 60);
+    expect(s.brahmastra.charge).toBe(0);
+    const u = ahead(s, 'foot', 20, 802);
+    expect(ofType(shootAt(s, u), 'defeated')).toHaveLength(1);
+    expect(s.brahmastra.charge).toBe(0);
+  });
+
+  it('a non-finite aim yaw does not spend it', () => {
+    const s = quiet('day10');
+    s.brahmastra.charge = WAR.brahmastra.full;
+    expect(steps(s, 1, input({ aim: { yaw: Number.NaN, pitch: 0 }, brahmastra: true }))).toEqual([]);
+    expect(s.brahmastra).toMatchObject({ used: false, charge: WAR.brahmastra.full, light: 0 });
+  });
+});
+
+describe('the Chakra: light, the end, the boss', () => {
+  it('its light eases up to 1 and back to 0, each over at least 0.6 s', () => {
+    const s = quiet('day10');
+    let up = 0;
+    let down = 0;
+    let prev = 0;
+    let peak = 0;
+    for (let k = 0; k < 300; k++) {
+      steps(s, 1, input({ chakra: k === 0 }));
+      const l = s.chakra.light;
+      expect(Math.abs(l - prev)).toBeLessThanOrEqual(H / 0.6 + 1e-12);
+      if (l > prev) up++;
+      if (l < prev) down++;
+      peak = Math.max(peak, l);
+      prev = l;
+    }
+    expect(up * H).toBeGreaterThanOrEqual(0.6);
+    expect(down * H).toBeGreaterThanOrEqual(0.6);
+    expect(peak).toBe(1);
+    expect(prev).toBe(0);
+  });
+
+  it('a result during the wind-up leaves no wind-up', () => {
+    const s = quiet('day10');
+    steps(s, 10, input({ chakra: true }));
+    expect(s.chakra.windup).not.toBeNull();
+    s.boss.hp = 0;
+    expect(ofType(steps(s, 1), 'won')).toHaveLength(1);
+    expect(s.chakra.windup).toBeNull();
+    expect(ofType(steps(s, 200), 'chakra')).toEqual([]);
+  });
+
+  it('on a boss at hp 1 it leaves hp 1', () => {
+    const s = quiet('day10');
+    s.hp = 1e6;
+    s.car = initChariot(76, -10, 0);
+    s.boss.hp = 1;
+    expect(ofType(steps(s, 120, input({ chakra: true })), 'chakra')).toHaveLength(1);
+    expect(s.boss.hp).toBe(1);
+    expect(s.outcome).toBe('play');
+  });
+});
+
+describe('enemy arrows: height, ground and life', () => {
+  /** An arrow in flight 0.4 m beside the hull's middle at height `y`, flying across it. */
+  const across = (s: WarState, y: number): EnemyArrow => {
+    const m = hullMid(s.car);
+    return { x: m.x, y, z: m.z + 0.4, vx: 0, vy: 0, vz: -30, life: 3, tele: 0, dmg: 5 };
+  };
+
+  it('an arrow just above the hull band passes over; one just inside it is struck', () => {
+    const s = quiet('day10');
+    const band = groundHeight(s.car.x, s.car.z) + 1.2 + WAR.enemyArrow.hitR;
+    s.enemyArrows.push(across(s, band + 0.01));
+    expect(steps(s, 1)).toEqual([]);
+    expect(s.enemyArrows).toHaveLength(1);
+    s.enemyArrows = [across(s, band - 0.01)];
+    expect(ofType(steps(s, 1), 'player-hit')).toHaveLength(1);
+  });
+
+  it('on the pavilion mound the hull is struck at the ground there + 1.2, not at 1.2 above y = 0', () => {
+    const high = quiet('day10');
+    high.car = initChariot(PAVILION.x - 1.6, PAVILION.z, 0);
+    const ground = groundHeight(high.car.x, high.car.z);
+    expect(ground).toBeGreaterThan(2.9);
+    high.enemyArrows.push(across(high, ground + 1.2));
+    expect(ofType(steps(high, 1), 'player-hit')).toHaveLength(1);
+    const low = quiet('day10');
+    low.car = initChariot(PAVILION.x - 1.6, PAVILION.z, 0);
+    low.enemyArrows.push(across(low, 1.2));
+    expect(steps(low, 1)).toEqual([]);
+  });
+
+  it('a falling arrow ends at the ground, and one whose life is spent ends in the air', () => {
+    const s = quiet('day10');
+    const x = s.car.x - 30;
+    s.enemyArrows.push({ x, y: groundHeight(x, s.car.z) + 0.05, z: s.car.z, vx: 0, vy: -10, vz: 0, life: 3, tele: 0, dmg: 5 });
+    steps(s, 1);
+    expect(s.enemyArrows).toEqual([]);
+    const air = (life: number): EnemyArrow => ({ x, y: 50, z: s.car.z, vx: 0, vy: 0, vz: 0, life, tele: 0, dmg: 5 });
+    s.enemyArrows.push(air(H), air(3 * H));
+    steps(s, 1);
+    expect(s.enemyArrows.map((a) => a.life)).toEqual([expect.closeTo(2 * H, 12)]);
+  });
+});
+
+describe('after the end: within one call, and every step after', () => {
+  it('stepWar(dt 0.05) with the win on substep 1 and a blow due on substep 2 sends only won', () => {
+    const s = quiet('day10');
+    s.hp = 1;
+    s.boss.hp = 0;
+    const m = hullMid(s.car);
+    s.units.push({ id: 900, kind: 'foot', x: m.x, z: m.z + 4, yaw: 0, hp: 1, state: 'engage', t: 0, cool: 0.025, hold: null, ring: 0 });
+    expect(stepWar(s, IDLE, 0.05)).toEqual([{ type: 'won', score: scoreOf(s) }]);
+    expect(s.hp).toBe(1);
+    expect(s.t).toBeCloseTo(H, 12);
+  });
+
+  it('arrows put in the air after the result are gone on the next step', () => {
+    const s = quiet('day10');
+    s.boss.hp = 0;
+    steps(s, 1);
+    expect(s.outcome).toBe('won');
+    s.arrows.push(fireGandiva(s.car, { yaw: 0, pitch: 0.1 }) as Arrow);
+    s.enemyArrows.push({ x: 0, y: 5, z: 0, vx: 0, vy: 0, vz: 0, life: 3, tele: 1, dmg: 5 });
+    expect(steps(s, 1)).toEqual([]);
+    expect(s.arrows).toEqual([]);
+    expect(s.enemyArrows).toEqual([]);
+  });
+});
+
+describe("the days' geometry and Karna's aim", () => {
+  it('the bosses stand at their posts with their rings round them', () => {
+    const ten = quiet('day10');
+    expect(ten.boss).toMatchObject({ kind: 'bhishma', x: 90, z: -10, hp: 60, max: 60 });
+    expect(ten.units).toHaveLength(16);
+    for (const u of ten.units) expect(Math.hypot(u.x - 90, u.z + 10)).toBeCloseTo(8, 9);
+    const fourteen = quiet('day14');
+    expect(fourteen.boss).toMatchObject({ kind: 'jayadratha', x: 110, z: 10, hp: 30, max: 30 });
+    for (const [ring, radius, count] of [[1, 10, 20], [2, 16, 28], [3, 22, 36]] as const) {
+      const r = fourteen.units.filter((u) => u.ring === ring);
+      expect(r).toHaveLength(count);
+      for (const u of r) expect(Math.hypot(u.x - 110, u.z - 10)).toBeCloseTo(radius, 9);
+    }
+    expect(quiet('day17').boss).toMatchObject({ kind: 'karna', hp: 100, max: 100, speed: 9 });
+  });
+
+  it('Karna drives round (40, −10) at radius 40 and 9 m/s', () => {
+    const s = quiet('day17');
+    s.hp = 1e6;
+    for (let k = 0; k < 180; k++) {
+      const from = { x: s.boss.x, z: s.boss.z };
+      steps(s, 1);
+      expect(Math.hypot(s.boss.x - 40, s.boss.z + 10)).toBeCloseTo(40, 9);
+      expect(Math.hypot(s.boss.x - from.x, s.boss.z - from.z)).toBeCloseTo(9 * H, 6);
+    }
+  });
+
+  it('a parked chariot takes a Vijaya arrow from nearly every volley', () => {
+    const s = quiet('day17');
+    s.hp = 1e6;
+    s.car = initChariot(40, -10, 0);
+    const ev = steps(s, 60 * 60);
+    expect(ofType(ev, 'enemy-volley')).toHaveLength(15);
+    expect(ofType(ev, 'player-hit').length).toBeGreaterThanOrEqual(13);
+  });
+
+  it("the volley's fan leads a moving chariot", () => {
+    const s = quiet('day17');
+    s.hp = 1e6;
+    s.car = { ...initChariot(40, -10, -Math.PI / 2), vz: 8 };
+    s.rule.volley = 0.02;
+    const hold = input({ drive: { ...NO_INPUT, throttle: 0.6 } });
+    while (s.enemyArrows.length === 0) steps(s, 1, hold);
+    const mid = s.enemyArrows[2];
+    const m = hullMid(s.car);
+    const lead = angleDiff(yawOf({ x: mid.vx, z: mid.vz }), yawOf({ x: m.x - mid.x, z: m.z - mid.z }));
+    // The chariot runs toward +z; seen from Karna in the east the lead swings the fan that way, by over 10°.
+    expect(Math.abs(lead)).toBeGreaterThan(10 * DEG);
+    expect(Math.sign(forward(yawOf({ x: mid.vx, z: mid.vz })).z - forward(yawOf({ x: m.x - mid.x, z: m.z - mid.z })).z)).toBe(1);
   });
 });

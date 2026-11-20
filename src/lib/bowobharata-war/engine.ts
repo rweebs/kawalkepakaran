@@ -3,15 +3,15 @@
 // no clock. The runtime calls stepWar once a frame and draws the state it leaves.
 import { fieldEdge, hullCircles, sweptHit } from '../bowobharata-game/collide';
 import { initChariot, stepChariot, type ChariotInput, type ChariotState, type DriveEnv } from '../bowobharata-game/drive';
-import { nextRand, yawOf, type XZ } from '../bowobharata-game/geom';
+import { nextRand, yawOf } from '../bowobharata-game/geom';
 import { PLAY } from '../bowobharata-game/world';
 import { groundHeight } from '../bowobharata/stage-math';
-import { CHARIOT_MID, DAYS, START, dayAfterHits, dayBeforeHits, gandivaHurtsBoss, guardBroken, tick, KARNA } from './days';
+import { CHARIOT_MID, DAY_RULES, START, dayAfterHits, dayBeforeHits, gandivaHurtsBoss, guardBroken, tick, KARNA } from './days';
 import { buildGrid } from './grid';
 import { WAR } from './tuning';
 import { hitUnit, prune, spawnRing, spawnWave, stepUnits, type EnemyArrow, type Unit } from './units';
 import {
-  bowPoint, brahmastraHitsBoss, brahmastraTargets, chakraHitsBoss, chakraTargets, fireGandiva, snapAim, stepArrows, ultimateOnBoss,
+  bowPoint, brahmastraHitsBoss, brahmastraTargets, chakraHitsBoss, chakraTargets, closestT, fireGandiva, snapAim, stepArrows, ultimateOnBoss,
   type Aim, type Arrow, type Boss,
 } from './weapons';
 
@@ -82,7 +82,7 @@ const DRIVE_ENV: DriveEnv = { cloud: false, edge: fieldEdge(PLAY) };
 const WAVE_FROM = { x0: 60, x1: 120, z0: -70, z1: 50 } as const;
 
 export function initWar(day: DayId, seed: number, mobile: boolean): WarState {
-  const d = DAYS[day];
+  const d = DAY_RULES[day];
   const units: Unit[] = [];
   let nextId = 0;
   d.rings.forEach((r, k) => {
@@ -139,7 +139,9 @@ function substep(s: WarState, i: WarInput, ev: WarEvent[]): void {
   if (s.sun !== null) s.sun = tick(s.sun, H);
 
   const base = i.aim ?? { yaw: s.car.yaw, pitch: 0 };
-  s.aim = i.snap ? snapAim(bowPoint(s.car), base, s.units, s.boss) : { yaw: base.yaw, pitch: base.pitch };
+  // A copy either way: snapAim returns its input when nothing is in the cone, and the state never holds the caller's object.
+  const aim = i.snap ? snapAim(bowPoint(s.car), base, s.units, s.boss) : base;
+  s.aim = { yaw: aim.yaw, pitch: aim.pitch };
 
   if (i.fire && s.reload === 0) {
     const a = fireGandiva(s.car, s.aim);
@@ -184,7 +186,8 @@ function defeat(s: WarState, k: number, emit: (e: WarEvent) => void): void {
 
 function brahmastra(s: WarState, i: WarInput, emit: (e: WarEvent) => void): void {
   const b = s.brahmastra;
-  if (i.brahmastra && !b.used && b.charge >= WAR.brahmastra.full - EPS) {
+  // A non-finite aim yaw reaches nothing, so it does not spend the Brahmastra.
+  if (i.brahmastra && !b.used && b.charge >= WAR.brahmastra.full - EPS && Number.isFinite(s.aim.yaw)) {
     b.used = true;
     b.x = s.car.x;
     b.z = s.car.z;
@@ -193,8 +196,9 @@ function brahmastra(s: WarState, i: WarInput, emit: (e: WarEvent) => void): void
     if (brahmastraHitsBoss(s.car, b.yaw, s.boss)) s.boss.hp = ultimateOnBoss(s.boss, WAR.brahmastra.bossDamage);
     emit({ type: 'brahmastra' });
   }
-  if (b.used) b.charge = Math.max(0, b.charge - (WAR.brahmastra.full / WAR.brahmastra.ease) * H);
+  // The light's target is read before the drain, so the light reaches 1 on the substep the charge reaches 0.
   b.light = toward(b.light, b.used && b.charge > EPS ? 1 : 0, WAR.brahmastra.ease);
+  if (b.used) b.charge = Math.max(0, b.charge - (WAR.brahmastra.full / WAR.brahmastra.ease) * H);
 }
 
 function chakra(s: WarState, i: WarInput, emit: (e: WarEvent) => void): void {
@@ -221,14 +225,6 @@ function hurt(s: WarState, dmg: number, emit: (e: WarEvent) => void): void {
   s.hp -= dmg;
   s.grace = WAR.player.hitGrace;
   emit({ type: 'player-hit', dmg });
-}
-
-/** Where along the segment a→b (0..1) the point c comes closest across the ground. */
-function closestT(a: XZ, b: XZ, c: XZ): number {
-  const dx = b.x - a.x;
-  const dz = b.z - a.z;
-  const len2 = dx * dx + dz * dz;
-  return len2 > 0 ? Math.min(1, Math.max(0, ((c.x - a.x) * dx + (c.z - a.z) * dz) / len2)) : 0;
 }
 
 /**
@@ -268,7 +264,7 @@ function flyEnemyArrows(s: WarState, emit: (e: WarEvent) => void): void {
 /** The next wave from a seeded spot on the adharma side, facing the chariot, cut so the units never pass the cap. */
 function wave(s: WarState): void {
   const sizes = WAR.waves.sizes;
-  const mixes = DAYS[s.day].mixes;
+  const mixes = DAY_RULES[s.day].mixes;
   const mix = mixes[Math.min(s.wave, mixes.length - 1)];
   const size = Math.min(sizes[Math.min(s.wave, sizes.length - 1)], (s.mobile ? WAR.units.cap.mobile : WAR.units.cap.desktop) - s.units.length);
   s.wave++;

@@ -68,7 +68,7 @@ export const CHARIOT_MID = 1.2;
 const boss = (kind: Boss['kind'], x: number, z: number, hp: number, speed: number, yaw: number): Boss =>
   ({ kind, x, z, yaw, speed, y: RIDER_Y, hp, max: hp, r: BOSS_R });
 
-export const DAYS: Readonly<Record<DayId, Day>> = {
+export const DAY_RULES: Readonly<Record<DayId, Day>> = {
   day10: {
     boss: boss('bhishma', 90, -10, 60, 0, Math.PI),
     centre: { x: 90, z: -10 },
@@ -108,7 +108,7 @@ export const DAYS: Readonly<Record<DayId, Day>> = {
 
 /** Whether the boss's guard has broken: at most `ringOneMax` of ring 1 stand. Always false on day 17. */
 export function guardBroken(day: DayId, units: readonly Unit[]): boolean {
-  const max = DAYS[day].ringOneMax;
+  const max = DAY_RULES[day].ringOneMax;
   if (max === null) return false;
   let standing = 0;
   for (const u of units) if (u.ring === 1 && u.state !== 'fallen') standing++;
