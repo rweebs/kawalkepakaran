@@ -23,7 +23,11 @@ const total = (p: Pair): number => p[0] + p[1];
 /** No total beats this one: a player's throw of it could not be topped. */
 const MAX_TOTAL = 2 * Math.max(...PASA_FACES);
 
-/** Mixes a seed with a salt into the state `nextRand` takes, so rounds and the high round draw from streams of their own. */
+/**
+ * Mixes a seed with a salt into the state `nextRand` takes, so rounds and the high round draw from streams of their own.
+ * The seed goes through ToInt32 on the way: seeds that differ only by a multiple of 2^32, or only in their fraction, give
+ * the same throws, which is intended for a prologue seed.
+ */
 const stream = (seed: number, salt: number): number => (seed ^ Math.imul(salt, 0x9e3779b1)) >>> 0;
 const HIGH_SALT = 0x5bd1e995;
 
