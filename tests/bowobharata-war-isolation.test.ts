@@ -31,7 +31,11 @@ const FORBIDDEN = [/^src\/data\//, /^src\/lib\/linimasa/, /^src\/lib\/perkara(?:
 const isCaseGame = (p: string) =>
   p === 'src/lib/bowobharata-game' || p.startsWith('src/lib/bowobharata-game/') || p === 'src/components/bowobharata-game' || p.startsWith('src/components/bowobharata-game/') || p === 'src/components/BowobharataGame.tsx';
 
-/** Every module specifier a source names: static and type imports, re-exports, side-effect imports and import(). */
+/**
+ * Every module specifier a source names: static and type imports, re-exports, side-effect imports and import(). It reads
+ * literal specifiers as the retirement test does: a template-literal import(`...`), `import.meta.glob`, a root-absolute
+ * '/src/...' specifier and a '.js'-suffixed standing-in for a '.ts' file are not seen, and a commented-out import still counts.
+ */
 function specifiers(src: string): string[] {
   const out = [...src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
   return [...new Set(out)];
@@ -113,6 +117,7 @@ describe('war isolation (source)', () => {
     expect(violations(f, `import { x } from '../../linimasa-en';`)).toHaveLength(1);
     expect(violations(ISLAND, `import Hud from './bowobharata-game/Hud';`)).toHaveLength(1);
     expect(violations(ISLAND, `import G from './BowobharataGame';`)).toHaveLength(1);
+    expect(violations(ISLAND, `import x from './bowobharata-game';`)).toHaveLength(1);
     expect(violations(f, `import { x } from '../../bowobharata-game';`)).toHaveLength(1);
     expect(violations(f, `import { mulberry32 } from '../../sky/rng';`)).toEqual([]);
   });

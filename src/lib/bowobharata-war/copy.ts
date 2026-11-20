@@ -187,7 +187,7 @@ const en: WarCopy = {
     touch: 'Left thumb: steer, with the Surge and Dodge buttons. Tap or drag on the right half of the screen: aim and loose an arrow; the aim finds the nearest target.',
     pad: 'Left stick: steer. Right stick: aim. RT: loose an arrow. A: drive. LT: brake. X: Surge. Y: dodge. LB: Brahmastra. RB: Chakra.',
   },
-  pause: { title: 'Paused', resume: 'Back to the field', campaign: 'Back to the days' },
+  pause: { title: 'Paused', resume: 'Back to the field', campaign: 'Back to the day list' },
   results: {
     won: 'The day is won.',
     fallen: "Arjuna and Krishna's chariot is forced from the field.",
