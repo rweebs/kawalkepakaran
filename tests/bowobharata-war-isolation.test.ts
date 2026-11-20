@@ -1,0 +1,121 @@
+// The war mode's separation from the case (plan, Global Constraints): what the war files may import, the words they may
+// not hold, where they may read the clock, and the case files' one-way ignorance of the war.
+import { describe, it, expect } from 'vitest';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, normalize } from 'node:path';
+import { bannedIn } from './bowobharata-war-banned';
+
+function walk(p: string): string[] {
+  if (!existsSync(p)) return [];
+  if (!statSync(p).isDirectory()) return [p];
+  return readdirSync(p).flatMap((n) => walk(join(p, n)));
+}
+const sources = (roots: readonly string[]) => roots.flatMap(walk).filter((f) => /\.(ts|tsx|astro)$/.test(f));
+
+const WAR_LIB = 'src/lib/bowobharata-war';
+const WAR_WORLD = `${WAR_LIB}/world`;
+const ISLAND = 'src/components/BowobharataWar.tsx';
+const WAR_ROOTS = [WAR_LIB, ISLAND, 'src/components/bowobharata-war', 'src/pages/pantau/bowobharata/perang.astro', 'src/pages/en/monitor/bowobharata/war.astro'];
+const CASE_ROOTS = [
+  'src/lib/bowobharata-game', 'src/components/BowobharataGame.tsx', 'src/components/bowobharata-game', 'src/lib/bowobharata',
+  'src/pages/pantau/bowobharata.astro', 'src/pages/en/monitor/bowobharata.astro',
+];
+
+/** The case-game modules that hold no case copy, data or text (Separation allow-list). */
+const CASE_ALLOWED = new Set([
+  ...['drive', 'chase', 'collide', 'geom', 'input', 'tuning', 'world'].map((m) => `src/lib/bowobharata-game/${m}.ts`),
+  ...['perf', 'dispose', 'chariot-bind', 'ground3d'].map((m) => `src/lib/bowobharata-game/world/${m}.ts`),
+]);
+/** The case's data and copy, which no war file may reach. */
+const FORBIDDEN = [/^src\/data\//, /^src\/lib\/linimasa/, /^src\/lib\/perkara(?:\.ts)?$/, /^src\/lib\/bowobharata(?:-en)?\.ts$/];
+const isCaseGame = (p: string) => p.startsWith('src/lib/bowobharata-game/') || p.startsWith('src/components/bowobharata-game/') || p === 'src/components/BowobharataGame.tsx';
+
+/** Every module specifier a source names: static and type imports, re-exports, side-effect imports and import(). */
+function specifiers(src: string): string[] {
+  const out = [...src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
+  return [...new Set(out)];
+}
+
+/** A relative specifier as the repository path it resolves to, the way TypeScript tries a file before a folder. */
+function resolve(from: string, spec: string): string | null {
+  if (!spec.startsWith('.')) return null;
+  const base = normalize(join(dirname(from), spec));
+  for (const c of [base, `${base}.ts`, `${base}.tsx`, `${base}.astro`, join(base, 'index.ts'), join(base, 'index.tsx')]) {
+    if (existsSync(c) && statSync(c).isFile()) return c;
+  }
+  return base;
+}
+
+/** The repository paths a war file's imports reach, and why each one is out of bounds. */
+function violations(file: string, src: string): string[] {
+  return specifiers(src).flatMap((spec) => {
+    const to = resolve(file, spec);
+    if (!to) return [];
+    if (FORBIDDEN.some((r) => r.test(to))) return [`${spec} reaches ${to}, the case's data or copy`];
+    if (isCaseGame(to) && !CASE_ALLOWED.has(to)) return [`${spec} reaches ${to}, off the Separation allow-list`];
+    return [];
+  });
+}
+
+/** Comments out, so a note about a rule does not trip it. */
+const code = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+
+describe('war isolation (source)', () => {
+  const WAR_FILES = sources(WAR_ROOTS);
+
+  it('walks the war files that exist so far', () => {
+    expect(WAR_FILES).toContain(`${WAR_LIB}/copy.ts`);
+    expect(WAR_FILES).toContain(`${WAR_LIB}/tuning.ts`);
+  });
+
+  it('the import check resolves the way the bundler does, and names each way out', () => {
+    const f = `${WAR_LIB}/world/units3d.ts`;
+    expect(violations(f, `import { DRIVE } from '../../bowobharata-game/tuning';`)).toEqual([]);
+    expect(violations(f, `import { disposeGroup } from '../../bowobharata-game/world/dispose';`)).toEqual([]);
+    expect(violations(f, `import { groundHeight } from '../../bowobharata/stage-math';`)).toEqual([]);
+    expect(violations(f, `import { GAME_COPY } from '../../bowobharata-game/copy';`)).toHaveLength(1);
+    expect(violations(f, `import type { SceneGame } from '../../bowobharata-game/world/types';`)).toHaveLength(1);
+    expect(violations(f, `const m = await import('../../bowobharata-game/engine');`)).toHaveLength(1);
+    expect(violations(f, `export { x } from "../../bowobharata-game/record";`)).toHaveLength(1);
+    expect(violations(f, `import { PARVAS } from '../../bowobharata';`)).toHaveLength(1);
+    expect(violations(f, `import { kategoriKey } from '../../perkara';`)).toHaveLength(1);
+    expect(violations(f, `import data from '../../../data/perkara.json';`)).toHaveLength(1);
+    expect(violations(f, `import { x } from '../../linimasa-en';`)).toHaveLength(1);
+    expect(violations(ISLAND, `import Hud from './bowobharata-game/Hud';`)).toHaveLength(1);
+    expect(violations(ISLAND, `import G from './BowobharataGame';`)).toHaveLength(1);
+  });
+
+  it('every import is on the Separation allow-list and none reaches the case data or copy', () => {
+    for (const f of WAR_FILES) expect(violations(f, readFileSync(f, 'utf8')), f).toEqual([]);
+  });
+
+  it('no war file holds a banned word or name form', () => {
+    for (const f of WAR_FILES) expect(bannedIn(readFileSync(f, 'utf8')), f).toEqual([]);
+  });
+
+  it('no clock or Math.random outside world/ and the island', () => {
+    for (const f of WAR_FILES.filter((f) => !f.startsWith(`${WAR_WORLD}/`) && f !== ISLAND))
+      expect(code(readFileSync(f, 'utf8')).match(/Math\.random|Date\.now|performance\.now/g) ?? [], f).toEqual([]);
+  });
+
+  it('world/ imports no copy and draws no text', () => {
+    for (const f of WAR_FILES.filter((f) => f.startsWith(`${WAR_WORLD}/`))) {
+      const src = readFileSync(f, 'utf8');
+      expect(src.includes(`'../copy'`) || src.includes(`"../copy"`), f).toBe(false);
+      expect(src, f).not.toMatch(/fillText|strokeText/);
+    }
+  });
+});
+
+describe('case isolation (source)', () => {
+  const CASE_FILES = sources(CASE_ROOTS);
+
+  it('walks the case game, the shared scene and both case pages', () => {
+    for (const f of ['src/lib/bowobharata-game/copy.ts', 'src/components/BowobharataGame.tsx', 'src/lib/bowobharata/KurukshetraScene.ts', 'src/pages/pantau/bowobharata.astro', 'src/pages/en/monitor/bowobharata.astro'])
+      expect(CASE_FILES).toContain(f);
+  });
+
+  it('no case file imports from the war mode', () => {
+    for (const f of CASE_FILES) expect(specifiers(readFileSync(f, 'utf8')).filter((s) => s.includes('bowobharata-war')), f).toEqual([]);
+  });
+});
