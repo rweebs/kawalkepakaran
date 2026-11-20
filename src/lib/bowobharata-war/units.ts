@@ -1,8 +1,9 @@
 // The war's units: foot soldiers, archers and shield-bearers, and the archers' telegraphed arrows. Pure and seeded:
-// no three.js, no DOM, no clock. Ground is the plane y = 0; metres and seconds throughout.
+// no three.js, no DOM, no clock. Heights stand on the field's `groundHeight`; metres and seconds throughout.
 import { hullCircles } from '../bowobharata-game/collide';
 import type { ChariotState } from '../bowobharata-game/drive';
 import { forward, nextRand, rightOf, type XZ } from '../bowobharata-game/geom';
+import { groundHeight } from '../bowobharata/stage-math';
 import { WAR } from './tuning';
 
 export type UnitKind = 'foot' | 'archer' | 'shield';
@@ -42,9 +43,9 @@ export interface EnemyArrow {
 export const ENEMY_ARROW_CAP = 160;
 /** Timers and distances compare with this tolerance. */
 const EPS = 1e-9;
-/** Height of an archer's bow above the ground. */
+/** Height of an archer's bow above the ground under it. */
 const BOW_UP = 1.4;
-/** Height on the chariot an archer aims at. */
+/** Height above the ground at the lead point that an archer aims at. */
 const AIM_UP = 1.2;
 /** Spacing of a wave's formation, and the most each unit is jittered off its slot. */
 const SPACING = 1.6;
@@ -56,9 +57,15 @@ function makeUnit(id: number, kind: UnitKind, x: number, z: number, yaw: number,
   return { id, kind, x, z, yaw, hp: WAR.units[kind].hp, state: 'advance', t: 0, cool: 0, hold, ring };
 }
 
-/** Each kind's head count: `mix` read as weights, shared out by largest remainder; all foot when the weights are empty. */
+/**
+ * Each kind's head count: `mix` read as weights (a negative or non-finite weight counts as 0), shared out by largest
+ * remainder so the counts sum to `size`; all foot when no weight is left.
+ */
 function headCounts(size: number, mix: Partial<Record<UnitKind, number>>): Record<UnitKind, number> {
-  const w = FRONT_TO_BACK.map((k) => Math.max(0, mix[k] ?? 0));
+  const w = FRONT_TO_BACK.map((k) => {
+    const v = mix[k] ?? 0;
+    return Number.isFinite(v) ? Math.max(0, v) : 0;
+  });
   const total = w[0] + w[1] + w[2];
   const counts: Record<UnitKind, number> = { shield: 0, foot: 0, archer: 0 };
   if (total <= 0) {
@@ -123,7 +130,7 @@ function setState(u: Unit, s: Unit['state']): void {
   }
 }
 
-/** Makes an archer's arrow at its bow, aimed to land on the chariot's middle after its telegraph and flight. */
+/** Makes an archer's arrow at its bow, aimed to land on the chariot's middle after its telegraph and flight, over the terrain. */
 function loose(u: Unit, mx: number, mz: number, car: ChariotState): EnemyArrow {
   const tele = WAR.units.archer.telegraph;
   const { speed, gravity, life } = WAR.enemyArrow;
@@ -136,9 +143,11 @@ function loose(u: Unit, mx: number, mz: number, car: ChariotState): EnemyArrow {
     tz = mz + car.vz * (tele + flight);
   }
   flight = Math.max(Math.hypot(tx - u.x, tz - u.z) / speed, EPS);
+  const y = groundHeight(u.x, u.z) + BOW_UP;
+  const ty = groundHeight(tx, tz) + AIM_UP;
   return {
-    x: u.x, y: BOW_UP, z: u.z,
-    vx: (tx - u.x) / flight, vy: (AIM_UP - BOW_UP) / flight + (gravity * flight) / 2, vz: (tz - u.z) / flight,
+    x: u.x, y, z: u.z,
+    vx: (tx - u.x) / flight, vy: (ty - y) / flight + (gravity * flight) / 2, vz: (tz - u.z) / flight,
     life, tele, dmg: WAR.units.archer.damage,
   };
 }
@@ -150,7 +159,11 @@ function loose(u: Unit, mx: number, mz: number, car: ChariotState): EnemyArrow {
  */
 export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { arrows: EnemyArrow[]; damage: number; rng: number }): void {
   if (!(dt > 0)) return;
-  for (const a of out.arrows) if (a.tele > 0) a.tele = a.tele - dt <= EPS ? 0 : a.tele - dt;
+  for (const a of out.arrows) {
+    if (a.tele === 0) continue;
+    const left = a.tele - dt;
+    a.tele = left > EPS ? left : 0;
+  }
 
   const circles = hullCircles(car.x, car.z, car.yaw);
   const rear = circles[0];

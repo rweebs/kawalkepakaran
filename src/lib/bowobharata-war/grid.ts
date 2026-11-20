@@ -12,7 +12,7 @@ export interface Grid {
 const SPAN = 1 << 21;
 const key = (ix: number, iz: number) => (ix + SPAN / 2) * SPAN + (iz + SPAN / 2);
 
-/** Indexes the units that have not fallen. `cell` is the cell's side in metres. */
+/** Indexes the units that have not fallen and stand at finite coordinates. `cell` is the cell's side in metres. */
 export function buildGrid(units: readonly Unit[], cell = 4): Grid {
   const cells = new Map<number, number[]>();
   let minX = Infinity;
@@ -20,7 +20,7 @@ export function buildGrid(units: readonly Unit[], cell = 4): Grid {
   let minZ = Infinity;
   let maxZ = -Infinity;
   units.forEach((u, i) => {
-    if (u.state === 'fallen') return;
+    if (u.state === 'fallen' || !Number.isFinite(u.x) || !Number.isFinite(u.z)) return;
     const ix = Math.floor(u.x / cell);
     const iz = Math.floor(u.z / cell);
     minX = Math.min(minX, ix);

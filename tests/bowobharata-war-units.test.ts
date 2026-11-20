@@ -4,6 +4,7 @@ import { initChariot, type ChariotState } from '../src/lib/bowobharata-game/driv
 import { hullCircles, hullMid } from '../src/lib/bowobharata-game/collide';
 import { dist, type XZ } from '../src/lib/bowobharata-game/geom';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
+import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
 import { buildGrid } from '../src/lib/bowobharata-war/grid';
 import {
   ENEMY_ARROW_CAP, hitUnit, liveCount, prune, spawnRing, spawnWave, stepUnits,
@@ -65,6 +66,16 @@ describe('spawnWave', () => {
     expect(a.units.filter((u) => u.kind === 'archer')).toHaveLength(6);
     expect(a.units.filter((u) => u.kind === 'shield')).toHaveLength(6);
     expect(spawnWave(0, from, 0, 7, 5, { foot: 1 })).toEqual({ units: [], rng: 7, nextId: 5 });
+  });
+
+  it('a negative or non-finite weight counts as 0, and the counts still sum to size', () => {
+    const kinds = (mix: Partial<Record<UnitKind, number>>) => spawnWave(30, { x: 0, z: 0 }, 0, 7, 0, mix).units.map((u) => u.kind);
+    expect(kinds({ foot: NaN, archer: 1 })).toEqual(Array(30).fill('archer'));
+    expect(kinds({ foot: Infinity, shield: 2, archer: -1 })).toEqual(Array(30).fill('shield'));
+    expect(kinds({ foot: NaN, archer: NaN })).toEqual(Array(30).fill('foot'));
+    const mixed = kinds({ foot: 1, archer: NaN, shield: 1 });
+    expect(mixed).toHaveLength(30);
+    expect(mixed.filter((k) => k === 'shield')).toHaveLength(15);
   });
 });
 
@@ -186,7 +197,31 @@ describe('stepUnits: archers and arrows', () => {
     stepUnits(units, parked(), 5, out);
     for (const a of out.arrows) expect(a.tele).toBe(0);
     expect(JSON.stringify(out.arrows.map((a) => [a.x, a.y, a.z, a.vx, a.vy, a.vz, a.life, a.dmg]))).toBe(where);
+    const bad = freshOut();
+    bad.arrows.push({ x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, life: 3, tele: -0.3, dmg: 5 });
+    stepUnits(units, parked(), H, bad);
+    expect(bad.arrows[0].tele).toBe(0);
   });
+
+  /**
+   * Flies an archer's arrow after its telegraph (semi-implicit Euler at 1/60 s) and returns its closest 3D approach to
+   * the point it should hit: the middle of the chariot moving on at constant velocity, AIM_UP over the ground there.
+   */
+  function miss(a: EnemyArrow, car: ChariotState): number {
+    let { x, y, z, vy } = a;
+    let t = a.tele;
+    let best = Infinity;
+    while (t < a.tele + a.life) {
+      x += a.vx * H;
+      z += a.vz * H;
+      vy -= WAR.enemyArrow.gravity * H;
+      y += vy * H;
+      t += H;
+      const m = hullMid({ x: car.x + car.vx * t, z: car.z + car.vz * t, yaw: car.yaw });
+      best = Math.min(best, Math.hypot(x - m.x, y - (groundHeight(m.x, m.z) + 1.2), z - m.z));
+    }
+    return best;
+  }
 
   it('aims at where the chariot will be: the arrow, flown after its telegraph, lands within hitR of the hull', () => {
     for (const v of [0, 8]) {
@@ -195,22 +230,28 @@ describe('stepUnits: archers and arrows', () => {
       const units = [unit('archer', -10, 30)];
       const out = freshOut();
       stepUnits(units, car, H, out);
-      const a = out.arrows[0];
-      expect(a.tele).toBe(WAR.units.archer.telegraph);
-      let { x, y, z, vy } = a;
-      let t = a.tele;
-      while (y > 0 && t < 10) {
-        x += a.vx * H;
-        z += a.vz * H;
-        vy -= WAR.enemyArrow.gravity * H;
-        y += vy * H;
-        t += H;
-        const at = { x: car.x + car.vx * t, z: car.z + car.vz * t, yaw: car.yaw };
-        if (dist({ x, z }, hullMid(at)) < WAR.enemyArrow.hitR && y < 2.5) break;
-      }
-      const at = { x: car.x + car.vx * t, z: car.z + car.vz * t, yaw: car.yaw };
-      expect(dist({ x, z }, hullMid(at))).toBeLessThan(WAR.enemyArrow.hitR);
-      expect(t).toBeLessThan(WAR.units.archer.telegraph + WAR.enemyArrow.life);
+      expect(out.arrows[0].tele).toBe(WAR.units.archer.telegraph);
+      expect(miss(out.arrows[0], car)).toBeLessThan(WAR.enemyArrow.hitR);
+    }
+  });
+
+  it('rides the terrain: an archer on the mound looses from its bow over the ground, and aims over the ground at the lead point', () => {
+    expect(groundHeight(PAVILION.x, PAVILION.z)).toBeGreaterThan(2);
+    const onMound = [unit('archer', PAVILION.x, PAVILION.z)];
+    const o1 = freshOut();
+    stepUnits(onMound, parked(PAVILION.x, PAVILION.z + 30, 0), H, o1);
+    expect(o1.arrows).toHaveLength(1);
+    expect(o1.arrows[0].y).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z) + 1.4, 9);
+
+    for (const v of [0, 6]) {
+      const car = parked(PAVILION.x - 1.6, PAVILION.z, 0);
+      car.vz = v;
+      expect(hullMid(car).x).toBeCloseTo(PAVILION.x, 9);
+      const units = [unit('archer', PAVILION.x - 5, PAVILION.z - 30)];
+      const out = freshOut();
+      stepUnits(units, car, H, out);
+      expect(out.arrows[0].y).toBeCloseTo(groundHeight(units[0].x, units[0].z) + 1.4, 9);
+      expect(miss(out.arrows[0], car)).toBeLessThan(WAR.enemyArrow.hitR);
     }
   });
 });
@@ -282,14 +323,17 @@ describe('hitUnit, liveCount and prune', () => {
     expect(WAR.units.fall + WAR.units.fade).toBe(1.5);
     const car = parked(0, 0, 0);
     const mid = hullMid(car);
-    const units = [unit('foot', mid.x, mid.z + 4.95, 0), unit('foot', 0, 40, 1)];
+    // Unit 0 stands 10 m beyond the stand-off, where a live unit would advance; unit 2 stands in reach, where a live
+    // unit would strike.
+    const units = [unit('foot', mid.x, mid.z + 14.95, 0), unit('foot', 0, 40, 1), unit('foot', mid.x, mid.z - 4.95, 2)];
     hitUnit(units[0], 1);
+    hitUnit(units[2], 1);
     const at = { x: units[0].x, z: units[0].z };
     const out = freshOut();
     expect(liveCount(units)).toBe(1);
     for (let k = 0; k < 89; k++) stepUnits(units, car, H, out);
     prune(units);
-    expect(units.map((u) => u.id)).toEqual([0, 1]);
+    expect(units.map((u) => u.id)).toEqual([0, 1, 2]);
     expect({ x: units[0].x, z: units[0].z }).toEqual(at);
     expect(out.damage).toBe(0);
     stepUnits(units, car, H, out);
@@ -318,6 +362,30 @@ describe('buildGrid', () => {
     }
     expect(buildGrid([]).query({ x: 0, z: 0 }, 100, out)).toEqual([]);
     expect(buildGrid(units, 2.5).cell).toBe(2.5);
+  });
+
+  it('a unit off the map (NaN or infinite) is never indexed and hides no good unit', () => {
+    const units = [unit('foot', NaN, 0, 0), unit('foot', 1, 1, 1), unit('foot', Infinity, 2, 2), unit('foot', 3, -Infinity, 3)];
+    const out: number[] = [];
+    expect(buildGrid(units).query({ x: 1, z: 1 }, 1, out)).toEqual([1]);
+    expect(buildGrid(units).query({ x: 0, z: 0 }, 1e9, out)).toEqual([1]);
+  });
+
+  it('units and query circles exactly on cell edges, negative edges included, at the default and another cell size', () => {
+    for (const cell of [4, 2.5]) {
+      const units: Unit[] = [];
+      for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) units.push(unit('foot', i * cell, j * cell, units.length));
+      units.push(unit('foot', -cell / 2, 2 * cell, units.length), unit('foot', 3 * cell, -cell - 1e-12, units.length + 1));
+      const grid = buildGrid(units, cell);
+      const out: number[] = [];
+      for (const p of [{ x: 0, z: 0 }, { x: -cell, z: -2 * cell }, { x: cell, z: -cell }, { x: -cell / 2, z: cell }, { x: 2 * cell, z: -cell }]) {
+        for (const r of [0, cell, 2 * cell, cell / 2, 1.5 * cell]) {
+          const got = [...grid.query(p, r, out)].sort((a, b) => a - b);
+          const want = units.flatMap((u, k) => (dist(u, p) <= r ? [k] : []));
+          expect(got).toEqual(want);
+        }
+      }
+    }
   });
 });
 
