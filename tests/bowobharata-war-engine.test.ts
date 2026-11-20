@@ -558,7 +558,7 @@ describe('waves: cadence, sizes and the cap', () => {
     s.hp = 1e9;
     const at: number[] = [];
     const sizes: number[] = [];
-    while (s.t < 151) {
+    while (s.t < 151 && s.outcome === 'play') {
       const n = s.units.length;
       const w = s.wave;
       stepWar(s, IDLE, H);
@@ -576,13 +576,14 @@ describe('waves: cadence, sizes and the cap', () => {
   it('fallen units still count against the cap until they are pruned', () => {
     const s = initWar('day10', 4, true);
     s.hp = 1e9;
-    while (s.t < 124.5) stepWar(s, IDLE, H);
+    while (s.t < 124.5 && s.outcome === 'play') stepWar(s, IDLE, H);
+    expect(s.outcome).toBe('play');
     expect(s.wave).toBe(4);
     const before = s.units.length;
     expect(before).toBe(16 + 30 + 40 + 50 + 60);
     let k = 0;
     for (const u of s.units) if (u.ring === 0 && k < 5 && hitUnit(u, u.hp)) k++;
-    while (s.wave === 4) stepWar(s, IDLE, H);
+    while (s.wave === 4 && s.outcome === 'play') stepWar(s, IDLE, H);
     expect(s.units.filter((u) => u.state === 'fallen')).toHaveLength(5);
     expect(s.units.length).toBe(WAR.units.cap.mobile);
   });
@@ -597,6 +598,9 @@ describe('the Brahmastra: charge and aim', () => {
     s.brahmastra.charge = WAR.brahmastra.full;
     const v = ahead(s, 'shield', 30, 801);
     expect(ofType(shootAt(s, v), 'hit').map((x) => x.e.unit)).toEqual([v.id]);
+    expect(s.brahmastra.charge).toBe(WAR.brahmastra.full);
+    // The shield-bearer's second hit defeats it: a 'defeated' event at full charge leaves the charge full too.
+    expect(ofType(shootAt(s, v), 'defeated').map((x) => x.e.unit)).toEqual([v.id]);
     expect(s.brahmastra.charge).toBe(WAR.brahmastra.full);
   });
 
@@ -719,6 +723,14 @@ describe('after the end: within one call, and every step after', () => {
     expect(s.t).toBeCloseTo(H, 12);
   });
 
+  it('a win and a loss on the same substep send only won', () => {
+    const s = quiet('day10');
+    s.boss.hp = 0;
+    s.hp = 0;
+    expect(stepWar(s, IDLE, H)).toEqual([{ type: 'won', score: scoreOf(s) }]);
+    expect(s.outcome).toBe('won');
+  });
+
   it('arrows put in the air after the result are gone on the next step', () => {
     const s = quiet('day10');
     s.boss.hp = 0;
@@ -768,18 +780,32 @@ describe("the days' geometry and Karna's aim", () => {
     expect(ofType(ev, 'player-hit').length).toBeGreaterThanOrEqual(13);
   });
 
+  it("a parked chariot gets the fan's middle arrow aimed at its hull, within a degree", () => {
+    const s = quiet('day17');
+    s.hp = 1e6;
+    s.car = initChariot(40, -10, 0);
+    s.rule.volley = 0.02;
+    for (let n = 0; s.enemyArrows.length === 0 && s.outcome === 'play' && n < 600; n++) steps(s, 1);
+    expect(s.enemyArrows.length).toBeGreaterThan(0);
+    const mid = s.enemyArrows[2];
+    const m = hullMid(s.car);
+    expect(Math.abs(angleDiff(yawOf({ x: mid.vx, z: mid.vz }), yawOf({ x: m.x - mid.x, z: m.z - mid.z })))).toBeLessThan(1 * DEG);
+  });
+
   it("the volley's fan leads a moving chariot", () => {
     const s = quiet('day17');
     s.hp = 1e6;
     s.car = { ...initChariot(40, -10, -Math.PI / 2), vz: 8 };
     s.rule.volley = 0.02;
     const hold = input({ drive: { ...NO_INPUT, throttle: 0.6 } });
-    while (s.enemyArrows.length === 0) steps(s, 1, hold);
+    for (let n = 0; s.enemyArrows.length === 0 && s.outcome === 'play' && n < 600; n++) steps(s, 1, hold);
+    expect(s.enemyArrows.length).toBeGreaterThan(0);
     const mid = s.enemyArrows[2];
     const m = hullMid(s.car);
     const lead = angleDiff(yawOf({ x: mid.vx, z: mid.vz }), yawOf({ x: m.x - mid.x, z: m.z - mid.z }));
-    // The chariot runs toward +z; seen from Karna in the east the lead swings the fan that way, by over 10°.
-    expect(Math.abs(lead)).toBeGreaterThan(10 * DEG);
+    // The chariot runs toward +z; seen from Karna in the east the lead swings the fan that way, by 27.5° here (the engine's
+    // own value at this speed and range), so a lead from the telegraph or the flight alone, or half of it, fails.
+    expect(Math.abs(Math.abs(lead) - 27.5 * DEG)).toBeLessThan(1.5 * DEG);
     expect(Math.sign(forward(yawOf({ x: mid.vx, z: mid.vz })).z - forward(yawOf({ x: m.x - mid.x, z: m.z - mid.z })).z)).toBe(1);
   });
 });
