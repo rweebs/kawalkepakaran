@@ -196,15 +196,22 @@ describe('the war chariot', () => {
       before = arjuna.rotation.y;
     }
     expect(arjuna.rotation.y).toBeCloseTo(1.75, 9);
-    // The other way, over 0.1 s steps: at most 0.6 rad a step, and it settles on the clamp.
+    // The other way, over 0.1 s steps: the chariot caps a step's dt at 0.05 s, so at most 0.3 rad a step, and it settles on the clamp.
     part.rig!.setAim!(-3);
     for (let i = 0; i < 12; i++) {
       t += 0.1;
       part.update(t, 0);
-      expect(Math.abs(arjuna.rotation.y - before), `${t}`).toBeLessThanOrEqual(0.6 + 1e-9);
+      expect(Math.abs(arjuna.rotation.y - before), `${t}`).toBeLessThanOrEqual(6 * 0.05 + 1e-9);
       before = arjuna.rotation.y;
     }
     expect(arjuna.rotation.y).toBeCloseTo(-1.75, 9);
+    // One 5 s step (a tab back from the background) turns him no further than a 0.05 s step does.
+    part.rig!.setAim!(1.75);
+    before = arjuna.rotation.y;
+    t += 5;
+    part.update(t, 0);
+    expect(Math.abs(arjuna.rotation.y - before)).toBeLessThanOrEqual(6 * 0.05 + 1e-9);
+    expect(Math.abs(arjuna.rotation.y - before)).toBeGreaterThan(0);
     // A yaw that is not a finite number aims straight ahead.
     part.rig!.setAim!(Number.NaN);
     for (let i = 0; i < 60; i++) { t += FRAME; part.update(t, 0); }

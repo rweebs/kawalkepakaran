@@ -349,6 +349,8 @@ function heldBow(M: Palette): THREE.Group {
  */
 export function createChariot(ctx: SceneContext, opts: { drivable?: boolean; war?: boolean } = {}): ChariotPart {
   const drivable = !!opts.drivable;
+  // A chariot that is not drivable has no rig to aim with, so it quietly ignores `war`; createScene refuses `war` without
+  // `game` outright, because a scene asked for war with no game is a mistake in its caller, not a case to serve.
   const war = drivable && !!opts.war;
   const M = palette(ctx.detail);
   const root = new THREE.Group();
