@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createContext } from '../src/lib/bowobharata/scene/effects';
 import { createDetail } from '../src/lib/bowobharata/scene/materials';
 import { gameQuality, qualityFor } from '../src/lib/bowobharata/scene/quality';
-import { CLIP, getSoldierKit, type SoldierKit } from '../src/lib/bowobharata/scene/soldiers';
+import { CLIP, getSoldierKit, soldierMesh, type SoldierKit } from '../src/lib/bowobharata/scene/soldiers';
 import type { LoadedModels } from '../src/lib/bowobharata/scene/models';
 import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
 import { forward } from '../src/lib/bowobharata-game/geom';
@@ -41,7 +41,7 @@ vi.mock('three', async (importOriginal) => {
 const baked = vi.hoisted(() => ({ kit: null as SoldierKit | null }));
 vi.mock('../src/lib/bowobharata/scene/soldiers', async (importOriginal) => {
   const real = await importOriginal<typeof import('../src/lib/bowobharata/scene/soldiers')>();
-  return { ...real, getSoldierKit: vi.fn(() => baked.kit) };
+  return { ...real, getSoldierKit: vi.fn(() => baked.kit), soldierMesh: vi.fn(real.soldierMesh) };
 });
 
 // No DOM under vitest: a canvas whose 2D context swallows every call, so the texture painters run without drawing.
@@ -315,16 +315,166 @@ describe('units3d', () => {
     expect(early.game.root.children).toEqual([]);
   });
 
-  it('dispose removes its group and frees every geometry and material it made, once', () => {
+  it('dispose removes its group and frees every geometry and material it made, once: procedural or baked', async () => {
+    for (const dressed of [false, true]) {
+      const { game, models } = fakeGame();
+      const layer = createUnits(game, false);
+      const kit = fakeKit();
+      if (dressed) {
+        baked.kit = kit;
+        models.resolve(FAKE_MODELS);
+        await settle();
+      }
+      layer.sync(withUnits([unit(1, 'foot', 0, 0), unit(2, 'archer', 3, 3), unit(3, 'shield', 5, 5, { state: 'fallen', t: 1 })]), 0);
+      const group = named(game.root, 'war-units');
+      const owned = ownedBy(group);
+      // A geometry and an instanced mesh per kind and one material: the scene's limb material, or the kit's.
+      expect(owned.size, dressed ? 'baked' : 'procedural').toBe(3 + 3 + 1);
+      expect(owned.has(kit.material)).toBe(dressed);
+      expectFreed(owned, () => layer.dispose());
+      expect(kit.disposed).toBe(dressed ? 1 : 0);
+      expect(game.root.children).not.toContain(group);
+      expect(() => layer.dispose()).not.toThrow();
+      expect(kit.disposed).toBe(dressed ? 1 : 0);
+    }
+  });
+
+  it('tints each kind Kaurava dark red and bronze, procedural and baked alike', async () => {
+    const want: Record<UnitKind, string> = { foot: '7b1b26', archer: 'a8743a', shield: '5c2a1c' };
+    const { game, models } = fakeGame();
+    const layer = createUnits(game, false);
+    const units = KINDS.map((k, i) => unit(i, k, i * 2, 0));
+    const tints = () => KINDS.map((k) => {
+      const mesh = named<THREE.InstancedMesh>(game.root, `units-${k}`);
+      const c = new THREE.Color();
+      mesh.getColorAt(0, c);
+      return c.getHexString();
+    });
+    layer.sync(withUnits(units), 0);
+    expect(tints()).toEqual(KINDS.map((k) => want[k]));
+    baked.kit = fakeKit();
+    models.resolve(FAKE_MODELS);
+    await settle();
+    layer.sync(withUnits(units), DT);
+    expect(tints()).toEqual(KINDS.map((k) => want[k]));
+    // Red over green and over blue in every kind: dark red, and bronze.
+    for (const hex of Object.values(want)) {
+      const c = new THREE.Color(`#${hex}`);
+      expect(c.r).toBeGreaterThan(c.g);
+      expect(c.r).toBeGreaterThan(c.b);
+    }
+  });
+
+  it('keeps the procedural ranks drawing when the baked soldier cannot be made, frees what was built, and rejects nothing', async () => {
+    const rejected: unknown[] = [];
+    const onRejection = (e: unknown) => rejected.push(e);
+    process.on('unhandledRejection', onRejection);
+    try {
+      // The kit cannot be made; then it can, but the second of the three meshes cannot.
+      for (const fails of ['kit', 'mesh'] as const) {
+        const { game, models } = fakeGame();
+        const layer = createUnits(game, false);
+        const before = KINDS.map((k) => named(game.root, `units-${k}`));
+        const freed: THREE.BufferGeometry[] = [];
+        if (fails === 'kit') vi.mocked(getSoldierKit).mockImplementationOnce(() => { throw new Error('no kit'); });
+        else {
+          baked.kit = fakeKit();
+          const real = vi.mocked(soldierMesh).getMockImplementation()!;
+          vi.mocked(soldierMesh)
+            .mockImplementationOnce((...a) => {
+              const mesh = real(...a);
+              mesh.geometry.addEventListener('dispose', () => freed.push(mesh.geometry));
+              return mesh;
+            })
+            .mockImplementationOnce(() => { throw new Error('no mesh'); });
+        }
+        models.resolve(FAKE_MODELS);
+        await settle();
+        expect(KINDS.map((k) => named(game.root, `units-${k}`)), fails).toEqual(before);
+        expect(freed, fails).toHaveLength(fails === 'mesh' ? 1 : 0);
+        layer.sync(withUnits([unit(1, 'foot', 0, 0)]), 0);
+        expect(named<THREE.InstancedMesh>(game.root, 'units-foot').count).toBe(1);
+        layer.dispose();
+      }
+    } finally {
+      process.off('unhandledRejection', onRejection);
+    }
+    expect(rejected).toEqual([]);
+  });
+});
+
+describe('units3d: a new unit grows in', () => {
+  const scaleNow = (game: SceneGame, kind: UnitKind = 'foot', i = 0) => {
+    const mesh = named<THREE.InstancedMesh>(game.root, `units-${kind}`);
+    return i < mesh.count ? scaleOf(mesh, i) : 0;
+  };
+
+  it('stands full at once on the first frame; one seen later grows over 0.5 s, never faster than 2 Hz allows', () => {
     const { game } = fakeGame();
     const layer = createUnits(game, false);
-    layer.sync(withUnits([unit(1, 'foot', 0, 0), unit(2, 'archer', 3, 3), unit(3, 'shield', 5, 5, { state: 'fallen', t: 1 })]), 0);
-    const group = named(game.root, 'war-units');
-    const owned = ownedBy(group);
-    expect(owned.size).toBe(3 + 3 + 1); // a geometry and an instanced mesh per kind, one material
-    expectFreed(owned, () => layer.dispose());
-    expect(game.root.children).not.toContain(group);
-    expect(() => layer.dispose()).not.toThrow();
+    const first = unit(1, 'archer', 0, 0);
+    const late = unit(2, 'foot', 5, 5);
+    layer.sync(withUnits([first]), 10);
+    expect(scaleNow(game, 'archer')).toBeCloseTo(1, 6);
+    layer.sync(withUnits([first]), 10 + DT);
+    expect(scaleNow(game)).toBe(0);
+    let prev = 0;
+    for (let k = 2; k <= 2 + 30; k++) {
+      layer.sync(withUnits([first, late]), 10 + k * DT);
+      const now = scaleNow(game);
+      expect(now, `frame ${k}`).toBeGreaterThanOrEqual(prev);
+      expect(now - prev, `frame ${k}`).toBeLessThanOrEqual(STEP_2HZ + F32);
+      prev = now;
+    }
+    // First drawn at frame 2, so full 30 frames (0.5 s) later, and only then.
+    expect(prev).toBe(1);
+    layer.sync(withUnits([first, late]), 10 + 31 * DT);
+    expect(scaleNow(game)).toBe(1);
+    expect(scaleNow(game, 'archer')).toBeCloseTo(1, 6);
+  });
+
+  it('treats scene time run back, or the battle clock restarted, as a new battle: what stands then is full, later ids grow anew', () => {
+    const { game } = fakeGame();
+    const layer = createUnits(game, false);
+    const a = unit(1, 'foot', 0, 0);
+    layer.sync({ ...withUnits([]), t: 3 }, 5);
+    layer.sync({ ...withUnits([a]), t: 3 + DT }, 5 + DT);
+    expect(scaleNow(game)).toBe(0);
+    // Scene time goes backwards: the unit present is there from the start.
+    layer.sync({ ...withUnits([a]), t: 3 + 2 * DT }, 1);
+    expect(scaleNow(game)).toBeCloseTo(1, 6);
+
+    // A retry: the battle clock starts over while the scene's runs on; the new battle's ids repeat the old ones.
+    const b = unit(2, 'foot', 0, 0);
+    layer.sync({ ...withUnits([a, b]), t: 4 }, 2);
+    layer.sync({ ...withUnits([a, b]), t: 4.2 }, 2.2);
+    expect(scaleNow(game, 'foot', 1)).toBeGreaterThan(0);
+    layer.sync({ ...withUnits([a]), t: 0 }, 3);
+    expect(scaleNow(game)).toBeCloseTo(1, 6);
+    layer.sync({ ...withUnits([a, b]), t: DT }, 3 + DT);
+    expect(scaleNow(game, 'foot', 1)).toBe(0);
+  });
+
+  it('never grows a unit after it falls while still growing; it shrinks to 0 by the end of its fade', () => {
+    const { game } = fakeGame();
+    const layer = createUnits(game, false);
+    const keep = unit(1, 'shield', 0, 0);
+    const u = unit(2, 'foot', 4, 4);
+    layer.sync(withUnits([keep]), 0);
+    for (let k = 1; k <= 12; k++) layer.sync(withUnits([keep, u]), k * DT); // 11 frames of growth: about 0.18 s
+    const atFall = scaleNow(game);
+    expect(atFall).toBeGreaterThan(0);
+    expect(atFall).toBeLessThan(0.5);
+    let prev = atFall;
+    for (let k = 1; k <= 100; k++) {
+      const fallen = { ...u, state: 'fallen' as const, hp: 0, t: k * DT };
+      layer.sync(withUnits([keep, fallen]), (12 + k) * DT);
+      const now = scaleNow(game);
+      expect(now, `fallen frame ${k}`).toBeLessThanOrEqual(prev + F32);
+      expect(prev - now, `fallen frame ${k}`).toBeLessThanOrEqual(STEP_2HZ + F32);
+      prev = now;
+    }
+    expect(prev).toBe(0);
   });
 });
 
@@ -444,14 +594,19 @@ describe('projectiles3d', () => {
 });
 
 describe('a frame allocates nothing', () => {
-  it('100 syncs of the units and the arrows make no Matrix4 and no Vector3', () => {
-    const { game } = fakeGame();
+  it('100 syncs of the baked units and the arrows, units appearing among them, make no Matrix4 and no Vector3', async () => {
+    const { game, models } = fakeGame();
     const units = createUnits(game, false);
+    baked.kit = fakeKit();
+    models.resolve(FAKE_MODELS);
+    await settle();
+    expect(named<THREE.InstancedMesh>(game.root, 'units-foot').geometry.getAttribute('aClip')).toBeDefined();
     const arrows = createArrows(game, false);
     const live = Array.from({ length: 60 }, (_, i) =>
       unit(i, KINDS[i % 3], i - 30, 20 - i, i % 5 === 0 ? { state: 'fallen', t: 0 } : i % 4 === 0 ? { state: 'engage' } : {}));
     const flying = Array.from({ length: 20 }, (_, i) => gandiva(i, 4, -i));
     const theirs = Array.from({ length: 40 }, (_, i) => enemy(-i, 3, i, i % 2 ? 1 : 0));
+    const coming = Array.from({ length: 10 }, (_, i) => unit(100 + i, KINDS[i % 3], 40 + i, -10));
     const s: WarState = { ...BASE, units: live, arrows: flying, enemyArrows: theirs };
     units.sync(s, 0);
     arrows.sync(s, 0);
@@ -460,10 +615,12 @@ describe('a frame allocates nothing', () => {
     for (let k = 1; k <= 100; k++) {
       for (const u of live) if (u.state === 'fallen') u.t += DT;
       for (const a of theirs) a.tele = Math.max(0, a.tele - DT);
+      if (k % 10 === 0) live.push(coming[k / 10 - 1]);
       units.sync(s, k * DT);
       arrows.sync(s, k * DT);
     }
     expect(made).toEqual({ matrix4: 0, vector3: 0 });
+    expect(live).toHaveLength(70);
   });
 });
 

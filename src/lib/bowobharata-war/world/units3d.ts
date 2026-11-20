@@ -6,6 +6,7 @@ import { groundHeight } from '../../bowobharata/stage-math';
 import { soldierGeometry } from '../../bowobharata/scene/anatomy';
 import { armyMotion } from '../../bowobharata/scene/army';
 import { limbMaterial } from '../../bowobharata/scene/rig';
+import type { LoadedModels } from '../../bowobharata/scene/models';
 import { CLIP, getSoldierKit, soldierMesh, type SoldierKit, type SoldierSpot } from '../../bowobharata/scene/soldiers';
 import { disposeGroup } from '../../bowobharata-game/world/dispose';
 import { WAR } from '../tuning';
@@ -18,6 +19,12 @@ const SLOT: Record<UnitKind, number> = { foot: 0, archer: 1, shield: 2 };
 const TINT: Record<UnitKind, string> = { foot: '#7b1b26', archer: '#a8743a', shield: '#5c2a1c' };
 /** How far a fallen unit sinks into the ground as it shrinks (m). */
 const SINK = 0.8;
+/** Seconds a newly seen unit takes to grow to full size, so a forming wave never pops in (the 2 Hz comfort rule). */
+const GROW = 0.5;
+/** Ids from here on (or not whole and non-negative) count as already grown: the birth table never grows past this. */
+const ID_CAP = 65_536;
+/** The birth table's first length; it doubles only when an id reaches past it. */
+const ID_START = 1024;
 /** Spreads the units' gait phases by id, so neighbours walk out of step. */
 const GOLDEN = 0.6180339887;
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -58,6 +65,43 @@ export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
   const tint = new THREE.Color();
   /** Instances of each kind drawn so far this frame. */
   const count = new Int32Array(KINDS.length);
+  // By unit id: the scene time it was first seen (NaN: not yet; -Infinity: there from the battle's first frame), and the
+  // grown share it had when it fell (NaN: standing), so a unit felled while still growing never grows after.
+  let born = new Float64Array(ID_START).fill(NaN);
+  let held = new Float64Array(ID_START).fill(NaN);
+  let lastTime = NaN;
+  let lastBattle = NaN;
+
+  /** Makes room in the birth table for `id` (< ID_CAP), doubling it; never in a steady battle. */
+  function room(id: number): void {
+    if (id < born.length) return;
+    let len = born.length * 2;
+    while (len <= id) len *= 2;
+    len = Math.min(len, ID_CAP);
+    const b = new Float64Array(len).fill(NaN);
+    const h = new Float64Array(len).fill(NaN);
+    b.set(born);
+    h.set(held);
+    born = b;
+    held = h;
+  }
+
+  /** How grown a unit is (0 to 1) at `time`, its birth noted on the first frame it is seen. */
+  function grown(u: Unit, time: number, fresh: boolean): number {
+    const id = u.id;
+    if (!(Number.isInteger(id) && id >= 0 && id < ID_CAP)) return 1;
+    room(id);
+    if (fresh) born[id] = -Infinity;
+    else if (Number.isNaN(born[id])) born[id] = time;
+    const g = smooth((time - born[id]) / GROW);
+    if (u.state !== 'fallen') {
+      held[id] = NaN;
+      return g;
+    }
+    // Held at what it had grown to when it fell, `t` s ago, so the frame that first sees it fallen adds no growth.
+    if (Number.isNaN(held[id])) held[id] = Math.min(g, smooth((time - u.t - born[id]) / GROW));
+    return held[id];
+  }
 
   /** A rank's mesh set up to draw nothing: every slot at scale 0, the kind's colour in place. */
   function hideAll(mesh: THREE.InstancedMesh, kind: UnitKind): void {
@@ -84,17 +128,34 @@ export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
     return { mesh, phase, clip: null, drawn: 0 };
   });
 
+  // The baked soldier, once the scene's models arrive. The layer owns its kit and frees it on dispose: each battle's scene
+  // loads its own models. All three meshes are built before any is swapped in; if anything throws, the procedural ranks
+  // keep drawing and what was built is freed.
   let kit: SoldierKit | null = null;
   let disposed = false;
-  void game.models?.then((models) => {
+  function dress(models: LoadedModels | null): void {
     if (disposed || !models) return;
-    kit = getSoldierKit(models, game.uTime!);
-    if (!kit) return;
-    const spots: SoldierSpot[] = Array.from({ length: cap }, () => ({ x: 0, z: 0, rotY: 0, phase: 0, clip: CLIP.idle, color: tint }));
-    KINDS.forEach((kind, k) => {
+    const built: THREE.InstancedMesh[] = [];
+    try {
+      const made = getSoldierKit(models, game.uTime!);
+      if (!made) return;
+      const spots: SoldierSpot[] = Array.from({ length: cap }, () => ({ x: 0, z: 0, rotY: 0, phase: 0, clip: CLIP.idle, color: tint }));
+      for (const kind of KINDS) {
+        const mesh = soldierMesh(made, spots, groundHeight);
+        built.push(mesh);
+        hideAll(mesh, kind);
+      }
+      kit = made;
+    } catch {
+      for (const mesh of built) {
+        mesh.geometry.dispose();
+        mesh.dispose();
+      }
+      return;
+    }
+    KINDS.forEach((_, k) => {
       const old = ranks[k].mesh;
-      const mesh = soldierMesh(kit!, spots, groundHeight);
-      hideAll(mesh, kind);
+      const mesh = built[k];
       group.remove(old);
       old.geometry.dispose();
       old.dispose();
@@ -102,14 +163,25 @@ export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
       ranks[k] = { mesh, phase: mesh.geometry.getAttribute('aPhase') as THREE.BufferAttribute, clip: mesh.geometry.getAttribute('aClip') as THREE.BufferAttribute, drawn: 0 };
     });
     material.dispose();
-  });
+  }
+  void game.models?.then(dress, () => {});
 
   return {
-    sync(s) {
+    sync(s, time) {
       const fall = WAR.units.fall;
       const fade = WAR.units.fade;
+      // A new battle (the first frame, scene time run back, or the battle's own clock restarted by a retry, whose units
+      // reuse the last battle's ids): what stands now is there from the start, and every other id is unseen.
+      const fresh = !(time >= lastTime) || s.t < lastBattle;
+      if (fresh) {
+        born.fill(NaN);
+        held.fill(NaN);
+      }
+      lastTime = time;
+      lastBattle = s.t;
       count.fill(0);
-      for (const u of s.units) {
+      for (let i = 0; i < s.units.length; i++) {
+        const u = s.units[i];
         const k = SLOT[u.kind];
         const n = count[k];
         if (n >= cap) continue;
@@ -124,7 +196,8 @@ export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
         at.set(u.x, groundHeight(u.x, u.z) - SINK * gone, u.z);
         // Turned to its yaw, then tipped forward (toward its own +x) about its own z.
         turn.setFromEuler(euler.set(0, u.yaw, -tilt, 'YXZ'));
-        size.setScalar(1 - gone);
+        // The smaller of its grown share (held from its fall) and what the fade leaves: never above 1, never rising as it fades.
+        size.setScalar(Math.min(grown(u, time, fresh), 1 - gone));
         r.mesh.setMatrixAt(n, m4.compose(at, turn, size));
         r.phase.setX(n, (u.id * GOLDEN) % 1);
         r.clip?.setX(n, clipOf(u));

@@ -89,7 +89,10 @@ export function createArrows(game: SceneGame, mobile: boolean): WarLayer {
     mesh.setMatrixAt(i, m4.compose(at.set(x, y, z), turn, ONE));
   }
 
-  /** A slot no ring holds, or -1 when every one is taken. */
+  /**
+   * A slot no ring holds, or -1 when every one is taken. Only with all ENEMY_ARROW_CAP slots held, some by rings still
+   * easing out, does a new telegraph wait (up to TELEGRAPH.ease s) for its ring; the engine's arrow cap makes that rare.
+   */
   function freeSlot(): number {
     for (let k = 0; k < ENEMY_ARROW_CAP; k++) if (slotArrow[k] === null && slotLevel[k] === 0) return k;
     return -1;
