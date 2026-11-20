@@ -217,13 +217,15 @@ describe('stepArrows: flight', () => {
     expect(fly(over, [u], null, false)).toEqual([]);
   });
 
-  it('a shield-bearer takes 1 a hit: hit, hit, defeated; a fallen unit is passed by', () => {
+  it('a shield-bearer takes 1 a hit: hit until its last hit point, then defeated; a fallen unit is passed by', () => {
     const car = levelSpot();
     const b = bowPoint(car);
     const s = unit('shield', b.x + 30, b.z, 4);
+    const n = WAR.units.shield.hp;
+    expect(n).toBeGreaterThan(1);
     const evs: Ev[] = [];
-    for (let i = 0; i < 4; i++) evs.push(...fly([shoot(car, { yaw: 0, pitch: 0 })], [s], null, false));
-    expect(evs).toEqual([{ type: 'hit', unit: 4 }, { type: 'hit', unit: 4 }, { type: 'defeated', unit: 4 }]);
+    for (let i = 0; i < n + 1; i++) evs.push(...fly([shoot(car, { yaw: 0, pitch: 0 })], [s], null, false));
+    expect(evs).toEqual([...Array.from({ length: n - 1 }, () => ({ type: 'hit', unit: 4 })), { type: 'defeated', unit: 4 }]);
   });
 
   it('an arrow ends on its first hit: the nearer of two units in line, even when one substep reaches both', () => {

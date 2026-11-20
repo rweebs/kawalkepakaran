@@ -8,7 +8,7 @@ export const WAR = {
   units: {
     foot: { hp: 1, speed: 2.4, reach: 4, damage: 4, every: 1.6 },
     archer: { hp: 1, speed: 2.0, reach: 38, damage: 5, every: 3.2, telegraph: 1.0 },
-    shield: { hp: 3, speed: 1.6, reach: 4, damage: 4, every: 1.8 },
+    shield: { hp: 2, speed: 1.6, reach: 4, damage: 4, every: 1.8 },
     keepOff: 3,           // m from any hull circle
     fall: 0.6, fade: 0.9, // fall + fade = 1.5 s
     cap: { desktop: 400, mobile: 220 },

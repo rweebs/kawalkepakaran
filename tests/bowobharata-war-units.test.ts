@@ -321,10 +321,10 @@ describe('spawnRing and held units', () => {
 });
 
 describe('hitUnit, liveCount and prune', () => {
-  it('a shield unit is defeated only on the third hit', () => {
+  it('a shield unit is defeated only on its last hit point (WAR.units.shield.hp hits)', () => {
     const u = unit('shield', 0, 0);
-    expect(hitUnit(u, 1)).toBe(false);
-    expect(hitUnit(u, 1)).toBe(false);
+    expect(WAR.units.shield.hp).toBeGreaterThan(1);
+    for (let k = 1; k < WAR.units.shield.hp; k++) expect(hitUnit(u, 1)).toBe(false);
     expect(hitUnit(u, 1)).toBe(true);
     expect(u.state).toBe('fallen');
     expect(hitUnit(u, 1)).toBe(false);
