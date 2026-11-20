@@ -5,6 +5,8 @@ import { PELAPORS, bannedIn } from './bowobharata-war-banned';
 import { NAME_FORMS } from './bowobharata-game-sweep';
 
 const LOCALES = ['id', 'en'] as const;
+/** The brief's GTA phrasing, as whole words, in any case. */
+const GTA_PHRASES = /(?<![\p{L}\p{N}])(?:mission\s+passed|wasted|busted)(?![\p{L}\p{N}])/iu;
 
 /** Every key path, recursing into objects and lists, so both locales must hold lists of the same length. */
 function keyPaths(o: object, prefix = ''): string[] {
@@ -61,6 +63,10 @@ describe('war copy', () => {
     it(`${l}: no banned word or name form in any string`, () => {
       for (const [path, s] of strings(c)) expect(bannedIn(s as string), `${l}.${path}`).toEqual([]);
     });
+
+    it(`${l}: no GTA phrasing (mission passed, wasted, busted) in any string`, () => {
+      for (const [path, s] of strings(c)) expect(s as string, `${l}.${path}`).not.toMatch(GTA_PHRASES);
+    });
   }
 });
 
@@ -73,6 +79,17 @@ describe('the banned-word matcher', () => {
   it('matches the anywhere words inside longer words', () => {
     for (const s of ['Sengkuni', 'SHAKUNI', 'sakuni', 'Sangkuni', 'Gran Turismo', 'rahmatwibowo', 'membunuh', 'darahnya', 'bloodshed', 'Rahmat'])
       expect(bannedIn(`a ${s} b`), s).not.toEqual([]);
+  });
+
+  it('matches the anywhere words inside a split identifier, and reports each hit once', () => {
+    for (const s of ['SengKuni', 'ShaKuni', 'RahMat', 'BlOOd']) expect(bannedIn(s), s).not.toEqual([]);
+    expect(bannedIn('blood and blood')).toEqual(['blood']);
+    for (const s of ['hitBoss', 'a skill', 'gta5']) expect(bannedIn(s), s).toEqual([]);
+  });
+
+  it('the GTA phrasing check catches each phrase as a whole word only', () => {
+    for (const s of ['Mission Passed', 'WASTED', 'you are busted']) expect(s).toMatch(GTA_PHRASES);
+    for (const s of ['wastedness', 'unbusted', 'the mission passes']) expect(s).not.toMatch(GTA_PHRASES);
   });
 
   it('matches kill at the start of a word only', () => {

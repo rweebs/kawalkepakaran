@@ -28,7 +28,8 @@ const CASE_ALLOWED = new Set([
 ]);
 /** The case's data and copy, which no war file may reach. */
 const FORBIDDEN = [/^src\/data\//, /^src\/lib\/linimasa/, /^src\/lib\/perkara(?:\.ts)?$/, /^src\/lib\/bowobharata(?:-en)?\.ts$/];
-const isCaseGame = (p: string) => p.startsWith('src/lib/bowobharata-game/') || p.startsWith('src/components/bowobharata-game/') || p === 'src/components/BowobharataGame.tsx';
+const isCaseGame = (p: string) =>
+  p === 'src/lib/bowobharata-game' || p.startsWith('src/lib/bowobharata-game/') || p === 'src/components/bowobharata-game' || p.startsWith('src/components/bowobharata-game/') || p === 'src/components/BowobharataGame.tsx';
 
 /** Every module specifier a source names: static and type imports, re-exports, side-effect imports and import(). */
 function specifiers(src: string): string[] {
@@ -46,14 +47,43 @@ function resolve(from: string, spec: string): string | null {
   return base;
 }
 
-/** The repository paths a war file's imports reach, and why each one is out of bounds. */
+/** Why a resolved path is out of bounds for the war, or null when it is not. */
+function outOfBounds(to: string): string | null {
+  if (FORBIDDEN.some((r) => r.test(to))) return "the case's data or copy";
+  if (isCaseGame(to) && !CASE_ALLOWED.has(to)) return 'off the Separation allow-list';
+  return null;
+}
+
+/** Where the walk stops: the allow-listed case modules (their type-only `./types` import is erased at build), the
+ * shared scene's pieces and the war's own files, which this test reads one by one. */
+const walkStops = (p: string) => CASE_ALLOWED.has(p) || p.startsWith('src/lib/bowobharata/') || p.startsWith(`${WAR_LIB}/`);
+
+/** The first out-of-bounds path a module reaches through its relative imports, transitively, with the chain to it. */
+function reaches(from: string, seen = new Set<string>()): string[] | null {
+  if (seen.has(from) || !/\.(ts|tsx|astro)$/.test(from) || !existsSync(from)) return null;
+  seen.add(from);
+  for (const spec of specifiers(readFileSync(from, 'utf8'))) {
+    const to = resolve(from, spec);
+    if (!to) continue;
+    if (outOfBounds(to)) return [to];
+    if (walkStops(to)) continue;
+    const deeper = reaches(to, seen);
+    if (deeper) return [to, ...deeper];
+  }
+  return null;
+}
+
+/** The repository paths a war file's imports reach, directly or through the modules they import, and why each one is
+ * out of bounds. */
 function violations(file: string, src: string): string[] {
   return specifiers(src).flatMap((spec) => {
     const to = resolve(file, spec);
     if (!to) return [];
-    if (FORBIDDEN.some((r) => r.test(to))) return [`${spec} reaches ${to}, the case's data or copy`];
-    if (isCaseGame(to) && !CASE_ALLOWED.has(to)) return [`${spec} reaches ${to}, off the Separation allow-list`];
-    return [];
+    const why = outOfBounds(to);
+    if (why) return [`${spec} reaches ${to}, ${why}`];
+    if (walkStops(to)) return [];
+    const chain = reaches(to);
+    return chain ? [`${spec} reaches ${chain.at(-1)} through ${[to, ...chain.slice(0, -1)].join(' > ')}, ${outOfBounds(chain.at(-1)!)}`] : [];
   });
 }
 
@@ -83,6 +113,15 @@ describe('war isolation (source)', () => {
     expect(violations(f, `import { x } from '../../linimasa-en';`)).toHaveLength(1);
     expect(violations(ISLAND, `import Hud from './bowobharata-game/Hud';`)).toHaveLength(1);
     expect(violations(ISLAND, `import G from './BowobharataGame';`)).toHaveLength(1);
+    expect(violations(f, `import { x } from '../../bowobharata-game';`)).toHaveLength(1);
+    expect(violations(f, `import { mulberry32 } from '../../sky/rng';`)).toEqual([]);
+  });
+
+  it('follows imports transitively: a module that pulls in the dossier is caught, and the message names the path', () => {
+    const f = `${WAR_LIB}/world/units3d.ts`;
+    const hits = violations(f, `import p from '../../pantau-props';`);
+    expect(hits).toHaveLength(1);
+    expect(hits[0]).toMatch(/reaches src\/data\/[\w-]+\.json through src\/lib\/pantau-props\.ts/);
   });
 
   it('every import is on the Separation allow-list and none reaches the case data or copy', () => {
@@ -102,6 +141,7 @@ describe('war isolation (source)', () => {
     for (const f of WAR_FILES.filter((f) => f.startsWith(`${WAR_WORLD}/`))) {
       const src = readFileSync(f, 'utf8');
       expect(src.includes(`'../copy'`) || src.includes(`"../copy"`), f).toBe(false);
+      expect(specifiers(src).filter((s) => resolve(f, s) === `${WAR_LIB}/copy.ts`), f).toEqual([]);
       expect(src, f).not.toMatch(/fillText|strokeText/);
     }
   });

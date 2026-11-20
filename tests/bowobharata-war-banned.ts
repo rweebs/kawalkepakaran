@@ -28,9 +28,10 @@ const WHOLE = FORMS.map((f) => new RegExp(`${NOT_WORD_BEFORE}${escape(f)}${NOT_W
 /** camelCase and PascalCase identifiers as words: `hitBoss` reads "hit Boss", `HTMLCanvas` reads "HTML Canvas". */
 const words = (s: string) => s.replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2').replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2');
 
-/** The banned words and name forms `text` holds, ignoring case; empty when it is clean. */
+/** The banned words and name forms `text` holds, ignoring case, each once; empty when it is clean. The anywhere words
+ * are matched on the raw text, so a split identifier (`SengKuni`) cannot hide them; the rest on the split words. */
 export function bannedIn(text: string): string[] {
   const s = words(text);
-  const hits = [...s.matchAll(ANYWHERE), ...s.matchAll(WORD_START), ...s.matchAll(BRAND_WHOLE)].map((m) => m[0].toLowerCase());
-  return [...hits, ...FORMS.filter((_, i) => WHOLE[i].test(s))];
+  const hits = [...text.matchAll(ANYWHERE), ...s.matchAll(WORD_START), ...s.matchAll(BRAND_WHOLE)].map((m) => m[0].toLowerCase().replace(/\s+/g, ' '));
+  return [...new Set([...hits, ...FORMS.filter((_, i) => WHOLE[i].test(s))])];
 }
