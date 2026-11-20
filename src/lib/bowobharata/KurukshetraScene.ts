@@ -7,14 +7,15 @@ import { createDressing } from './scene/dressing';
 import { FX_LAYER, createBattleEffects, createContext, createLightShafts, type Part } from './scene/effects';
 import { createEnvironment } from './scene/environment';
 import { createDetail } from './scene/materials';
-import { loadModels } from './scene/models';
+import { loadModels, type LoadedModels } from './scene/models';
 import { dofFocus, easeToward, handheld, shadowFrame } from './scene/motion';
 import { createPavilion } from './scene/pavilion';
 import { createPost, type Post } from './scene/post';
 import { degrade, gameQuality, qualityFor, shouldDropBloom, type Effects, type Quality } from './scene/quality';
 import { createProbe } from './scene/reflections';
 
-export interface SceneInit { canvas: HTMLCanvasElement; reducedMotion: boolean; mobile: boolean; onLost?: () => void; game?: true }
+/** `war` (only with `game`) is the war mode's scene: no still ranks, and the war's chariot, Arjuna aiming with his bow. */
+export interface SceneInit { canvas: HTMLCanvasElement; reducedMotion: boolean; mobile: boolean; onLost?: () => void; game?: true; war?: true }
 export interface KurukshetraScene {
   setProgress(p: number): void;
   resize(w: number, h: number): void;
@@ -35,6 +36,12 @@ export interface KurukshetraScene {
     setPixelRatio(r: number): void;
     /** Applies the shadows again when they are on, so layers added since cast and receive them. */
     refreshShadows(): void;
+    /** Whether this is the war's scene. Set by createScene on every game handle. */
+    war?: boolean;
+    /** War only: the scene's one load of the real models, for the war's layers to dress their own figures from. */
+    models?: Promise<LoadedModels | null>;
+    /** War only: the scene's clock, the time its shaders read. */
+    uTime?: { value: number };
   };
 }
 
@@ -43,7 +50,8 @@ const STILL_TIME = 3.2;
 // The game's camera has no handheld drift: the chase camera has its own shake.
 const STILL_HAND = { x: 0, y: 0, roll: 0 } as const;
 
-export function createScene({ canvas, reducedMotion, mobile, onLost, game }: SceneInit): KurukshetraScene {
+export function createScene({ canvas, reducedMotion, mobile, onLost, game, war }: SceneInit): KurukshetraScene {
+  if (war && !game) throw new Error('KurukshetraScene: war needs game');
   const base = qualityFor(mobile, window.devicePixelRatio || 1, navigator.hardwareConcurrency || 8);
   const quality = game ? gameQuality(base) : base;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: mobile ? 'low-power' : 'high-performance' });
@@ -64,12 +72,13 @@ export function createScene({ canvas, reducedMotion, mobile, onLost, game }: Sce
   const environment = createEnvironment(scene, camera, ctx, { game: !!game });
   // Game mode calms the battle: the ranks stand still, the chariot is the player's, and the fighting, the pavilion, the clash
   // flashes and the light shafts are left out. The parts are still made in the page's order; the chariot is kept for the handle.
+  // The war draws its own armies, so its scene leaves the still ranks out, and its chariot is the war's: Arjuna aims his bow.
   const parts: Part[] = [
     environment,
-    createArmies(ctx, dharma, adharma, { still: !!game }),
+    ...(war ? [] : [createArmies(ctx, dharma, adharma, { still: !!game })]),
     ...(game ? [] : [createBattle(ctx)]),
   ];
-  const chariot = createChariot(ctx, { drivable: !!game });
+  const chariot = war ? createChariot(ctx, { drivable: true, war: true }) : createChariot(ctx, { drivable: !!game });
   parts.push(
     chariot,
     ...(game ? [] : [createPavilion(ctx)]),
@@ -108,7 +117,8 @@ export function createScene({ canvas, reducedMotion, mobile, onLost, game }: Sce
 
   // The scene is complete and running with its procedural shapes; the real skinned models replace them if and when they arrive.
   let disposed = false;
-  void loadModels().then((models) => {
+  const modelsLoad = loadModels();
+  void modelsLoad.then((models) => {
     if (!models || disposed) return;
     for (const p of parts) p.upgrade?.(models);
     if (renderer.shadowMap.enabled) setShadows(true);
@@ -216,6 +226,8 @@ export function createScene({ canvas, reducedMotion, mobile, onLost, game }: Sce
       setTimeScale(k) { timeScale = Number.isFinite(k) ? Math.max(0, k) : 1; },
       setPixelRatio(r) { renderer.setPixelRatio(r); post?.setPixelRatio(r); },
       refreshShadows() { if (renderer.shadowMap.enabled) setShadows(true); },
+      war: !!war,
+      ...(war ? { models: modelsLoad, uTime: ctx.uTime } : {}),
     } : undefined,
     setProgress(p) {
       target = Math.min(1, Math.max(0, p));

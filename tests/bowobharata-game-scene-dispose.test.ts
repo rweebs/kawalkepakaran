@@ -79,6 +79,15 @@ describe('KurukshetraScene dispose (3D-2)', () => {
     expect(r.calls.filter((c) => c !== 'render')).toEqual(['dispose', 'forceContextLoss']);
   });
 
+  it('the war\'s scene, a game scene, disposes its renderer, then forces the loss of its context, once', async () => {
+    const { createScene } = await import('../src/lib/bowobharata/KurukshetraScene');
+    const scene = createScene({ canvas: canvas(), reducedMotion: true, mobile: true, game: true, war: true });
+    const r = stub.made.at(-1)!;
+    expect(scene.game?.war).toBe(true);
+    scene.dispose();
+    expect(r.calls.filter((c) => c !== 'render')).toEqual(['dispose', 'forceContextLoss']);
+  });
+
   it('the case page\'s scene (no game flag) disposes its renderer and leaves its context alone, as before', async () => {
     const { createScene } = await import('../src/lib/bowobharata/KurukshetraScene');
     for (const mobile of [true, false]) {
