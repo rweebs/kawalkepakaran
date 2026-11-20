@@ -376,9 +376,11 @@ describe('units3d', () => {
         const layer = createUnits(game, false);
         const before = KINDS.map((k) => named(game.root, `units-${k}`));
         const freed: THREE.BufferGeometry[] = [];
+        let kit: (SoldierKit & { disposed: number }) | null = null;
         if (fails === 'kit') vi.mocked(getSoldierKit).mockImplementationOnce(() => { throw new Error('no kit'); });
         else {
-          baked.kit = fakeKit();
+          kit = fakeKit();
+          baked.kit = kit;
           const real = vi.mocked(soldierMesh).getMockImplementation()!;
           vi.mocked(soldierMesh)
             .mockImplementationOnce((...a) => {
@@ -395,6 +397,8 @@ describe('units3d', () => {
         layer.sync(withUnits([unit(1, 'foot', 0, 0)]), 0);
         expect(named<THREE.InstancedMesh>(game.root, 'units-foot').count).toBe(1);
         layer.dispose();
+        // The kit fetched for the failed swap is still the layer's: dispose frees it (once).
+        if (fails === 'mesh') expect(kit!.disposed).toBe(1);
       }
     } finally {
       process.off('unhandledRejection', onRejection);
@@ -424,13 +428,54 @@ describe('units3d: a new unit grows in', () => {
       const now = scaleNow(game);
       expect(now, `frame ${k}`).toBeGreaterThanOrEqual(prev);
       expect(now - prev, `frame ${k}`).toBeLessThanOrEqual(STEP_2HZ + F32);
+      if (k < 32) expect(now, `frame ${k}`).toBeLessThan(1);
       prev = now;
     }
     // First drawn at frame 2, so full 30 frames (0.5 s) later, and only then.
     expect(prev).toBe(1);
-    layer.sync(withUnits([first, late]), 10 + 31 * DT);
+    layer.sync(withUnits([first, late]), 10 + 33 * DT);
     expect(scaleNow(game)).toBe(1);
     expect(scaleNow(game, 'archer')).toBeCloseTo(1, 6);
+  });
+
+  it('stands an id that is not a table index at full size, and a table that doubles keeps what stood and what eased', () => {
+    const { game } = fakeGame();
+    const layer = createUnits(game, false);
+    const first = unit(5, 'foot', 0, 0);
+    layer.sync(withUnits([first]), 10);
+    const eased = unit(6, 'foot', 3, 3);
+    layer.sync(withUnits([first, eased]), 10 + DT);
+    const odd = [1e9, -1, NaN, 2.5, 65536].map((id, i) => unit(id, 'foot', 8 + i, 8));
+    expect(() => layer.sync(withUnits([first, eased, ...odd]), 10 + 2 * DT)).not.toThrow();
+    layer.sync(withUnits([first, eased, ...odd]), 10 + 3 * DT);
+    odd.forEach((_, i) => expect(scaleNow(game, 'foot', 2 + i), `odd id ${i}`).toBe(1));
+    expect(scaleNow(game, 'foot', 0)).toBe(1);
+    // An id past the table's length (1024) doubles it: what stood stays full, what was easing keeps rising.
+    const before = scaleNow(game, 'foot', 1);
+    expect(before).toBeGreaterThan(0);
+    expect(before).toBeLessThan(1);
+    const late = unit(1500, 'foot', 20, 20);
+    layer.sync(withUnits([first, eased, late]), 10 + 4 * DT);
+    expect(scaleNow(game, 'foot', 0)).toBe(1);
+    expect(scaleNow(game, 'foot', 1)).toBeGreaterThan(before);
+  });
+
+  it('rejects nothing when the models promise rejects, and keeps the procedural ranks', async () => {
+    const rejected: unknown[] = [];
+    const onRejection = (e: unknown) => rejected.push(e);
+    process.on('unhandledRejection', onRejection);
+    try {
+      const { game } = fakeGame();
+      Object.assign(game, { models: Promise.reject(new Error('lost')) });
+      const layer = createUnits(game, false);
+      await settle();
+      layer.sync(withUnits([unit(1, 'foot', 0, 0)]), 0);
+      expect(named<THREE.InstancedMesh>(game.root, 'units-foot').count).toBe(1);
+      layer.dispose();
+    } finally {
+      process.off('unhandledRejection', onRejection);
+    }
+    expect(rejected).toEqual([]);
   });
 
   it('treats scene time run back, or the battle clock restarted, as a new battle: what stands then is full, later ids grow anew', () => {

@@ -139,13 +139,14 @@ export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
     try {
       const made = getSoldierKit(models, game.uTime!);
       if (!made) return;
+      // Owned from here, freed by dispose() even if a mesh below fails; the catch must not free it, the cache shares it.
+      kit = made;
       const spots: SoldierSpot[] = Array.from({ length: cap }, () => ({ x: 0, z: 0, rotY: 0, phase: 0, clip: CLIP.idle, color: tint }));
       for (const kind of KINDS) {
         const mesh = soldierMesh(made, spots, groundHeight);
         built.push(mesh);
         hideAll(mesh, kind);
       }
-      kit = made;
     } catch {
       for (const mesh of built) {
         mesh.geometry.dispose();
