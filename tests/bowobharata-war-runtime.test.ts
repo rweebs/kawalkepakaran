@@ -16,11 +16,17 @@ import { botInput } from '../src/lib/bowobharata-war/bot';
 import { initWar, stepWar, type WarEvent, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
 import { aimFromScreen, type WarView } from '../src/lib/bowobharata-war/input';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
+import type { LoadedModels } from '../src/lib/bowobharata/scene/models';
 import { createWarRuntime, type WarHud } from '../src/lib/bowobharata-war/world/runtime';
 
 /** What the layers, the engine's step and the camera's bump were asked, in order; and which layer's sync throws. */
 const spy = vi.hoisted(() => ({
   log: [] as string[],
+  /** The frame's calls in order, for the order test: the runtime's collaborators and the island's callbacks. */
+  order: [] as string[],
+  /** Each chariot.sync's (realDt, worldDt); each stepChase's boosting option against its car's surge. */
+  chariotDts: [] as [number, number][],
+  boosting: [] as [boolean, boolean][],
   throwIn: null as string | null,
   made: {} as Record<string, number>,
   freed: {} as Record<string, number>,
@@ -32,13 +38,79 @@ vi.mock('../src/lib/bowobharata-war/engine', async (importOriginal) => {
     ...real,
     stepWar: vi.fn((s: WarState, i: WarInput, dt: number) => {
       spy.log.push('step');
+      spy.order.push('stepWar');
       return real.stepWar(s, i, dt);
     }),
   };
 });
 vi.mock('../src/lib/bowobharata-game/chase', async (importOriginal) => {
   const real = await importOriginal<typeof import('../src/lib/bowobharata-game/chase')>();
-  return { ...real, bump: vi.fn(real.bump), stepChase: vi.fn(real.stepChase) };
+  return {
+    ...real,
+    bump: vi.fn(real.bump),
+    stepChase: vi.fn((...a: Parameters<typeof real.stepChase>) => {
+      spy.order.push('stepChase');
+      spy.boosting.push([a[3].boosting, a[1].boostT > 0]);
+      return real.stepChase(...a);
+    }),
+    initChase: vi.fn((...a: Parameters<typeof real.initChase>) => {
+      spy.order.push('initChase');
+      return real.initChase(...a);
+    }),
+    chaseView: vi.fn((...a: Parameters<typeof real.chaseView>) => {
+      spy.order.push('chaseView');
+      return real.chaseView(...a);
+    }),
+  };
+});
+vi.mock('../src/lib/bowobharata-game/world/chariot-bind', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/lib/bowobharata-game/world/chariot-bind')>();
+  return {
+    ...real,
+    bindChariot: vi.fn((rig: Parameters<typeof real.bindChariot>[0]) => {
+      const b = real.bindChariot(rig);
+      return {
+        sync(car: Parameters<typeof b.sync>[0], realDt: number, worldDt: number) {
+          spy.order.push('chariot.sync');
+          spy.chariotDts.push([realDt, worldDt]);
+          b.sync(car, realDt, worldDt);
+        },
+      };
+    }),
+  };
+});
+vi.mock('../src/lib/bowobharata-game/world/perf', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/lib/bowobharata-game/world/perf')>();
+  return {
+    ...real,
+    watchFrames: vi.fn((...a: Parameters<typeof real.watchFrames>) => {
+      const w = real.watchFrames(...a);
+      return {
+        get pixelRatio() {
+          return w.pixelRatio;
+        },
+        hold() {
+          spy.order.push('watch.hold');
+          w.hold();
+        },
+        frame(dt: number, nowMs: number) {
+          spy.order.push('watch.frame');
+          w.frame(dt, nowMs);
+        },
+      };
+    }),
+  };
+});
+// The baked soldier needs the real skinned model: here the kit never comes, and its asking is logged.
+vi.mock('../src/lib/bowobharata/scene/soldiers', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/lib/bowobharata/scene/soldiers')>();
+  return {
+    ...real,
+    getSoldierKit: vi.fn(() => {
+      spy.order.push('getSoldierKit');
+      return null;
+    }),
+  };
 });
 
 /** A layer as made, its sync and dispose logged under `name`; its sync throws while spy.throwIn names it. */
@@ -47,6 +119,7 @@ const watched = vi.hoisted(() => (name: string, layer: { sync(s: never, t: numbe
   return {
     sync(s: never, t: number) {
       spy.log.push(`sync:${name}`);
+      spy.order.push(`sync:${name}`);
       if (spy.throwIn === name) throw new Error(`a planted fault in ${name}`);
       layer.sync(s, t);
     },
@@ -88,6 +161,9 @@ function stubCanvas() {
 beforeEach(() => {
   stubCanvas();
   spy.log.length = 0;
+  spy.order.length = 0;
+  spy.chariotDts.length = 0;
+  spy.boosting.length = 0;
   spy.throwIn = null;
   spy.made = {};
   spy.freed = {};
@@ -108,15 +184,24 @@ const IDLE: WarInput = { drive: NO_INPUT, aim: null, fire: false, brahmastra: fa
 const H = 1 / 60;
 
 /** The war scene as the runtime sees it, without a renderer. */
-function fakeScene(quality: Quality) {
+function fakeScene(quality: Quality, o: { models?: Promise<LoadedModels | null>; war?: boolean } = {}) {
   const ctx = createContext(quality, new THREE.PerspectiveCamera(), createDetail(8));
   const listeners = new Set<FrameListener>();
   const poses: (Pose | null)[] = [];
-  const setAim = vi.fn<(yaw: number) => void>();
+  const setAim = vi.fn<(yaw: number) => void>(() => {
+    spy.order.push('setAim');
+  });
+  const camera = new THREE.PerspectiveCamera();
+  const project = camera.updateProjectionMatrix.bind(camera);
+  camera.updateProjectionMatrix = () => {
+    spy.order.push('fov');
+    project();
+  };
   const game = {
-    camera: new THREE.PerspectiveCamera(),
+    camera,
     root: new THREE.Group(),
     setPose: vi.fn((p: Pose | null) => {
+      spy.order.push(p ? 'setPose' : 'setPose(null)');
       poses.push(p);
     }),
     onFrame: vi.fn((cb: FrameListener) => {
@@ -130,12 +215,14 @@ function fakeScene(quality: Quality) {
     textures: { glow: ctx.glow, soft: ctx.soft, shaft: ctx.shaft },
     setTimeScale: vi.fn<(k: number) => void>(),
     setPixelRatio: vi.fn<(r: number) => void>(),
-    refreshShadows: vi.fn(),
-    war: true,
-    models: Promise.resolve(null),
+    refreshShadows: vi.fn(() => {
+      spy.order.push('refreshShadows');
+    }),
+    war: o.war ?? true,
+    models: o.models ?? Promise.resolve(null),
     uTime: ctx.uTime,
   };
-  const scene: KurukshetraScene = { setProgress: vi.fn(), resize: vi.fn(), setPaused: vi.fn(), dispose: vi.fn(), game };
+  const scene: KurukshetraScene = { setProgress: vi.fn(), resize: vi.fn(), setPaused: vi.fn<(p: boolean) => void>(), dispose: vi.fn(), game };
   return { scene, game, listeners, poses, setAim };
 }
 
@@ -143,10 +230,15 @@ interface HarnessOpts {
   input?: (rt: ReturnType<typeof createWarRuntime>) => ReadInput;
   reducedMotion?: boolean;
   aspect?: () => number;
+  mobile?: boolean;
+  models?: Promise<LoadedModels | null>;
+  /** Called after the harness has logged the snapshot or the events. */
+  onHud?: (rt: ReturnType<typeof createWarRuntime>) => void;
+  onEvents?: (rt: ReturnType<typeof createWarRuntime>) => void;
 }
 
 function harness(o: HarnessOpts = {}) {
-  const fake = fakeScene(DESKTOP);
+  const fake = fakeScene(DESKTOP, { models: o.models });
   let ms = 0;
   let time = 0;
   let count = 0;
@@ -157,21 +249,26 @@ function harness(o: HarnessOpts = {}) {
   const views: WarView[] = [];
   const dts: number[] = [];
   const onHud = vi.fn((h: WarHud) => {
+    spy.order.push('onHud');
     hudFrames.push(count);
     huds.push(h);
+    o.onHud?.(rt);
   });
   const onEvents = vi.fn((e: readonly WarEvent[]) => {
+    spy.order.push('onEvents');
     events.push(...e);
     eventFrames.push(count);
+    o.onEvents?.(rt);
   });
   const onError = vi.fn();
   const onSlow = vi.fn();
   let read: ReadInput = () => IDLE;
   const rt = createWarRuntime(fake.scene, {
-    mobile: false,
+    mobile: o.mobile ?? false,
     reducedMotion: o.reducedMotion ?? false,
     aspect: o.aspect ?? (() => 16 / 9),
     readInput: (view, dt) => {
+      spy.order.push('readInput');
       // A copy: the runtime may reuse its view object.
       views.push({ ...view, pose: { pos: { ...view.pose.pos }, look: { ...view.pose.look } }, bow: { ...view.bow } });
       dts.push(dt);
@@ -508,7 +605,8 @@ describe('createWarRuntime', () => {
     expect(h.onSlow).toHaveBeenCalledTimes(1);
   });
 
-  describe('the aim reaches across the field from the camera it is cast through', () => {
+  // Arrows reach at most 80 m (WAR.snap.range, IF-01): this checks the cast's yaw only, not its pitch's reach.
+  describe("the cast's yaw reaches a unit 150 m away and the boss, from the camera it is cast through", () => {
     /** Where `p` is on screen in `view`, and the aim cast back through it. */
     function sight(view: WarView, p: { x: number; y: number; z: number }) {
       const ndc = projectNdc(view.pose, view.fovDeg, view.aspect, p);
@@ -563,5 +661,262 @@ describe('createWarRuntime', () => {
       expect(v.bow.y).toBeCloseTo(groundHeight(v.bow.x, v.bow.z) + WAR.gandiva.from.up, 9);
       expect(Math.hypot(v.bow.x - s.car.x, v.bow.z - s.car.z)).toBeCloseTo(Math.abs(WAR.gandiva.from.ahead), 6);
     });
+  });
+});
+
+describe('createWarRuntime: the order, the lifecycle and the scene (fix round 1)', () => {
+  const SYNCS = LAYERS.map((n) => `sync:${n}`);
+  /** One shot on the first frame, so it has events; nothing after. */
+  const shotOnce = (): ReadInput => {
+    let first = true;
+    return () => {
+      const fire = first;
+      first = false;
+      return { ...IDLE, fire, aim: fire ? { yaw: 0, pitch: 0.05 } : null };
+    };
+  };
+
+  it('runs frame 0 and frame 1 in the brief order, the frame rate last', () => {
+    const h = harness({ input: shotOnce });
+    h.rt.start('day10', 1);
+    spy.order.length = 0;
+    h.frame();
+    expect(spy.order).toEqual([
+      ...SYNCS, 'initChase', 'chaseView', 'setPose', 'fov',
+      'readInput', 'stepWar', ...SYNCS, 'chariot.sync', 'setAim', 'stepChase', 'chaseView', 'setPose', 'onHud', 'onEvents', 'watch.frame',
+    ]);
+    spy.order.length = 0;
+    h.frame();
+    expect(spy.order).toEqual(['readInput', 'stepWar', ...SYNCS, 'chariot.sync', 'setAim', 'stepChase', 'chaseView', 'setPose', 'watch.frame']);
+  });
+
+  it('hands the chariot the capped step twice, not the scene clock', () => {
+    const h = harness();
+    h.rt.start('day10', 1);
+    h.frames(3, 0.2);
+    expect(spy.chariotDts).toEqual([[0.05, 0.05], [0.05, 0.05], [0.05, 0.05]]);
+  });
+
+  it('holds the frame watch once per start and per retry', () => {
+    const h = harness();
+    const holds = () => spy.order.filter((e) => e === 'watch.hold').length;
+    h.rt.start('day10', 1);
+    expect(holds()).toBe(1);
+    h.frames(5);
+    h.rt.retry();
+    expect(holds()).toBe(2);
+    h.rt.start('day14', 1);
+    expect(holds()).toBe(3);
+  });
+
+  it('a dispose from readInput ends the frame: no step, no sync, no pose after its setPose(null)', () => {
+    let rtRef: ReturnType<typeof createWarRuntime> | null = null;
+    const h = harness({
+      input: (rt) => {
+        rtRef = rt;
+        return () => {
+          rtRef!.dispose();
+          return IDLE;
+        };
+      },
+    });
+    h.rt.start('day10', 1);
+    spy.order.length = 0;
+    h.frame();
+    const at = spy.order.indexOf('setPose(null)');
+    expect(at).toBeGreaterThan(spy.order.indexOf('readInput'));
+    const after = spy.order.slice(at + 1);
+    expect(after.filter((e) => e === 'stepWar' || e.startsWith('sync:') || e === 'setPose' || e === 'watch.frame')).toEqual([]);
+    expect(h.scene.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a dispose from onHud sends no events and skips the frame rate; one from onEvents skips the frame rate', () => {
+    const a = harness({ input: shotOnce, onHud: (rt) => rt.dispose() });
+    a.rt.start('day10', 1);
+    spy.order.length = 0;
+    a.frame();
+    expect(spy.order).toContain('onHud');
+    expect(spy.order).not.toContain('onEvents');
+    expect(spy.order).not.toContain('watch.frame');
+    expect(a.listeners.size).toBe(0);
+    spy.order.length = 0;
+    const b = harness({ input: shotOnce, onEvents: (rt) => rt.dispose() });
+    b.rt.start('day10', 1);
+    spy.order.length = 0;
+    b.frame();
+    // Nothing after the events but the dispose's own pose reset; no later frame runs.
+    expect(spy.order.slice(spy.order.indexOf('onEvents'))).toEqual(['onEvents', 'setPose(null)']);
+    const n = spy.order.length;
+    b.frames(3);
+    expect(spy.order.length).toBe(n);
+  });
+
+  it('pause pauses the scene too; a start and a retry run it again; after dispose, nothing', () => {
+    const h = harness();
+    const paused = vi.mocked(h.scene.setPaused);
+    h.rt.start('day10', 1);
+    expect(paused.mock.calls).toEqual([[false]]);
+    h.rt.pause(true);
+    expect(paused.mock.calls.at(-1)).toEqual([true]);
+    h.rt.pause(false);
+    expect(paused.mock.calls.at(-1)).toEqual([false]);
+    h.rt.pause(true);
+    h.rt.retry();
+    expect(paused.mock.calls.at(-1)).toEqual([false]);
+    const t = h.rt.state()!.t;
+    h.frames(10);
+    // A retry clears the pause: the battle runs.
+    expect(h.rt.state()!.t).toBeGreaterThan(t);
+    h.rt.pause(true);
+    h.rt.start('day14', 1);
+    expect(paused.mock.calls.at(-1)).toEqual([false]);
+    const n = paused.mock.calls.length;
+    h.rt.dispose();
+    h.rt.pause(true);
+    h.rt.pause(false);
+    expect(paused.mock.calls.length).toBe(n);
+  });
+
+  it('widens the camera with the surge, not with the held key, and a retry mid-surge starts at the base FOV', () => {
+    const base = harness();
+    base.rt.start('day10', 1);
+    base.frame();
+    const baseFov = base.game.camera.fov;
+    spy.boosting.length = 0;
+    const h = harness({ input: () => () => ({ ...IDLE, drive: { ...NO_INPUT, throttle: 1, boost: true } }) });
+    h.rt.start('day10', 1);
+    h.frames(30);
+    // Mid-surge: the camera widens.
+    expect(h.rt.state()!.car.boostT).toBeGreaterThan(0);
+    expect(h.game.camera.fov).toBeGreaterThan(baseFov + 1);
+    h.frames(4 * 60);
+    // The surge spent and refused while the key stays held (its cooldown): the camera follows the surge, never the key.
+    expect(h.rt.state()!.car.boostT).toBe(0);
+    expect(spy.boosting.some(([, surging]) => !surging)).toBe(true);
+    for (const [boosting, surging] of spy.boosting) expect(boosting).toBe(surging);
+    // A retry mid-surge: the first frame's view is the settled one, not widened.
+    const r = harness({ input: () => () => ({ ...IDLE, drive: { ...NO_INPUT, throttle: 1, boost: true } }) });
+    r.rt.start('day10', 1);
+    r.frames(30);
+    expect(r.rt.state()!.car.boostT).toBeGreaterThan(0);
+    spy.order.length = 0;
+    r.rt.retry();
+    r.frame();
+    // The retry's frame 0 view, which its first input is cast through, is the settled one: the base FOV, rewritten.
+    expect(spy.order.slice(0, spy.order.indexOf('readInput'))).toContain('fov');
+    expect(r.views.at(-1)!.fovDeg).toBeCloseTo(baseFov, 9);
+  });
+
+  it('shades the baked soldiers once the models arrive, after the soldier layer takes them; never after dispose', async () => {
+    let resolve!: (m: LoadedModels | null) => void;
+    const models = new Promise<LoadedModels | null>((r) => {
+      resolve = r;
+    });
+    const h = harness({ models });
+    expect(h.game.refreshShadows).toHaveBeenCalledTimes(1);
+    resolve({} as LoadedModels);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(h.game.refreshShadows).toHaveBeenCalledTimes(2);
+    expect(spy.order.lastIndexOf('refreshShadows')).toBeGreaterThan(spy.order.indexOf('getSoldierKit'));
+    // Disposed before they arrive: no shading.
+    let late!: (m: LoadedModels | null) => void;
+    const d = harness({ models: new Promise((r) => { late = r; }) });
+    d.rt.dispose();
+    late({} as LoadedModels);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(d.game.refreshShadows).toHaveBeenCalledTimes(1);
+    // No models (null) or a failed load: no shading, nothing thrown.
+    const n = harness({ models: Promise.resolve(null) });
+    const f = harness({ models: Promise.reject(new Error('no models')) });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(n.game.refreshShadows).toHaveBeenCalledTimes(1);
+    expect(f.game.refreshShadows).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a game scene that is not the war scene', () => {
+    const fake = fakeScene(DESKTOP, { war: false });
+    expect(() =>
+      createWarRuntime(fake.scene, { mobile: false, reducedMotion: false, aspect: () => 1.5, readInput: () => IDLE, onHud() {}, onEvents() {}, onError() {}, onSlow() {} }),
+    ).toThrow(/not made for the war/);
+    expect(fake.scene.dispose).not.toHaveBeenCalled();
+    expect(fake.game.root.children.length).toBe(0);
+  });
+
+  it('a retry while the Brahmastra light is up eases the fan out, and keeps where it was released', () => {
+    let press = false;
+    const h = harness({ input: () => () => ({ ...IDLE, brahmastra: press }) });
+    h.rt.start('day10', 1);
+    h.frame();
+    h.rt.state()!.brahmastra.charge = WAR.brahmastra.full;
+    press = true;
+    h.frame();
+    press = false;
+    expect(h.rt.state()!.brahmastra.used).toBe(true);
+    h.frames(45);
+    const fired = { ...h.rt.state()!.brahmastra };
+    const fan = h.game.root.getObjectByName('brahmastra-light') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    let last = fan.material.opacity;
+    expect(last).toBeGreaterThan(0.9);
+    h.rt.retry();
+    // Documented: the new battle keeps the old light and where it was released (display only); the rest is a fresh day.
+    const s = h.rt.state()!;
+    expect({ x: s.brahmastra.x, z: s.brahmastra.z, yaw: s.brahmastra.yaw, light: s.brahmastra.light }).toEqual({ x: fired.x, z: fired.z, yaw: fired.yaw, light: fired.light });
+    const fresh = initWar('day10', 1, false);
+    expect({ ...s, brahmastra: { ...s.brahmastra, light: 0, x: 0, z: 0, yaw: 0 } }).toEqual(fresh);
+    let frames = 0;
+    while (fan.material.opacity > 0 && frames < 200) {
+      h.frame();
+      frames++;
+      const now = fan.material.opacity;
+      expect(last - now).toBeLessThanOrEqual(H / 0.6 + 1e-9);
+      last = now;
+    }
+    expect(frames).toBeGreaterThanOrEqual(0.6 * 60);
+    expect(fan.material.opacity).toBe(0);
+  });
+
+  it('places the chariot rig from the state and sets its motion', () => {
+    const h = harness({ input: () => () => ({ ...IDLE, drive: { ...NO_INPUT, throttle: 1 } }) });
+    h.rt.start('day10', 1);
+    h.frames(60);
+    const s = h.rt.state()!;
+    expect(h.game.chariot.root.position.x).toBeCloseTo(s.car.x, 9);
+    expect(h.game.chariot.root.position.z).toBeCloseTo(s.car.z, 9);
+    expect(h.game.chariot.setMotion).toHaveBeenCalled();
+  });
+
+  it('a phone runs the battle and the layers at the phone cap', async () => {
+    const { createUnits } = await import('../src/lib/bowobharata-war/world/units3d');
+    vi.mocked(createUnits).mockClear();
+    const h = harness({ mobile: true });
+    h.rt.start('day10', 1);
+    expect(h.rt.state()!.mobile).toBe(true);
+    expect(vi.mocked(createUnits).mock.calls[0][1]).toBe(true);
+    expect(WAR.units.cap.mobile).toBe(220);
+  });
+
+  it('the HUD: vulnerable as the ring falls, hp floored at 0, a partial charge not ready', () => {
+    const h = harness();
+    h.rt.start('day14', 1);
+    h.frame();
+    expect(h.huds.at(-1)!.vulnerable).toBe(false);
+    const s = h.rt.state()!;
+    for (const u of s.units) if (u.ring === 1) u.state = 'fallen';
+    s.hp = -3;
+    s.brahmastra.charge = WAR.brahmastra.full / 2;
+    h.frames(7);
+    expect(h.huds.at(-1)).toMatchObject({ vulnerable: true, hp: 0, brahmastra: 0.5, brahmastraReady: false });
+  });
+
+  it('a retry just after a HUD frame still sends the HUD on its first frame', () => {
+    const h = harness();
+    h.rt.start('day10', 1);
+    h.frames(13);
+    // Frame 13 sent one (1, 7, 13): one frame on, retry.
+    expect(h.hudFrames.at(-1)).toBe(13);
+    h.frame();
+    h.rt.retry();
+    h.frame();
+    expect(h.hudFrames.at(-1)).toBe(15);
   });
 });

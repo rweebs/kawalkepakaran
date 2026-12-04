@@ -61,7 +61,7 @@ export interface WarRuntimeOpts {
 export interface WarRuntime {
   /** A day's battle from its start: the layers stay, and the next frame draws them before the battle's first step. */
   start(day: DayId, seed: number): void;
-  /** Holds the battle, the camera and the HUD where they are; a start or a retry runs again. */
+  /** Holds the battle, the camera and the HUD where they are, and the scene with them; a start or a retry runs again. */
   pause(p: boolean): void;
   /** The day again from its start, with the same seed. */
   retry(): void;
@@ -86,6 +86,7 @@ const DEFAULT_ASPECT = 16 / 9;
 
 function gameOf(scene: KurukshetraScene): SceneGame {
   if (!scene.game) throw new Error('createWarRuntime: the scene was made without game mode');
+  if (!scene.game.war) throw new Error('createWarRuntime: the scene was not made for the war');
   return scene.game;
 }
 
@@ -123,6 +124,11 @@ export function createWarRuntime(scene: KurukshetraScene, o: WarRuntimeOpts): Wa
   const ground: WheelGround = createGround(game, o.mobile);
   const chariot = bindChariot(game.chariot);
   game.refreshShadows();
+  // The scene shades what it holds when its models arrive, before the soldiers' layer swaps in their baked meshes; this
+  // callback, registered after the layers', shades those too.
+  void game.models?.then((m) => {
+    if (m && !disposed) game.refreshShadows();
+  }, () => {});
   const watch = watchFrames(game.quality.pixelRatio, {
     setPixelRatio: (r) => game.setPixelRatio(r),
     slow: () => o.onSlow(),
@@ -180,11 +186,13 @@ export function createWarRuntime(scene: KurukshetraScene, o: WarRuntimeOpts): Wa
       // The battle's frame 0: the layers take its state (and see a new battle) before anything moves.
       fresh = false;
       syncLayers(s, time);
+      chase.boosting = false;
       cam = initChase(s.car, chase);
       show(cam, s, aspect);
     }
     // 1–2. The input through the view on screen, then the battle.
     const input = o.readInput(view, h);
+    if (disposed) return;
     const events = stepWar(s, input, h);
     // 3–4. The layers on the scene's clock, the chariot (no slow motion: world time is real time), and Arjuna's turn on
     // the deck, relative to the chariot, whose yaw is never wrapped.
@@ -192,7 +200,8 @@ export function createWarRuntime(scene: KurukshetraScene, o: WarRuntimeOpts): Wa
     chariot.sync(s.car, h, h);
     game.chariot.setAim?.(angleDiff(s.aim.yaw, s.car.yaw));
     // 5. The camera, shaken by a hit on the chariot unless motion is reduced; the shake runs on the battle's clock.
-    chase.boosting = input.drive.boost;
+    // Laju widens the camera while the chariot surges, not while the key is held and the drive refuses it.
+    chase.boosting = s.car.boostT > 0;
     cam = stepChase(cam, s.car, h, chase);
     if (!o.reducedMotion && struck(events)) cam = bump(cam, HIT_SHAKE);
     show(cam, s, aspect);
@@ -242,6 +251,7 @@ export function createWarRuntime(scene: KurukshetraScene, o: WarRuntimeOpts): Wa
     seed = from;
     fresh = true;
     paused = false;
+    scene.setPaused(false);
     sinceHud = Infinity;
     // The battle's first second is not timed: the shaders of what it shows compile then.
     watch.hold();
@@ -253,7 +263,9 @@ export function createWarRuntime(scene: KurukshetraScene, o: WarRuntimeOpts): Wa
       begin(day, from);
     },
     pause(p) {
+      if (disposed) return;
       paused = p;
+      scene.setPaused(p);
     },
     retry() {
       if (disposed || !current) return;
