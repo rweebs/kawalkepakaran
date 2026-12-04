@@ -43,6 +43,8 @@ export interface WarCopy {
     hp: string; brahmastra: string; chakra: string; boss: string; bossOpen: string; sun: string; laju: string; dodge: string; score: string;
     /** The touch steer zone's aria-label. */
     steer: string;
+    /** The battle's on-screen pause button. */
+    pause: string;
     /** The Chakra's state on the HUD; `off` when the day does not allow it. */
     chakraStates: { ready: string; winding: string; used: string; off: string };
   };
@@ -85,7 +87,7 @@ const id: WarCopy = {
   comingBattles: ['Bhima dan gadanya: duel dengan Duryodhana', 'Yudhishthira menghadapi Shalya', 'Nakula dan Sahadeva: hari pasukan berkuda'],
   hud: {
     hp: 'Daya tahan', brahmastra: 'Brahmastra', chakra: 'Cakra', boss: 'Lawan utama', bossOpen: 'Terbuka',
-    sun: 'Matahari', laju: 'Laju', dodge: 'Elak', score: 'Skor', steer: 'Kemudi',
+    sun: 'Matahari', laju: 'Laju', dodge: 'Elak', score: 'Skor', steer: 'Kemudi', pause: 'Jeda',
     chakraStates: { ready: 'Siap', winding: 'Bersiap', used: 'Sudah dipakai', off: 'Tidak tersedia' },
   },
   hints: {
@@ -179,7 +181,7 @@ const en: WarCopy = {
   comingBattles: ["Bhima's mace duel with Duryodhana", 'Yudhishthira against Shalya', 'Nakula and Sahadeva: the cavalry day'],
   hud: {
     hp: 'Endurance', brahmastra: 'Brahmastra', chakra: 'Chakra', boss: 'Foe', bossOpen: 'Open',
-    sun: 'Sun', laju: 'Surge', dodge: 'Dodge', score: 'Score', steer: 'Steer',
+    sun: 'Sun', laju: 'Surge', dodge: 'Dodge', score: 'Score', steer: 'Steer', pause: 'Pause',
     chakraStates: { ready: 'Ready', winding: 'Winding up', used: 'Used', off: 'Not available' },
   },
   hints: {

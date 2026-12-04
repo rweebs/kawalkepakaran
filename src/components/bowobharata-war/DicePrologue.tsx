@@ -21,7 +21,10 @@ export async function throwRound(hall: Pick<DiceHall, 'setStake' | 'throw'>, rou
   return !session.cancelled;
 }
 
-/** The hall's module, loaded once and shared: a strict-mode remount asks for it again while the first load is under way. */
+/**
+ * The hall's module, loaded once and shared: a strict-mode remount asks for it again while the first load is under way.
+ * Keep it shared: under vitest two concurrent import() calls of one mocked module resolve the second to the real module.
+ */
 let hallModule: Promise<typeof import('../../lib/bowobharata-war/world/dice-hall')> | null = null;
 function loadHall() {
   hallModule ??= import('../../lib/bowobharata-war/world/dice-hall').catch((err: unknown) => {
@@ -58,6 +61,8 @@ export function DicePrologue({ locale, webgl, reducedMotion, mobile, onDone, onC
   const session = useRef({ cancelled: false });
   /** A throw is under way: a second press is ignored until it lands. */
   const busy = useRef(false);
+  /** The still card's line, which takes the focus when the card comes. */
+  const cardRef = useRef<HTMLParagraphElement>(null);
 
   // The hall draws on a canvas of its own, made here and removed after its dispose (which loses its context for good).
   useEffect(() => {
@@ -98,6 +103,11 @@ export function DicePrologue({ locale, webgl, reducedMotion, mobile, onDone, onC
     };
   }, [still, mobile, reducedMotion]);
 
+  const phase = step < DICE_ROUNDS ? 'rounds' : step === LOST ? 'lost' : 'exile';
+  useEffect(() => {
+    if (phase !== 'rounds') cardRef.current?.focus({ preventScroll: true });
+  }, [phase]);
+
   const onThrow = async () => {
     if (busy.current || step >= DICE_ROUNDS) return;
     const round = step;
@@ -115,10 +125,9 @@ export function DicePrologue({ locale, webgl, reducedMotion, mobile, onDone, onC
     setStep(round + 1);
   };
 
-  const phase = step < DICE_ROUNDS ? 'rounds' : step === LOST ? 'lost' : 'exile';
   return (
     <section className="bw-screen bw-prologue" aria-labelledby="bw-prologue-title" data-phase={phase}>
-      <h2 id="bw-prologue-title">{c.menu.prologue}</h2>
+      <h2 id="bw-prologue-title" tabIndex={-1} data-focus-heading="">{c.menu.prologue}</h2>
       {!still && <div className="bw-hall" ref={hostRef} />}
       <ol className="bw-stakes" aria-hidden="true">
         {Array.from({ length: DICE_ROUNDS }, (_, i) => (
@@ -129,7 +138,8 @@ export function DicePrologue({ locale, webgl, reducedMotion, mobile, onDone, onC
         <>
           <p className="bw-stake" aria-live="polite">{c.diceStakes[step]}</p>
           <div className="bw-actions">
-            <button type="button" className="btn btn-primary" onClick={onThrow} disabled={!still && (!ready || pending)}>
+            {/* aria-disabled, not disabled: the button keeps the focus through each throw; the busy ref ignores the presses. */}
+            <button type="button" className="btn btn-primary" onClick={onThrow} aria-disabled={!still && (!ready || pending)}>
               {still ? c.menu.continue : c.menu.throw}
             </button>
             <button type="button" className="btn" onClick={onCampaign}>{c.pause.campaign}</button>
@@ -138,14 +148,14 @@ export function DicePrologue({ locale, webgl, reducedMotion, mobile, onDone, onC
       )}
       {phase === 'lost' && (
         <div className="bw-still" key="lost">
-          <p>{c.diceLost}</p>
-          <button type="button" className="btn btn-primary" onClick={() => setStep(EXILE)} autoFocus>{c.menu.continue}</button>
+          <p tabIndex={-1} ref={cardRef}>{c.diceLost}</p>
+          <button type="button" className="btn btn-primary" onClick={() => setStep(EXILE)}>{c.menu.continue}</button>
         </div>
       )}
       {phase === 'exile' && (
         <div className="bw-still" key="exile">
-          <p>{c.exile}</p>
-          <button type="button" className="btn btn-primary" onClick={onDone} autoFocus>{c.menu.continue}</button>
+          <p tabIndex={-1} ref={cardRef}>{c.exile}</p>
+          <button type="button" className="btn btn-primary" onClick={onDone}>{c.menu.continue}</button>
         </div>
       )}
     </section>

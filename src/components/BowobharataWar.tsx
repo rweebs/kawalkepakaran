@@ -29,7 +29,7 @@ type View =
   /** `key` is the battle's own (a new canvas and seed each time); `lost` once its context is lost or it failed to start. */
   | { s: 'battle'; n: BattleDay; key: number; lost: boolean };
 
-/** What the device offers, read once. */
+/** What the device offers, read once. `touch` is only where the touch mode starts: the fingers and the mouse switch it. */
 interface Env { reduced: boolean; mobile: boolean; touch: boolean }
 
 /** The keys the battle takes from the page, so Space and the arrows do not scroll it. */
@@ -45,8 +45,7 @@ function readEnv(): Env {
       return false;
     }
   };
-  const points = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
-  return { reduced: q('(prefers-reduced-motion: reduce)'), mobile: q('(max-width: 700px), (pointer: coarse)'), touch: q('(pointer: coarse)') || points };
+  return { reduced: q('(prefers-reduced-motion: reduce)'), mobile: q('(max-width: 700px), (pointer: coarse)'), touch: q('(pointer: coarse)') };
 }
 
 /** The stored save, or a fresh one when there is none, it is corrupt, or storage refuses. */
@@ -96,6 +95,8 @@ interface Live {
   playing: boolean;
   paused: boolean;
   setPause(p: boolean): void;
+  /** The pad's Start (button 9): a press toggles the pause, once per press. */
+  padStart(pad: Gamepad | null): void;
   readInput(view: WarView, dt: number, rt: WarRuntime | undefined): WarInput;
   onEvents(events: readonly WarEvent[], rt: WarRuntime | undefined): void;
 }
@@ -110,6 +111,9 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   const [paused, setPaused] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [touch] = useState<WarTouch>(() => ({ steerDx: null, aimNdc: null, fire: false, brahmastra: false, chakra: false, boost: false, drift: false }));
+  /** Whether the player plays by touch: state for the screens, and a ref the frame and the pointer stream read. */
+  const [touchMode, setTouchMode] = useState(env.touch);
+  const touchOn = useRef(env.touch);
 
   const fieldRef = useRef<HTMLDivElement>(null);
   const reticleRef = useRef<HTMLDivElement>(null);
@@ -119,6 +123,17 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   const aim = useRef<{ x: number; y: number } | null>(null);
   const steer = useRef(0);
   const plays = useRef(0);
+  const padHeld = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  /** Into or out of the touch mode; state changes only on the switch. Leaving it lets go of every finger's input. */
+  const switchTouch = (on: boolean) => {
+    if (touchOn.current === on) return;
+    touchOn.current = on;
+    if (!on) Object.assign(touch, { steerDx: null, aimNdc: null, fire: false, brahmastra: false, chakra: false, boost: false, drift: false });
+    setTouchMode(on);
+  };
 
   const commit = (next: WarSave) => {
     writeSave(next);
@@ -153,8 +168,15 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       keys.current.clear();
       setPaused(p);
     },
+    padStart: (pad) => {
+      const down = pad?.buttons[9]?.pressed === true;
+      const press = down && !padHeld.current;
+      padHeld.current = down;
+      if (press && live.current.playing) live.current.setPause(!live.current.paused);
+    },
     readInput: (v: WarView, dt: number, rt: WarRuntime | undefined) => {
       const pad = firstGamepad();
+      live.current.padStart(pad);
       if (pad) {
         const from = aim.current ?? CENTRE;
         const next = padReticle(pad.axes, from, dt);
@@ -162,7 +184,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       }
       const st = rt?.state();
       const input = warInput(
-        { keys: keys.current, pad: pad ?? undefined, touch: env.touch ? touch : undefined, reticle: aim.current },
+        { keys: keys.current, pad: pad ?? undefined, touch: touchOn.current ? touch : undefined, reticle: aim.current },
         v,
         { steer: steer.current },
         dt,
@@ -171,7 +193,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       steer.current = input.drive.steer;
       touch.fire = false;
       // The reticle at the point the aim was cast through, every frame, straight on the element.
-      const at = (env.touch ? touch.aimNdc : null) ?? aim.current;
+      const at = (touchOn.current ? touch.aimNdc : null) ?? aim.current;
       const el = reticleRef.current;
       if (el) {
         el.hidden = at === null;
@@ -211,6 +233,12 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       if (l.paused) return;
       if (PAGE_KEYS.has(e.code)) e.preventDefault();
       keys.current.add(e.code);
+      switchTouch(false);
+    };
+    // The touch mode follows the pointer the player uses: a finger turns it on, the mouse turns it off.
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType === 'touch' && e.type === 'pointerdown') switchTouch(true);
+      else if (e.pointerType === 'mouse') switchTouch(false);
     };
     const onKeyUp = (e: KeyboardEvent) => keys.current.delete(e.code);
     const onPointerUp = (e: PointerEvent) => { if (e.button === 0) keys.current.delete('Mouse0'); };
@@ -225,14 +253,41 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('blur', release);
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('pointermove', onPointer);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('blur', release);
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('pointermove', onPointer);
     };
+    // The handlers read the island through refs (live, touchOn) and its setters, which never change.
   }, []);
+
+  // While paused the runtime reads no input, so the pad's Start is polled here, once a frame, until the resume.
+  const padPoll = paused && outcome === null && typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
+  useEffect(() => {
+    if (!padPoll) return;
+    let raf = 0;
+    const poll = () => {
+      live.current.padStart(firstGamepad());
+      raf = window.requestAnimationFrame(poll);
+    };
+    raf = window.requestAnimationFrame(poll);
+    return () => window.cancelAnimationFrame(raf);
+  }, [padPoll]);
+
+  // Focus follows a new screen to its heading (Results and Pause focus their first button); the first screen takes none.
+  const screenKey = view.s === 'battle' ? `battle-${view.key}-${view.lost}-${webgl}` : view.s === 'card' || view.s === 'intro' ? `${view.s}-${view.n}` : view.s;
+  const shown = useRef(screenKey);
+  useEffect(() => {
+    if (shown.current === screenKey) return;
+    shown.current = screenKey;
+    rootRef.current?.querySelector<HTMLElement>('[data-focus-heading]')?.focus({ preventScroll: true });
+  }, [screenKey]);
 
   // A battle's scene and runtime, on a canvas made for it and removed after; they live until the battle is left or lost.
   const runKey = view.s === 'battle' && !view.lost && webgl ? view.key : null;
@@ -350,25 +405,43 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       />
     );
   } else if (view.s === 'intro') {
-    screen = <BattleIntro key={view.n} locale={locale} n={view.n} touch={env.touch} onFight={() => fight(view.n)} onCampaign={toCampaign} />;
+    screen = <BattleIntro key={view.n} locale={locale} n={view.n} touch={touchMode} onFight={() => fight(view.n)} onCampaign={toCampaign} />;
   } else if (!webgl || view.lost) {
+    const n = view.n;
     screen = (
-      <section className="bw-screen bw-panel" role="alert">
+      <section className="bw-screen bw-panel" role="alert" aria-labelledby="bw-fallback-title">
+        <h2 id="bw-fallback-title" tabIndex={-1} data-focus-heading="">{c.menu.day} {n}: {c.dayCards[n].title}</h2>
         <p>{c.noWebgl}</p>
         <div className="bw-actions">
-          <button type="button" className="btn btn-primary" onClick={toCampaign} autoFocus>{c.pause.campaign}</button>
+          {/* Without WebGL the day cannot be played, so its story moves on as a card's does (no score); a lost context can be tried again. */}
+          {!webgl && (
+            <button type="button" className="btn btn-primary" onClick={() => { commit(clear(save, n)); toDay(n + 1); }}>{c.menu.nextDay}</button>
+          )}
+          <button type="button" className="btn" onClick={toCampaign}>{c.pause.campaign}</button>
         </div>
       </section>
     );
   } else {
     const n = view.n;
     screen = (
-      <div className="bw-stage" key={view.key}>
+      <div className="bw-stage" key={view.key} ref={stageRef} tabIndex={-1} data-input={touchMode ? 'touch' : 'mouse'}>
         <div className="bw-field" ref={fieldRef} onPointerMove={onFieldMove} onPointerDown={onFieldDown} onContextMenu={(e) => e.preventDefault()} />
         {hud && <Hud locale={locale} hud={hud} />}
         <Reticle ref={reticleRef} />
-        {env.touch && !paused && !outcome && <TouchControls locale={locale} touch={touch} area={() => fieldRef.current?.getBoundingClientRect() ?? null} />}
-        {paused && !outcome && <Pause locale={locale} onResume={() => live.current.setPause(false)} onCampaign={toCampaign} />}
+        {touchMode && !paused && !outcome && <TouchControls locale={locale} touch={touch} area={() => fieldRef.current?.getBoundingClientRect() ?? null} />}
+        {!paused && !outcome && (
+          <button type="button" className="bw-pausebtn" onClick={() => live.current.setPause(true)}>{c.hud.pause}</button>
+        )}
+        {paused && !outcome && (
+          <Pause
+            locale={locale}
+            onResume={() => {
+              live.current.setPause(false);
+              stageRef.current?.focus({ preventScroll: true });
+            }}
+            onCampaign={toCampaign}
+          />
+        )}
         {outcome && (
           <Results
             locale={locale}
@@ -387,7 +460,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="bw-war" data-screen={view.s}>
+    <div className="bw-war" data-screen={view.s} ref={rootRef}>
       {screen}
     </div>
   );

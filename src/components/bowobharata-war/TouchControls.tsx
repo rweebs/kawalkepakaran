@@ -100,12 +100,15 @@ export function TouchControls({ locale, touch, area }: Props) {
     };
     return {
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+        // A mouse on a zone is the player leaving the touch mode (the island's call), never a finger.
+        if (e.pointerType === 'mouse') return;
         e.preventDefault();
         if (!table.down(k, e.pointerId, pointOf(k, e))) return;
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* a pointer that is already gone */ }
         setLit((l) => ({ ...l, [k]: true }));
       },
       onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+        if (e.pointerType === 'mouse') return;
         const at = pointOf(k, e);
         if (at) table.move(e.pointerId, at);
       },

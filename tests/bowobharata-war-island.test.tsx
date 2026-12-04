@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { StrictMode, act, type ReactElement } from 'react';
+import { Profiler, StrictMode, act, type ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import type { Root } from 'react-dom/client';
 import { WAR_COPY } from '../src/lib/bowobharata-war/copy';
@@ -500,7 +500,9 @@ describe('the island, mounted', () => {
     if (root) await act(async () => root!.unmount());
     root = null;
     for (const c of [...page.doc.body.childNodes]) page.doc.body.removeChild(c);
+    page.doc.activeElement = page.doc.body;
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('starts the battle on its own canvas, as a war scene, and a second battle gets a new canvas', async () => {
@@ -539,9 +541,11 @@ describe('the island, mounted', () => {
     const { opts } = runtimes[0];
     warState = { ...warState, outcome: 'won', hp: 55, defeated: 9 };
     const score = scoreOf(warState as WarState);
-    await act(async () => opts.onEvents([{ type: 'hit', unit: 1 }, { type: 'won', score }]));
+    // The event carries another number: the panel and the save show scoreOf(state).
+    await act(async () => opts.onEvents([{ type: 'hit', unit: 1 }, { type: 'won', score: score + 7 }]));
     expect(text(host)).toContain(WAR_COPY.en.results.won);
     expect(text(host)).toContain(String(score));
+    expect(text(host)).not.toContain(String(score + 7));
     expect(saved()).toEqual({ v: 1, cleared: 10, best: { day10: score } });
     expect(runtimes[0].rt.dispose).not.toHaveBeenCalled();
     await press(host, WAR_COPY.en.menu.continue);
@@ -569,6 +573,7 @@ describe('the island, mounted', () => {
     expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
     expect(text(host)).toContain(WAR_COPY.en.noWebgl);
     expect(host.querySelectorAll('canvas')).toHaveLength(0);
+    expect(buttonOf(host, WAR_COPY.en.menu.nextDay)).toBeNull();
     await press(host, WAR_COPY.en.pause.campaign);
     expect(host.querySelector('li[data-day="10"]')).not.toBeNull();
   });
@@ -659,8 +664,11 @@ describe('the island, mounted', () => {
     }
     expect(seen).toEqual(WAR_COPY.id.diceStakes);
     expect(text(host)).toContain(WAR_COPY.id.diceLost);
+    // Each still card takes the focus to its line, so it is read out where the eye goes.
+    expect(page.doc.activeElement?.textContent).toBe(WAR_COPY.id.diceLost);
     await press(host, WAR_COPY.id.menu.continue);
     expect(text(host)).toContain(WAR_COPY.id.exile);
+    expect(page.doc.activeElement?.textContent).toBe(WAR_COPY.id.exile);
     expect(halls).toHaveLength(0);
     expect(host.querySelectorAll('canvas')).toHaveLength(0);
   });
@@ -670,7 +678,11 @@ describe('the island, mounted', () => {
     await press(host, WAR_COPY.en.menu.prologue);
     const { hall, land } = halls[0];
     const b = buttonOf(host, WAR_COPY.en.menu.throw)!;
+    expect(b.getAttribute('aria-disabled')).toBe('false');
     await act(async () => { b.click(); b.click(); });
+    // The pending button keeps its focus: aria-disabled, never disabled.
+    expect(b.hasAttribute('disabled')).toBe(false);
+    expect(b.getAttribute('aria-disabled')).toBe('true');
     await press(host, WAR_COPY.en.menu.throw);
     expect(hall.throw).toHaveBeenCalledTimes(1);
     expect(hall.setStake).toHaveBeenCalledTimes(1);
@@ -713,6 +725,8 @@ describe('the island, mounted', () => {
 
   it('a strict-mode double mount of the prologue keeps one hall, on the one canvas left in the page', async () => {
     const host = await mount(<StrictMode><BowobharataWar locale="en" /></StrictMode>);
+    // The effects' second run in strict mode is no new screen: the page's first screen still takes no focus.
+    expect(page.doc.activeElement === page.doc.body).toBe(true);
     await press(host, WAR_COPY.en.menu.prologue);
     const live = halls.filter((h) => h.hall.dispose.mock.calls.length === 0);
     expect(live).toHaveLength(1);
@@ -722,5 +736,289 @@ describe('the island, mounted', () => {
     expect(canvases[0]).toBe(live[0].canvas);
     await press(host, WAR_COPY.en.menu.throw);
     expect(live[0].hall.throw).toHaveBeenCalledTimes(1);
+  });
+
+  // ----- fix round 1 -----
+
+  /** A frame's input, as the runtime asks for it. */
+  const VIEW = { pose: { pos: { x: 0, y: 6, z: 0 }, look: { x: 10, y: 0, z: 0 } }, fovDeg: 55, aspect: 2, bow: { x: 0, y: 2, z: 0 } };
+  const frame = () => runtimes[0].opts.readInput(VIEW, 0.016) as unknown as { drive: { throttle: number }; aim: unknown; fire: boolean; snap: boolean };
+  async function pointer(target: FakeElement | FakePage['doc'], type: string, pointerType: string, x = 0, y = 0) {
+    await act(async () => { page.doc.dispatch(target as FakeElement, type, { pointerType, pointerId: 7, clientX: x, clientY: y, button: 0 }); });
+  }
+  async function keyUp(code: string) {
+    await act(async () => { page.doc.dispatch(page.win as unknown as FakeElement, 'keyup', { code, key: code }); });
+  }
+  const reticleOf = (host: FakeElement) => host.querySelector('.bw-reticle')!;
+  /** The field 200 x 100 at the origin, so (150, 25) is ndc (0.5, 0.5) and (50, 75) is (-0.5, -0.5). */
+  const sizeField = (host: FakeElement) => { host.querySelector('.bw-field')!.rect = { top: 0, left: 0, width: 200, height: 100 }; };
+
+  it('F1: a touch-screen laptop starts with the mouse: no cruise, no snap, the mouse reticle, no touch controls', async () => {
+    vi.stubGlobal('navigator', { maxTouchPoints: 10 });
+    const host = await toBattle();
+    sizeField(host);
+    expect(host.querySelector('.bw-touch')).toBeNull();
+    const idle = frame();
+    expect(idle.drive.throttle).toBe(0);
+    expect(idle.snap).toBe(false);
+    await pointer(host.querySelector('.bw-field')!, 'pointermove', 'mouse', 50, 75);
+    frame();
+    expect(reticleOf(host).style.transform).toBe('translate(-25%, 25%)');
+  });
+
+  it('F1: a finger turns the touch mode on, the mouse turns it off and lets go of the finger\'s aim', async () => {
+    const host = await toBattle();
+    sizeField(host);
+    await pointer(host.querySelector('.bw-field')!, 'pointermove', 'mouse', 50, 75);
+    await pointer(host.querySelector('.bw-field')!, 'pointerdown', 'touch', 150, 25);
+    expect(host.querySelector('.bw-touch')).not.toBeNull();
+    expect(host.querySelector('.bw-stage')!.getAttribute('data-input')).toBe('touch');
+    expect(frame().snap).toBe(true);
+    await pointer(host.querySelector('.bw-touch__aim')!, 'pointerdown', 'touch', 150, 25);
+    frame();
+    expect(reticleOf(host).style.transform).toBe('translate(25%, -25%)');
+    await pointer(page.doc.body, 'pointermove', 'mouse', 50, 75);
+    expect(host.querySelector('.bw-touch')).toBeNull();
+    expect(frame().snap).toBe(false);
+    expect(reticleOf(host).style.transform).toBe('translate(-25%, 25%)');
+    // Back to a finger: its old aim was let go on the way out, so the reticle stays with the mouse.
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    expect(frame().snap).toBe(true);
+    expect(reticleOf(host).style.transform).toBe('translate(-25%, 25%)');
+  });
+
+  it('F1: a play keydown leaves the touch mode', async () => {
+    const host = await toBattle();
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    expect(host.querySelector('.bw-touch')).not.toBeNull();
+    await key('KeyW');
+    expect(host.querySelector('.bw-touch')).toBeNull();
+    expect(frame().snap).toBe(false);
+  });
+
+  it('F1: TouchControls takes no mouse press on its zones or buttons', async () => {
+    const t = noTouch();
+    const host = await mount(<TouchControls locale="en" touch={t} area={() => ({ top: 0, left: 0, width: 200, height: 100 }) as DOMRect} />);
+    await pointer(host.querySelector('.bw-touch__aim')!, 'pointerdown', 'mouse', 150, 25);
+    await pointer(host.querySelector('.bw-touch__aim')!, 'pointermove', 'mouse', 160, 25);
+    await pointer(host.querySelector('.bw-touch__btn--laju')!, 'pointerdown', 'mouse');
+    await pointer(host.querySelector('.bw-touch__steer')!, 'pointerdown', 'mouse', 40, 80);
+    expect(t).toEqual(noTouch());
+    await pointer(host.querySelector('.bw-touch__btn--laju')!, 'pointerdown', 'touch');
+    expect(t.boost).toBe(true);
+    // A mouse sliding over the zone a finger holds does not move that finger's aim.
+    await pointer(host.querySelector('.bw-touch__btn--laju')!, 'pointerup', 'touch');
+    await pointer(host.querySelector('.bw-touch__aim')!, 'pointerdown', 'touch', 150, 25);
+    await pointer(host.querySelector('.bw-touch__aim')!, 'pointermove', 'mouse', 50, 75);
+    expect(t.aimNdc).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  it('F1: a stream of mouse moves does not render the island again', async () => {
+    let commits = 0;
+    // Every render of the island reads its copy once; a render that React then throws away still counts here.
+    let reads = 0;
+    const en = WAR_COPY.en;
+    Object.defineProperty(WAR_COPY, 'en', { configurable: true, enumerable: true, get: () => { reads++; return en; } });
+    try {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<Profiler id="war" onRender={() => { commits++; }}><BowobharataWar locale="en" /></Profiler>);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.menu.continue);
+    await act(async () => runtimes[0].opts.onHud(HUD));
+    await pointer(page.doc.body, 'pointermove', 'mouse', 1, 1);
+    const before = commits;
+    const readsBefore = reads;
+    for (let i = 0; i < 12; i++) await pointer(page.doc.body, 'pointermove', 'mouse', 10 + i, 10);
+    for (let i = 0; i < 3; i++) await pointer(page.doc.body, 'pointerdown', 'mouse', 10, 10);
+    expect(commits).toBe(before);
+    expect(reads).toBe(readsBefore);
+    } finally {
+      Object.defineProperty(WAR_COPY, 'en', { configurable: true, enumerable: true, writable: true, value: en });
+    }
+  });
+
+  for (const locale of LOCALES) {
+    it(`F2 ${locale}: the live battle has a Pause button from the copy; it pauses through the runtime; none while paused or on a result`, async () => {
+      const host = await toBattle(locale);
+      const c = WAR_COPY[locale];
+      const btn = () => host.querySelector('button.bw-pausebtn');
+      expect(btn()?.textContent).toBe(c.hud.pause);
+      await act(async () => btn()!.click());
+      expect(runtimes[0].rt.pause).toHaveBeenLastCalledWith(true);
+      expect(text(host)).toContain(c.pause.title);
+      expect(btn()).toBeNull();
+      await press(host, c.pause.resume);
+      expect(btn()).not.toBeNull();
+      await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+      expect(btn()).toBeNull();
+    });
+  }
+
+  it('F2: the pad\'s Start pauses and resumes, once per press, and its poll stops on the resume and on unmount', async () => {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    const pad = { connected: true, axes: [0, 0, 0, 0], buttons };
+    vi.stubGlobal('navigator', { getGamepads: () => [pad] });
+    const raf = vi.spyOn(page.win as unknown as { requestAnimationFrame(f: () => void): number }, 'requestAnimationFrame');
+    const caf = vi.spyOn(page.win as unknown as { cancelAnimationFrame(i: number): void }, 'cancelAnimationFrame');
+    const wait = () => act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+    const host = await toBattle();
+    const rt = runtimes[0].rt;
+    buttons[9] = { pressed: true, value: 1 };
+    await act(async () => { frame(); frame(); frame(); });
+    expect(rt.pause.mock.calls).toEqual([[true]]);
+    expect(text(host)).toContain(WAR_COPY.en.pause.title);
+    await wait();
+    expect(rt.pause.mock.calls).toEqual([[true]]);
+    buttons[9] = { pressed: false, value: 0 };
+    await wait();
+    buttons[9] = { pressed: true, value: 1 };
+    await wait();
+    expect(rt.pause.mock.calls).toEqual([[true], [false]]);
+    expect(caf).toHaveBeenCalled();
+    const polls = raf.mock.calls.length;
+    await wait();
+    expect(raf.mock.calls.length).toBe(polls);
+    // Paused again by the button, then left by unmounting: the poll stops.
+    buttons[9] = { pressed: false, value: 0 };
+    await act(async () => host.querySelector('button.bw-pausebtn')!.click());
+    await wait();
+    expect(raf.mock.calls.length).toBeGreaterThan(polls);
+    const cafs = caf.mock.calls.length;
+    await act(async () => root!.unmount());
+    root = null;
+    expect(caf.mock.calls.length).toBeGreaterThan(cafs);
+    const after = raf.mock.calls.length;
+    await act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+    expect(raf.mock.calls.length).toBe(after);
+  });
+
+  for (const locale of LOCALES) {
+    it(`F3 ${locale}: without WebGL a battle day's panel moves on to the next day, with no score`, async () => {
+      vi.unstubAllGlobals();
+      stubStorage();
+      const c = WAR_COPY[locale];
+      store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+      let host = await mount(<BowobharataWar locale={locale} />);
+      await pressDay(host, 10);
+      await press(host, c.menu.continue);
+      expect(text(host)).toContain(c.noWebgl);
+      expect(buttonOf(host, c.pause.campaign)).not.toBeNull();
+      await press(host, c.menu.nextDay);
+      expect(saved()).toEqual({ v: 1, cleared: 10, best: {} });
+      expect(text(host)).toContain(c.dayCards[11].title);
+      await act(async () => root!.unmount());
+      store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 16, best: {} }));
+      host = await mount(<BowobharataWar locale={locale} />);
+      await pressDay(host, 17);
+      await press(host, c.menu.continue);
+      await press(host, c.menu.nextDay);
+      expect(saved()).toEqual({ v: 1, cleared: 17, best: {} });
+      expect(host.querySelector('li[data-day="1"]')).not.toBeNull();
+    });
+  }
+
+  it('F5: the pause panel claims no modality', () => {
+    for (const locale of LOCALES) expect(renderToString(<Pause locale={locale} onResume={noop} onCampaign={noop} />)).not.toContain('aria-modal');
+  });
+
+  it('F5: the first screen takes no focus; a new screen focuses its heading; after Resume the stage holds it', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<BowobharataWar locale="en" />);
+    expect(page.doc.activeElement === page.doc.body).toBe(true);
+    await pressDay(host, 10);
+    expect(page.doc.activeElement === host.querySelector('h2[id="bw-intro-title"]')).toBe(true);
+    await press(host, WAR_COPY.en.menu.continue);
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.resume);
+    expect(page.doc.activeElement === host.querySelector('.bw-stage')).toBe(true);
+  });
+
+  it('g1-1: leaving before the chunks arrive makes no scene, or frees what it made', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<BowobharataWar locale="en" />);
+    await pressDay(host, 10);
+    const go = buttonOf(host, WAR_COPY.en.menu.continue)!;
+    act(() => { go.click(); });
+    act(() => root!.unmount());
+    root = null;
+    await flush();
+    expect(scenes).toHaveLength(0);
+    expect(runtimes).toHaveLength(0);
+  });
+
+  it('g1-1: a hidden tab pauses the battle; after unmount no listener of the island is left', async () => {
+    const host = await toBattle();
+    page.doc.hidden = true;
+    try {
+      await act(async () => { page.doc.dispatch(page.doc, 'visibilitychange'); });
+    } finally {
+      page.doc.hidden = false;
+    }
+    expect(runtimes[0].rt.pause).toHaveBeenLastCalledWith(true);
+    expect(text(host)).toContain(WAR_COPY.en.pause.title);
+    await act(async () => root!.unmount());
+    root = null;
+    const left = (n: { listeners: Map<string, unknown[]> }, types: string[]) => types.filter((t) => (n.listeners.get(t) ?? []).length > 0);
+    expect(left(page.win as unknown as { listeners: Map<string, unknown[]> }, ['keydown', 'keyup', 'pointerup', 'blur', 'resize'])).toEqual([]);
+    expect(left(page.doc, ['visibilitychange', 'pointerdown', 'pointermove'])).toEqual([]);
+  });
+
+  it('g1-1: a left battle\'s runtime is let go: a pause before the next one loads reaches nothing', async () => {
+    const host = await toBattle();
+    const first = runtimes[0].rt;
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.campaign);
+    await pressDay(host, 10);
+    const go = buttonOf(host, WAR_COPY.en.menu.continue)!;
+    act(() => { go.click(); });
+    act(() => { page.doc.dispatch(page.win as unknown as FakeElement, 'keydown', { code: 'Escape', key: 'Escape', repeat: false }); });
+    await flush();
+    expect(first.pause.mock.calls).toEqual([[true]]);
+    expect(code(ISLAND)).toMatch(/className="bw-stage" key=\{view\.key\}/);
+  });
+
+  it('g1-2: a result holds the Escape; a new fight shows no old result; day 17 won goes on to the campaign', async () => {
+    let host = await toBattle();
+    const rt = runtimes[0].rt;
+    warState = { ...warState, outcome: 'won' };
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'won', score: 1 }]));
+    await key('Escape');
+    expect(rt.pause).not.toHaveBeenCalled();
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    await press(host, WAR_COPY.en.menu.continue);
+    await press(host, WAR_COPY.en.pause.campaign);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(text(host)).not.toContain(WAR_COPY.en.results.won);
+    await act(async () => root!.unmount());
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 16, best: {} }));
+    host = await mount(<BowobharataWar locale="en" />);
+    await pressDay(host, 17);
+    await press(host, WAR_COPY.en.menu.continue);
+    await act(async () => runtimes.at(-1)!.opts.onEvents([{ type: 'won', score: 1 }]));
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(host.querySelector('li[data-day="1"]')).not.toBeNull();
+  });
+
+  it('g1-2 / g2-3: a finger\'s shot is read once; keyup, blur and the pause let go of held keys', async () => {
+    const host = await toBattle();
+    sizeField(host);
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    const aim = host.querySelector('.bw-touch__aim')!;
+    await pointer(aim, 'pointerdown', 'touch', 150, 25);
+    await pointer(aim, 'pointerup', 'touch', 150, 25);
+    expect(frame().fire).toBe(true);
+    expect(frame().fire).toBe(false);
+    await key('KeyW');
+    expect(frame().drive.throttle).toBeGreaterThan(0);
+    await keyUp('KeyW');
+    expect(frame().drive.throttle).toBe(0);
+    await key('KeyW');
+    await act(async () => { page.doc.dispatch(page.win as unknown as FakeElement, 'blur'); });
+    expect(frame().drive.throttle).toBe(0);
+    await key('KeyW');
+    await key('Escape');
+    await key('Escape');
+    expect(frame().drive.throttle).toBe(0);
   });
 });

@@ -17,7 +17,7 @@ export function Campaign({ locale, save, webgl, onPrologue, onDay }: Props) {
   const c = WAR_COPY[locale];
   return (
     <section className="bw-screen bw-campaign" aria-labelledby="bw-campaign-title">
-      <h2 id="bw-campaign-title" className="bw-title">{c.menu.campaign}</h2>
+      <h2 id="bw-campaign-title" className="bw-title" tabIndex={-1} data-focus-heading="">{c.menu.campaign}</h2>
       {!webgl && <p className="bw-note" role="note">{c.noWebgl}</p>}
       <ol className="bw-strip">
         <li className="bw-strip__entry bw-strip__entry--prologue" data-prologue="">

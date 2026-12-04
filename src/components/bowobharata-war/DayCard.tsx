@@ -39,10 +39,10 @@ export function DayCard({ locale, n, onNext, onCampaign }: { locale: Locale; n: 
     <section className="bw-screen bw-card" aria-labelledby="bw-card-title">
       <DayArt n={n} />
       <p className="bw-kicker">{c.menu.day} {n}</p>
-      <h2 id="bw-card-title" className="bw-card__title">{card.title}</h2>
+      <h2 id="bw-card-title" className="bw-card__title" tabIndex={-1} data-focus-heading="">{card.title}</h2>
       {card.lines.map((l) => <p key={l}>{l}</p>)}
       <div className="bw-actions">
-        <button type="button" className="btn btn-primary" onClick={onNext} autoFocus>{c.menu.nextDay}</button>
+        <button type="button" className="btn btn-primary" onClick={onNext}>{c.menu.nextDay}</button>
         <button type="button" className="btn" onClick={onCampaign}>{c.pause.campaign}</button>
       </div>
     </section>
@@ -58,7 +58,7 @@ export function BattleIntro({ locale, n, touch, onFight, onCampaign }: {
     <section className="bw-screen bw-card bw-intro" aria-labelledby="bw-intro-title">
       <DayArt n={n} />
       <p className="bw-kicker">{c.menu.day} {n}</p>
-      <h2 id="bw-intro-title" className="bw-card__title">{c.dayCards[n].title}</h2>
+      <h2 id="bw-intro-title" className="bw-card__title" tabIndex={-1} data-focus-heading="">{c.dayCards[n].title}</h2>
       {c.battleIntros[n].map((l) => <p key={l}>{l}</p>)}
       <blockquote className="bw-boss-lines">
         {boss.intro.map((l) => <p key={l}>{l}</p>)}
@@ -67,7 +67,7 @@ export function BattleIntro({ locale, n, touch, onFight, onCampaign }: {
         {(touch ? [c.hints.touch] : [c.hints.keys, c.hints.pad]).map((h) => <li key={h}>{h}</li>)}
       </ul>
       <div className="bw-actions">
-        <button type="button" className="btn btn-primary" onClick={onFight} autoFocus>{c.menu.continue}</button>
+        <button type="button" className="btn btn-primary" onClick={onFight}>{c.menu.continue}</button>
         <button type="button" className="btn" onClick={onCampaign}>{c.pause.campaign}</button>
       </div>
     </section>
