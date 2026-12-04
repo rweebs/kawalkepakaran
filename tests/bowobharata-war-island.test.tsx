@@ -1,0 +1,726 @@
+import { afterEach, beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { StrictMode, act, type ReactElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import type { Root } from 'react-dom/client';
+import { WAR_COPY } from '../src/lib/bowobharata-war/copy';
+import { DAYS, SAVE_KEY } from '../src/lib/bowobharata-war/campaign';
+import { riggedThrow, DICE_ROUNDS } from '../src/lib/bowobharata-war/dice';
+import { scoreOf, type WarState } from '../src/lib/bowobharata-war/engine';
+import type { WarTouch } from '../src/lib/bowobharata-war/input';
+import type { WarHud } from '../src/lib/bowobharata-war/world/runtime';
+import { bannedIn } from './bowobharata-war-banned';
+import { fakePage, type FakeElement, type FakePage } from './bowobharata-game-dom';
+
+// The war island and its screens: their static markup (renderToString), and the island mounted with react-dom/client on
+// the small document of bowobharata-game-dom.ts, with the scene, the runtime and the dice hall replaced by fakes that
+// record what the island asks of them.
+
+const fx = vi.hoisted(() => ({
+  createScene: (() => { throw new Error('unset'); }) as (...a: unknown[]) => unknown,
+  createWarRuntime: (() => { throw new Error('unset'); }) as (...a: unknown[]) => unknown,
+  createDiceHall: (() => { throw new Error('unset'); }) as (...a: unknown[]) => unknown,
+}));
+vi.mock('../src/lib/bowobharata/KurukshetraScene', () => ({ createScene: (...a: unknown[]) => fx.createScene(...a) }));
+vi.mock('../src/lib/bowobharata-war/world/runtime', () => ({ createWarRuntime: (...a: unknown[]) => fx.createWarRuntime(...a) }));
+vi.mock('../src/lib/bowobharata-war/world/dice-hall', () => ({ createDiceHall: (...a: unknown[]) => fx.createDiceHall(...a) }));
+
+import BowobharataWar from '../src/components/BowobharataWar';
+import { Campaign } from '../src/components/bowobharata-war/Campaign';
+import { BattleIntro, DayCard } from '../src/components/bowobharata-war/DayCard';
+import { DicePrologue, PROLOGUE_SEED, throwRound } from '../src/components/bowobharata-war/DicePrologue';
+import { Hud } from '../src/components/bowobharata-war/Hud';
+import { Pause } from '../src/components/bowobharata-war/Pause';
+import { Results } from '../src/components/bowobharata-war/Results';
+import { TouchControls, warPointers } from '../src/components/bowobharata-war/TouchControls';
+
+const LOCALES = ['id', 'en'] as const;
+const noop = () => {};
+const ISLAND = 'src/components/BowobharataWar.tsx';
+const PROLOGUE = 'src/components/bowobharata-war/DicePrologue.tsx';
+const CSS = readFileSync('src/styles/bowobharata-war.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+/** The court's side of the dice game, which no markup names. */
+const COURT = /duryodhana|dushasana|duhsasana|dursasana|kaurava|kurawa|dhritarashtra|destarastra|gandhari|karna|shakuni|sengkuni|sakuni|sangkuni/i;
+
+/** `src` as code: comments blanked (newlines kept), strings and template literals read as such. */
+function codeOf(src: string): string {
+  let out = '';
+  let i = 0;
+  const blank = (t: string) => t.replace(/[^\n]/g, ' ');
+  while (i < src.length) {
+    const c = src[i];
+    const d = src[i + 1];
+    if (c === '/' && d === '/') {
+      const end = src.indexOf('\n', i);
+      const to = end === -1 ? src.length : end;
+      out += blank(src.slice(i, to));
+      i = to;
+    } else if (c === '/' && d === '*') {
+      const end = src.indexOf('*/', i + 2);
+      const to = end === -1 ? src.length : end + 2;
+      out += blank(src.slice(i, to));
+      i = to;
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c) j += src[j] === '\\' ? 2 : 1;
+      out += src.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+const code = (f: string) => codeOf(readFileSync(f, 'utf8'));
+
+/** The bodies of every `return () => { ... }` in `src`, braces balanced. */
+function cleanups(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(/return \(\) => \{/g)) {
+    let depth = 0;
+    const from = m.index! + m[0].length - 1;
+    for (let j = from; j < src.length; j++) {
+      if (src[j] === '{') depth++;
+      else if (src[j] === '}' && --depth === 0) {
+        out.push(src.slice(from + 1, j));
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** The body of the first `name(...) => {` or `name: (...) => {` arrow in `src`, braces balanced. */
+function arrowBody(src: string, name: string): string {
+  const m = new RegExp(`${name}:\\s*\\([^)]*\\)\\s*=>\\s*\\{`).exec(src);
+  if (!m) return '';
+  let depth = 0;
+  const from = m.index + m[0].length - 1;
+  for (let j = from; j < src.length; j++) {
+    if (src[j] === '{') depth++;
+    else if (src[j] === '}' && --depth === 0) return src.slice(from + 1, j);
+  }
+  return '';
+}
+
+/** The opening tag of the strip's entry for day `n`. */
+const dayTag = (html: string, n: number) => html.match(new RegExp(`<li[^>]*data-day="${n}"[^>]*>`))?.[0] ?? '';
+
+const store = new Map<string, string>();
+function stubStorage(o: { throws?: boolean } = {}) {
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => {
+      if (o.throws) throw new Error('denied');
+      return store.get(k) ?? null;
+    },
+    setItem: (k: string, v: string) => {
+      if (o.throws) throw new Error('denied');
+      store.set(k, String(v));
+    },
+    removeItem: (k: string) => store.delete(k),
+  });
+}
+const saved = () => JSON.parse(store.get(SAVE_KEY) ?? 'null') as { v: 1; cleared: number; best: Record<string, number> } | null;
+
+const noTouch = (): WarTouch => ({ steerDx: null, aimNdc: null, fire: false, brahmastra: false, chakra: false, boost: false, drift: false });
+const HUD: WarHud = { hp: 60, hpMax: 100, brahmastra: 0.25, brahmastraReady: false, chakra: 'winding', boss: 0.5, vulnerable: false, sun: null, defeated: 3 };
+
+// ----- the static markup -----
+
+describe('the campaign screen', () => {
+  beforeEach(() => {
+    store.clear();
+    stubStorage();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('renders the prologue and 18 day entries; day 1 opens with the prologue, day 10 is locked on a fresh save and open after day 9', () => {
+    const fresh = renderToString(<Campaign locale="id" save={{ v: 1, cleared: -1, best: {} }} webgl onPrologue={noop} onDay={noop} />);
+    expect(fresh.match(/data-prologue/g)).toHaveLength(1);
+    expect(fresh.match(/<li[^>]*data-day="/g)).toHaveLength(18);
+    expect(fresh).not.toMatch(/<li[^>]*data-prologue[^>]*data-locked/);
+    expect(dayTag(fresh, 1)).toContain('data-locked');
+    expect(dayTag(fresh, 10)).toContain('data-locked');
+    const prologue = renderToString(<Campaign locale="id" save={{ v: 1, cleared: 0, best: {} }} webgl onPrologue={noop} onDay={noop} />);
+    expect(dayTag(prologue, 1)).not.toContain('data-locked');
+    expect(dayTag(prologue, 2)).toContain('data-locked');
+    const nine = renderToString(<Campaign locale="id" save={{ v: 1, cleared: 9, best: {} }} webgl onPrologue={noop} onDay={noop} />);
+    expect(dayTag(nine, 10)).not.toContain('data-locked');
+    expect(dayTag(nine, 11)).toContain('data-locked');
+  });
+
+  for (const locale of LOCALES) {
+    it(`${locale}: day 18 shows the coming copy and its three battles`, () => {
+      const c = WAR_COPY[locale];
+      const html = renderToString(<Campaign locale={locale} save={{ v: 1, cleared: 17, best: {} }} webgl onPrologue={noop} onDay={noop} />);
+      expect(dayTag(html, 18)).toContain('data-coming');
+      expect(html).toContain(esc(c.menu.coming));
+      for (const line of c.comingBattles) expect(html).toContain(esc(line));
+    });
+  }
+
+  it('the island renders the ID and EN copy, each its own', () => {
+    const id = renderToString(<BowobharataWar locale="id" />);
+    const en = renderToString(<BowobharataWar locale="en" />);
+    for (const [html, own, other] of [[id, WAR_COPY.id, WAR_COPY.en], [en, WAR_COPY.en, WAR_COPY.id]] as const) {
+      expect(html).toContain(esc(own.menu.campaign));
+      expect(html).toContain(esc(own.menu.prologue));
+      expect(html).not.toContain(esc(other.menu.campaign));
+      expect(html).not.toContain(esc(other.menu.prologue));
+    }
+  });
+
+  it('a corrupt save, or storage that throws, renders the fresh campaign; {v:1, cleared:9} renders day 10 open', () => {
+    store.set(SAVE_KEY, '{not json');
+    let html = renderToString(<BowobharataWar locale="id" />);
+    expect(html).toContain('data-prologue');
+    expect(dayTag(html, 1)).toContain('data-locked');
+    expect(dayTag(html, 10)).toContain('data-locked');
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    html = renderToString(<BowobharataWar locale="id" />);
+    expect(dayTag(html, 10)).not.toContain('data-locked');
+    stubStorage({ throws: true });
+    html = renderToString(<BowobharataWar locale="id" />);
+    expect(html).toContain('data-prologue');
+    expect(dayTag(html, 1)).toContain('data-locked');
+    expect(dayTag(html, 10)).toContain('data-locked');
+  });
+});
+
+describe('the screens hold no banned word and no h1', () => {
+  for (const locale of LOCALES) {
+    it(`${locale}: every screen is clean`, () => {
+      const screens = [
+        renderToString(<Campaign locale={locale} save={{ v: 1, cleared: 17, best: { day10: 120 } }} webgl={false} onPrologue={noop} onDay={noop} />),
+        ...DAYS.filter((d) => d.kind === 'card').map((d) => renderToString(<DayCard locale={locale} n={d.n} onNext={noop} onCampaign={noop} />)),
+        ...([10, 14, 17] as const).map((n) => renderToString(<BattleIntro locale={locale} n={n} touch={false} onFight={noop} onCampaign={noop} />)),
+        renderToString(<DicePrologue locale={locale} webgl={false} reducedMotion={false} mobile={false} onDone={noop} onCampaign={noop} />),
+        renderToString(<Pause locale={locale} onResume={noop} onCampaign={noop} />),
+        renderToString(<Results locale={locale} outcome={{ kind: 'won', score: 900, best: 900, boss: 'karna' }} onRetry={noop} onContinue={noop} onCampaign={noop} />),
+        renderToString(<Results locale={locale} outcome={{ kind: 'fallen' }} onRetry={noop} onContinue={noop} onCampaign={noop} />),
+        renderToString(<Results locale={locale} outcome={{ kind: 'sunset' }} onRetry={noop} onContinue={noop} onCampaign={noop} />),
+        renderToString(<Hud locale={locale} hud={{ ...HUD, vulnerable: true, sun: 0.4 }} />),
+        renderToString(<TouchControls locale={locale} touch={noTouch()} area={() => null} />),
+      ];
+      for (const html of screens) {
+        expect(bannedIn(html)).toEqual([]);
+        expect(html).not.toMatch(/<h1/);
+      }
+    });
+  }
+});
+
+describe('the HUD', () => {
+  it('reads as no GTA meter: no star, no radar, no five segments in one meter', () => {
+    for (const locale of LOCALES) {
+      const html = renderToString(<Hud locale={locale} hud={{ ...HUD, vulnerable: true, sun: 0.4 }} />);
+      expect(html).not.toMatch(/star/i);
+      expect(html).not.toMatch(/radar/i);
+      expect(html).not.toMatch(/seg/i);
+      // Every gauge is one continuous stroke over its track: no drawing holds five shapes or more.
+      const svgs = [...html.matchAll(/<svg[\s\S]*?<\/svg>/g)].map((m) => m[0]);
+      expect(svgs.length).toBeGreaterThan(0);
+      for (const s of svgs) expect(s.match(/<(rect|line|circle|path|polygon|ellipse)\b/g)?.length ?? 0).toBeLessThan(5);
+    }
+  });
+
+  it('maps the WarHud fields: hp, charge, chakra state, boss bar and its open marker, the sun only with a sun', () => {
+    const c = WAR_COPY.en.hud;
+    const html = renderToString(<Hud locale="en" hud={HUD} />);
+    expect(html).toMatch(/data-hud="hp"[^>]*aria-valuenow="60"/);
+    expect(html).toMatch(/data-bar="hp"[^>]*stroke-dashoffset="40"/);
+    expect(html).toMatch(/data-ring="brahmastra"[^>]*stroke-dashoffset="75"/);
+    expect(html).toMatch(/data-chakra="winding"/);
+    expect(html).toContain(esc(c.chakraStates.winding));
+    expect(html).toMatch(/data-bar="boss"[^>]*stroke-dashoffset="50"/);
+    expect(html).not.toContain(esc(c.bossOpen));
+    expect(html).not.toContain('data-hud="sun"');
+    const open = renderToString(<Hud locale="en" hud={{ ...HUD, vulnerable: true, brahmastra: 1, brahmastraReady: true, chakra: 'off' }} />);
+    expect(open).toContain(esc(c.bossOpen));
+    expect(open).toMatch(/data-ring="brahmastra"[^>]*stroke-dashoffset="0"/);
+    expect(open).toMatch(/data-hud="brahmastra"[^>]*data-ready/);
+    expect(open).toContain(esc(c.chakraStates.off));
+    const sun = renderToString(<Hud locale="en" hud={{ ...HUD, sun: 0.3 }} />);
+    expect(sun).toMatch(/data-hud="sun"[^>]*aria-valuenow="30"/);
+    const noBoss = renderToString(<Hud locale="en" hud={{ ...HUD, boss: null }} />);
+    expect(noBoss).not.toContain('data-bar="boss"');
+  });
+
+  it('eases the bars over at least 0.4 s', () => {
+    const bar = CSS.match(/\.bw-hud__fill\s*\{([^}]*)\}/)?.[1] ?? '';
+    const t = bar.match(/transition:\s*stroke-dashoffset\s+([\d.]+)s/);
+    expect(t).not.toBeNull();
+    expect(Number(t![1])).toBeGreaterThanOrEqual(0.4);
+  });
+});
+
+describe('the touch controls', () => {
+  for (const locale of LOCALES) {
+    it(`${locale}: the steer zone and the Laju, Dodge, Brahmastra and Chakra buttons carry the copy's labels`, () => {
+      const h = WAR_COPY[locale].hud;
+      const html = renderToString(<TouchControls locale={locale} touch={noTouch()} area={() => null} />);
+      expect(html).toMatch(new RegExp(`class="bw-touch__steer"[^>]*aria-label="${esc(h.steer)}"|aria-label="${esc(h.steer)}"[^>]*class="bw-touch__steer"`));
+      for (const label of [h.laju, h.dodge, h.brahmastra, h.chakra]) expect(html).toMatch(new RegExp(`<button[^>]*aria-label="${esc(label)}"`));
+    });
+  }
+
+  it('each touch button is at least 56 px both ways', () => {
+    const body = CSS.match(/\.bw-touch__btn\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(Number(body.match(/min-width:\s*(\d+)px/)?.[1] ?? 0)).toBeGreaterThanOrEqual(56);
+    expect(Number(body.match(/min-height:\s*(\d+)px/)?.[1] ?? 0)).toBeGreaterThanOrEqual(56);
+  });
+
+  it('the pointer table fills WarTouch: steer travel, the buttons, and an aim that stays at the lift point and fires once', () => {
+    const t: WarTouch = { steerDx: null, aimNdc: null, fire: false, brahmastra: false, chakra: false, boost: false, drift: false };
+    const p = warPointers(t);
+    p.down('steer', 1, { x: 100, y: 0 });
+    p.move(1, { x: 130, y: 0 });
+    expect(t.steerDx).toBe(30);
+    p.down('laju', 2);
+    p.down('dodge', 3);
+    p.down('brahmastra', 4);
+    p.down('chakra', 5);
+    expect([t.boost, t.drift, t.brahmastra, t.chakra]).toEqual([true, true, true, true]);
+    p.down('aim', 6, { x: 0.2, y: -0.1 });
+    expect(t.aimNdc).toEqual({ x: 0.2, y: -0.1 });
+    expect(t.fire).toBe(false);
+    p.move(6, { x: 0.5, y: 0.4 });
+    p.up(6);
+    expect(t.aimNdc).toEqual({ x: 0.5, y: 0.4 });
+    expect(t.fire).toBe(true);
+    for (const id of [1, 2, 3, 4, 5]) p.up(id);
+    expect([t.steerDx, t.boost, t.drift, t.brahmastra, t.chakra]).toEqual([null, false, false, false, false]);
+    expect(t.aimNdc).toEqual({ x: 0.5, y: 0.4 });
+    // A second finger on a held control does not take it over; a pointer the table never saw changes nothing.
+    p.down('laju', 7);
+    p.down('laju', 8);
+    p.up(8);
+    expect(t.boost).toBe(true);
+    p.up(99);
+    expect(t.boost).toBe(true);
+  });
+});
+
+describe('the day cards', () => {
+  for (const locale of LOCALES) {
+    it(`${locale}: every card day has one [data-day-art] with no text, its title, its two lines and the next day`, () => {
+      const c = WAR_COPY[locale];
+      for (const d of DAYS.filter((d) => d.kind === 'card')) {
+        const html = renderToString(<DayCard locale={locale} n={d.n} onNext={noop} onCampaign={noop} />);
+        expect(html.match(/data-day-art/g), `day ${d.n}`).toHaveLength(1);
+        const art = html.match(/<svg[^>]*data-day-art[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+        expect(art, `day ${d.n}`).toBeDefined();
+        expect(art!.replace(/<[^>]*>/g, '').trim(), `day ${d.n}`).toBe('');
+        expect(art).not.toMatch(/<(text|title|desc|image|foreignObject)/);
+        expect(html).toContain(esc(c.dayCards[d.n].title));
+        for (const l of c.dayCards[d.n].lines) expect(html).toContain(esc(l));
+        expect(html).toContain(esc(c.menu.nextDay));
+      }
+    });
+  }
+});
+
+describe('the prologue and the pause panel', () => {
+  for (const locale of LOCALES) {
+    it(`${locale}: the prologue shows 8 stake steps and its first stake, and names nobody of the court`, () => {
+      const html = renderToString(<DicePrologue locale={locale} webgl reducedMotion={false} mobile={false} onDone={noop} onCampaign={noop} />);
+      expect(html.match(/data-stake-step/g)).toHaveLength(DICE_ROUNDS);
+      expect(html).toContain(esc(WAR_COPY[locale].diceStakes[0]));
+      expect(html).not.toMatch(COURT);
+    });
+
+    it(`${locale}: the pause panel renders its resume and campaign buttons from the copy`, () => {
+      const p = WAR_COPY[locale].pause;
+      const html = renderToString(<Pause locale={locale} onResume={noop} onCampaign={noop} />);
+      expect(html).toContain(esc(p.title));
+      expect(html).toMatch(new RegExp(`<button[^>]*>${esc(p.resume)}</button>`));
+      expect(html).toMatch(new RegExp(`<button[^>]*>${esc(p.campaign)}</button>`));
+    });
+  }
+
+  it('the prologue seed is a constant, and one of its rounds is a near thing', () => {
+    const high = Array.from({ length: DICE_ROUNDS }, (_, r) => riggedThrow(r, PROLOGUE_SEED)).filter((t) => t.player[0] + t.player[1] >= 9);
+    expect(high.length).toBeGreaterThan(0);
+    expect(code(PROLOGUE)).toMatch(/export const PROLOGUE_SEED = \d+;/);
+  });
+});
+
+describe('the island source', () => {
+  const island = code(ISLAND);
+  const prologue = code(PROLOGUE);
+
+  it('frees what it made in effect cleanups: the runtime, the scene only without a runtime, the hall', () => {
+    expect(cleanups(island).some((b) => b.includes('runtime?.dispose()'))).toBe(true);
+    expect(cleanups(island).some((b) => b.includes('if (!runtime) scene?.dispose()'))).toBe(true);
+    expect(cleanups(prologue).some((b) => b.includes('hall?.dispose()'))).toBe(true);
+    expect(island).toMatch(/let scene: [^;]*;\s*let runtime: [^;]*;/);
+  });
+
+  it('creates the battle scene with reducedMotion: false, as a game and war scene', () => {
+    expect(island).toMatch(/createScene\(\{[^}]*reducedMotion: false[^}]*game: true, war: true \}\)/);
+  });
+
+  it('the pause goes through the runtime alone', () => {
+    expect(island).toMatch(/runtime\??\.pause\(/);
+    expect(island).not.toMatch(/\.setPaused\(/);
+  });
+
+  it('moves the reticle from readInput through a ref, never through state', () => {
+    const body = arrowBody(island, 'readInput');
+    expect(body).toContain('reticleRef.current');
+    expect(body).toMatch(/\.style\.transform = /);
+    expect(body).not.toMatch(/\bset[A-Z]\w*\(/);
+  });
+
+  it('reads no clock and imports from i18n only its Locale type, and nothing of the case screens', () => {
+    const files = [ISLAND, ...['Campaign', 'DayCard', 'DicePrologue', 'Hud', 'Pause', 'Results', 'TouchControls'].map((n) => `src/components/bowobharata-war/${n}.tsx`)];
+    for (const f of files) {
+      const src = code(f);
+      expect(src.match(/Date\.now|performance\.now|new Date|setInterval|setTimeout|Math\.random/g) ?? [], f).toEqual([]);
+      for (const m of src.matchAll(/import\s+(type\s+)?[^;]*?from\s+'([^']+)'/g)) {
+        if (m[2].includes('i18n')) expect(m[1], f).toBe('type ');
+        expect(m[2], f).not.toMatch(/^\.\.?\/bowobharata-game|BowobharataGame|\.(png|jpe?g|webp|svg|avif)$/);
+      }
+    }
+    expect(code(ISLAND)).toContain("import '../styles/bowobharata-war.css';");
+  });
+});
+
+// ----- the island mounted -----
+
+let page: FakePage;
+const media = { reduced: false };
+let createRoot: typeof import('react-dom/client').createRoot;
+let root: Root | null = null;
+
+type Opts = {
+  readInput(view: unknown, dt: number): { aim: unknown };
+  onHud(h: WarHud): void;
+  onEvents(e: unknown[]): void;
+  aspect(): number;
+  onError(): void;
+};
+interface FakeRuntime { start: ReturnType<typeof vi.fn>; pause: ReturnType<typeof vi.fn>; retry: ReturnType<typeof vi.fn>; state: () => unknown; dispose: ReturnType<typeof vi.fn> }
+let scenes: { init: { canvas: unknown; reducedMotion: boolean; onLost(): void; war: boolean }; dispose: ReturnType<typeof vi.fn> }[];
+let runtimes: { rt: FakeRuntime; opts: Opts }[];
+let halls: { canvas: unknown; o: { reducedMotion: boolean }; hall: Record<string, ReturnType<typeof vi.fn>>; land(): void }[];
+let warState: Partial<WarState> | null;
+
+function installFakes(o: { hallAuto?: boolean } = {}) {
+  scenes = [];
+  runtimes = [];
+  halls = [];
+  fx.createScene = (init) => {
+    const s = { init: init as (typeof scenes)[number]['init'], dispose: vi.fn(), resize: vi.fn(), setPaused: vi.fn() };
+    scenes.push(s);
+    return s;
+  };
+  fx.createWarRuntime = (_scene, opts) => {
+    const rt: FakeRuntime = { start: vi.fn(), pause: vi.fn(), retry: vi.fn(), state: () => warState, dispose: vi.fn() };
+    runtimes.push({ rt, opts: opts as Opts });
+    return rt;
+  };
+  fx.createDiceHall = (canvas, ho) => {
+    let resolve: (() => void) | null = null;
+    const hall = {
+      throw: vi.fn(() => new Promise<void>((r) => { resolve = r; if (o.hallAuto) r(); })),
+      setStake: vi.fn(),
+      resize: vi.fn(),
+      // As the real hall: its dispose settles a throw under way.
+      dispose: vi.fn(() => { resolve?.(); }),
+    };
+    halls.push({ canvas, o: ho as { reducedMotion: boolean }, hall, land: () => resolve?.() });
+    return hall;
+  };
+}
+
+async function flush() {
+  await act(async () => {
+    for (let i = 0; i < 5; i++) await new Promise<void>((r) => setImmediate(r));
+  });
+}
+async function mount(el: ReactElement): Promise<FakeElement> {
+  const host = page.doc.createElement('div');
+  page.doc.body.appendChild(host);
+  root = createRoot(host as unknown as HTMLElement);
+  await act(async () => root!.render(el));
+  await flush();
+  return host;
+}
+const buttonOf = (host: FakeElement, text: string) => host.querySelectorAll('button').find((b) => b.textContent === text || b.textContent?.includes(text)) ?? null;
+async function press(host: FakeElement, text: string) {
+  const b = buttonOf(host, text);
+  expect(b, `a button "${text}"`).not.toBeNull();
+  await act(async () => b!.click());
+  await flush();
+}
+async function pressDay(host: FakeElement, n: number) {
+  const b = host.querySelector(`li[data-day="${n}"] button`);
+  expect(b, `day ${n}'s button`).not.toBeNull();
+  await act(async () => b!.click());
+  await flush();
+}
+async function key(code: string) {
+  await act(async () => { page.doc.dispatch(page.win as unknown as FakeElement, 'keydown', { code, key: code, repeat: false }); });
+  await flush();
+}
+/** From the campaign to day 10's battle, on a save that has cleared day 9. */
+async function toBattle(locale: 'id' | 'en' = 'en') {
+  store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+  const host = await mount(<BowobharataWar locale={locale} />);
+  await pressDay(host, 10);
+  await press(host, WAR_COPY[locale].menu.continue);
+  return host;
+}
+const text = (host: FakeElement) => host.textContent ?? '';
+
+describe('the island, mounted', () => {
+  beforeAll(async () => {
+    page = fakePage(media);
+    page.install();
+    ({ createRoot } = await import('react-dom/client'));
+    // The island's import() calls then resolve from the module cache, within flush().
+    await Promise.all([
+      import('../src/lib/bowobharata/KurukshetraScene'),
+      import('../src/lib/bowobharata-war/world/runtime'),
+      import('../src/lib/bowobharata-war/world/dice-hall'),
+    ]);
+  });
+  beforeEach(() => {
+    store.clear();
+    stubStorage();
+    vi.stubGlobal('WebGLRenderingContext', class {});
+    media.reduced = false;
+    warState = { outcome: 'play', hp: 70, defeated: 4, car: { yaw: 0, vx: 0, vz: 0 } as WarState['car'] };
+    installFakes();
+  });
+  afterEach(async () => {
+    if (root) await act(async () => root!.unmount());
+    root = null;
+    for (const c of [...page.doc.body.childNodes]) page.doc.body.removeChild(c);
+    vi.unstubAllGlobals();
+  });
+
+  it('starts the battle on its own canvas, as a war scene, and a second battle gets a new canvas', async () => {
+    const host = await toBattle();
+    expect(scenes).toHaveLength(1);
+    expect(scenes[0].init).toMatchObject({ reducedMotion: false, war: true });
+    expect(runtimes[0].rt.start).toHaveBeenCalledWith('day10', expect.any(Number));
+    expect(host.querySelectorAll('canvas')).toHaveLength(1);
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.campaign);
+    expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
+    expect(scenes[0].dispose).not.toHaveBeenCalled();
+    expect(host.querySelectorAll('canvas')).toHaveLength(0);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(scenes).toHaveLength(2);
+    expect(scenes[1].init.canvas).not.toBe(scenes[0].init.canvas);
+    expect(host.querySelectorAll('canvas')).toHaveLength(1);
+  });
+
+  it('Escape opens the pause panel and pauses the runtime; resume lets it go', async () => {
+    const host = await toBattle();
+    const rt = runtimes[0].rt;
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    await key('Escape');
+    expect(rt.pause).toHaveBeenLastCalledWith(true);
+    expect(text(host)).toContain(WAR_COPY.en.pause.title);
+    await press(host, WAR_COPY.en.pause.resume);
+    expect(rt.pause).toHaveBeenLastCalledWith(false);
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    expect(scenes[0].dispose).not.toHaveBeenCalled();
+  });
+
+  it('a won battle shows the score and the best, and saves the day with its battle', async () => {
+    const host = await toBattle();
+    const { opts } = runtimes[0];
+    warState = { ...warState, outcome: 'won', hp: 55, defeated: 9 };
+    const score = scoreOf(warState as WarState);
+    await act(async () => opts.onEvents([{ type: 'hit', unit: 1 }, { type: 'won', score }]));
+    expect(text(host)).toContain(WAR_COPY.en.results.won);
+    expect(text(host)).toContain(String(score));
+    expect(saved()).toEqual({ v: 1, cleared: 10, best: { day10: score } });
+    expect(runtimes[0].rt.dispose).not.toHaveBeenCalled();
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
+    expect(text(host)).toContain(WAR_COPY.en.dayCards[11].title);
+  });
+
+  it('a fallen battle offers the retry, which goes through the runtime', async () => {
+    const host = await toBattle();
+    const { rt, opts } = runtimes[0];
+    await act(async () => opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    expect(text(host)).toContain(WAR_COPY.en.results.fallen);
+    expect(saved()).toEqual({ v: 1, cleared: 9, best: {} });
+    await press(host, WAR_COPY.en.menu.retry);
+    expect(rt.retry).toHaveBeenCalledTimes(1);
+    expect(text(host)).not.toContain(WAR_COPY.en.results.fallen);
+    await act(async () => opts.onEvents([{ type: 'lost', reason: 'sunset' }]));
+    expect(text(host)).toContain(WAR_COPY.en.results.sunset);
+  });
+
+  it('a lost context disposes the runtime and shows the fallback with the way back', async () => {
+    const host = await toBattle();
+    await act(async () => scenes[0].init.onLost());
+    await flush();
+    expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
+    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+    expect(host.querySelectorAll('canvas')).toHaveLength(0);
+    await press(host, WAR_COPY.en.pause.campaign);
+    expect(host.querySelector('li[data-day="10"]')).not.toBeNull();
+  });
+
+  it('a runtime that throws still frees its scene, once', async () => {
+    fx.createWarRuntime = () => { throw new Error('no'); };
+    const host = await toBattle();
+    expect(scenes[0].dispose).toHaveBeenCalledTimes(1);
+    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+  });
+
+  it('a scene that throws, or no WebGL at all, shows the fallback copy', async () => {
+    fx.createScene = () => { throw new Error('no webgl'); };
+    let host = await toBattle();
+    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+    await act(async () => root!.unmount());
+    root = null;
+    vi.unstubAllGlobals();
+    stubStorage();
+    installFakes();
+    host = await toBattle();
+    expect(scenes).toHaveLength(0);
+    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+  });
+
+  it('readInput moves the reticle to the mouse and casts the aim through it', async () => {
+    const host = await toBattle();
+    const field = host.querySelector('.bw-field')!;
+    field.rect = { top: 0, left: 0, width: 200, height: 100 };
+    await act(async () => { page.doc.dispatch(field, 'pointermove', { clientX: 150, clientY: 25, pointerType: 'mouse' }); });
+    const reticle = host.querySelector('.bw-reticle')!;
+    expect(reticle.style.transform).toBeUndefined();
+    const view = { pose: { pos: { x: 0, y: 6, z: 0 }, look: { x: 10, y: 0, z: 0 } }, fovDeg: 55, aspect: 2, bow: { x: 0, y: 2, z: 0 } };
+    const input = runtimes[0].opts.readInput(view, 0.016);
+    expect(reticle.style.transform).toBe('translate(25%, -25%)');
+    expect(input.aim).not.toBeNull();
+  });
+
+  it('aspect() reads the canvas and keeps the last good value for an empty or hidden canvas', async () => {
+    await toBattle();
+    const canvas = scenes[0].init.canvas as FakeElement & { clientWidth?: number; clientHeight?: number };
+    canvas.clientWidth = 300;
+    canvas.clientHeight = 100;
+    expect(runtimes[0].opts.aspect()).toBe(3);
+    canvas.clientHeight = 0;
+    expect(runtimes[0].opts.aspect()).toBe(3);
+  });
+
+  it('a card day writes its clear and goes on to the next day', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 0, best: {} }));
+    const host = await mount(<BowobharataWar locale="id" />);
+    await pressDay(host, 1);
+    await press(host, WAR_COPY.id.menu.nextDay);
+    expect(saved()?.cleared).toBe(1);
+    expect(text(host)).toContain(WAR_COPY.id.dayCards[2].title);
+  });
+
+  it('the prologue: each round stakes then throws the rigged dice; after the eighth, the lost card, then the exile and the save', async () => {
+    installFakes({ hallAuto: true });
+    const host = await mount(<BowobharataWar locale="en" />);
+    await press(host, WAR_COPY.en.menu.prologue);
+    const { hall } = halls[0];
+    for (let r = 0; r < DICE_ROUNDS; r++) {
+      expect(text(host)).toContain(WAR_COPY.en.diceStakes[r]);
+      await press(host, WAR_COPY.en.menu.throw);
+    }
+    expect(hall.setStake.mock.calls.map((c) => c[0])).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(hall.throw.mock.calls.map((c) => c[0])).toEqual(Array.from({ length: DICE_ROUNDS }, (_, r) => riggedThrow(r, PROLOGUE_SEED)));
+    expect(text(host)).toContain(WAR_COPY.en.diceLost);
+    expect(text(host)).not.toMatch(COURT);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(text(host)).toContain(WAR_COPY.en.exile);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(hall.dispose).toHaveBeenCalledTimes(1);
+    expect(saved()?.cleared).toBe(0);
+    expect(host.querySelector('li[data-day="1"]')).not.toBeNull();
+  });
+
+  it('without WebGL the prologue is a still sequence of the 8 stakes, the lost line and the exile, with no hall', async () => {
+    vi.unstubAllGlobals();
+    stubStorage();
+    const host = await mount(<BowobharataWar locale="id" />);
+    await press(host, WAR_COPY.id.menu.prologue);
+    const seen: string[] = [];
+    for (let r = 0; r < DICE_ROUNDS; r++) {
+      seen.push(WAR_COPY.id.diceStakes.find((s) => text(host).includes(s)) ?? '');
+      await press(host, WAR_COPY.id.menu.continue);
+    }
+    expect(seen).toEqual(WAR_COPY.id.diceStakes);
+    expect(text(host)).toContain(WAR_COPY.id.diceLost);
+    await press(host, WAR_COPY.id.menu.continue);
+    expect(text(host)).toContain(WAR_COPY.id.exile);
+    expect(halls).toHaveLength(0);
+    expect(host.querySelectorAll('canvas')).toHaveLength(0);
+  });
+
+  it('a Throw pressed while a throw is pending is ignored', async () => {
+    const host = await mount(<BowobharataWar locale="en" />);
+    await press(host, WAR_COPY.en.menu.prologue);
+    const { hall, land } = halls[0];
+    const b = buttonOf(host, WAR_COPY.en.menu.throw)!;
+    await act(async () => { b.click(); b.click(); });
+    await press(host, WAR_COPY.en.menu.throw);
+    expect(hall.throw).toHaveBeenCalledTimes(1);
+    expect(hall.setStake).toHaveBeenCalledTimes(1);
+    await act(async () => land());
+    await flush();
+    expect(text(host)).toContain(WAR_COPY.en.diceStakes[1]);
+    await press(host, WAR_COPY.en.menu.throw);
+    expect(hall.throw).toHaveBeenCalledTimes(2);
+  });
+
+  it('under reduced motion the hall is made with reducedMotion: true', async () => {
+    media.reduced = true;
+    const host = await mount(<BowobharataWar locale="en" />);
+    await press(host, WAR_COPY.en.menu.prologue);
+    expect(halls[0].o.reducedMotion).toBe(true);
+  });
+
+  it('unmounting mid-throw disposes the hall, and the throw lands on a cancelled session', async () => {
+    const host = await mount(<BowobharataWar locale="en" />);
+    await press(host, WAR_COPY.en.menu.prologue);
+    await press(host, WAR_COPY.en.menu.throw);
+    await act(async () => root!.unmount());
+    root = null;
+    expect(halls[0].hall.dispose).toHaveBeenCalledTimes(1);
+    expect(host.querySelectorAll('canvas')).toHaveLength(0);
+    // The guard itself: a session cancelled before the throw lands reports it, so nothing after the await runs.
+    let land = noop;
+    const hall = { setStake: vi.fn(), throw: vi.fn(() => new Promise<void>((r) => { land = r; })) };
+    const session = { cancelled: false };
+    const going = throwRound(hall, 2, session);
+    expect(hall.setStake).toHaveBeenCalledWith(2);
+    expect(hall.throw).toHaveBeenCalledWith(riggedThrow(2, PROLOGUE_SEED));
+    session.cancelled = true;
+    land();
+    expect(await going).toBe(false);
+    const live = { cancelled: false };
+    const hall2 = { setStake: vi.fn(), throw: vi.fn(() => Promise.resolve()) };
+    expect(await throwRound(hall2, 0, live)).toBe(true);
+  });
+
+  it('a strict-mode double mount of the prologue keeps one hall, on the one canvas left in the page', async () => {
+    const host = await mount(<StrictMode><BowobharataWar locale="en" /></StrictMode>);
+    await press(host, WAR_COPY.en.menu.prologue);
+    const live = halls.filter((h) => h.hall.dispose.mock.calls.length === 0);
+    expect(live).toHaveLength(1);
+    expect(new Set(halls.map((h) => h.canvas)).size).toBe(halls.length);
+    const canvases = host.querySelectorAll('canvas');
+    expect(canvases).toHaveLength(1);
+    expect(canvases[0]).toBe(live[0].canvas);
+    await press(host, WAR_COPY.en.menu.throw);
+    expect(live[0].hall.throw).toHaveBeenCalledTimes(1);
+  });
+});
