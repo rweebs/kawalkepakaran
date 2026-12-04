@@ -598,9 +598,32 @@ describe('the dice hall: framing', () => {
         const g = (o as THREE.Mesh).geometry as THREE.CylinderGeometry | undefined;
         if (g?.type === 'CylinderGeometry' && g.parameters.height > 3) pillars.push(o.getWorldPosition(new THREE.Vector3()).setY(1).project(camera)); // the shaft at 1 m
       });
-     
+
       expect(lamps.some(inside)).toBe(true);
       expect(pillars.some(inside)).toBe(true);
     }
+  });
+
+  it('the constructor frames from the canvas it is given, before any resize: the same camera as a resize to that size', () => {
+    const portrait = { width: 390, height: 844, clientWidth: 390, clientHeight: 844 } as unknown as HTMLCanvasElement;
+    const built = createDiceHall(portrait, { mobile: true, reducedMotion: false });
+    halls.push(built);
+    const r = stub.made.at(-1)!;
+    const camera = r.camera as THREE.PerspectiveCamera;
+    const scene = r.scene as THREE.Scene;
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld(true);
+    for (const name of ['seat-player', 'court-hood', ...DICE, ...Array.from({ length: 8 }, (_, i) => `token-${i}`)]) {
+      const b = ndc(named(scene, name), camera);
+      for (const v of [b.x0, b.x1, b.y0, b.y1]) expect(Math.abs(v), name).toBeLessThanOrEqual(1);
+    }
+    // And it is exactly the camera a resize to the same size makes.
+    const again = hall();
+    again.h.resize(390, 844);
+    const other = again.r.camera as THREE.PerspectiveCamera;
+    expect(camera.fov).toBeCloseTo(other.fov, 9);
+    expect(camera.aspect).toBeCloseTo(other.aspect, 9);
+    expect(camera.position.toArray()).toEqual(other.position.toArray());
+    expect(camera.projectionMatrix.elements.map((e, i) => Math.abs(e - other.projectionMatrix.elements[i])).every((d) => d < 1e-9)).toBe(true);
   });
 });
