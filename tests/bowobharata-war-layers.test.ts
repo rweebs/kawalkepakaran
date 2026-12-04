@@ -1117,10 +1117,13 @@ describe('bosses3d', () => {
   it('dispose removes its group and frees every geometry and material it made, once; twice is safe', () => {
     const { game } = fakeGame();
     const layer = createBosses(game);
-    layer.sync(bossState('day14', { hp: 0 }), 0);
-    layer.sync(bossState('day14', { hp: 0 }), 3);
+    layer.sync(bossState('day14'), 0);
+    // The elephant's standing material is swapped out for the walking one at the fall: it is still the layer's to free.
+    const standing = named<THREE.Mesh>(bossRoot(game, 'jayadratha'), 'elephant').material as THREE.Material;
+    layer.sync(bossState('day14', { hp: 0 }), 1);
+    layer.sync(bossState('day14', { hp: 0 }), 4);
     const group = named(game.root, 'war-bosses');
-    const owned = ownedBy(group);
+    const owned = ownedBy(group).add(standing);
     expect(owned.size).toBeGreaterThan(20);
     expectFreed(owned, () => layer.dispose());
     expect(game.root.children).not.toContain(group);
@@ -1250,7 +1253,7 @@ describe('ultimates3d', () => {
 
   it('the ring’s teeth pass any point at most twice a second', () => {
     const { game } = fakeGame();
-    createUltimates(game);
+    const layer = createUltimates(game);
     const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
     // The teeth counted from the geometry: the distinct angles of the tips, the vertices farthest out.
     const p = ring.geometry.getAttribute('position');
@@ -1262,6 +1265,11 @@ describe('ultimates3d', () => {
     }
     expect(tips.size).toBeGreaterThan(2);
     expect(tips.size * RING_TURN).toBeLessThanOrEqual(2);
+    // And at the turn the layer really makes between two syncs, not the constant it names.
+    layer.sync(lit(0, 1), 0);
+    const from = ring.rotation.y;
+    layer.sync(lit(0, 1), 0.1);
+    expect(tips.size * (Math.abs(turnOf(from, ring.rotation.y)) / (2 * Math.PI) / 0.1)).toBeLessThanOrEqual(2 + 1e-6);
   });
 
   it('turns the ring no faster than 0.5 rev/s, however the frames fall', () => {
