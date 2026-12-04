@@ -22,7 +22,8 @@ import type { SceneGame } from '../src/lib/bowobharata-war/world/types';
 import { createUnits } from '../src/lib/bowobharata-war/world/units3d';
 import { GANDIVA_CAP, TELEGRAPH, createArrows } from '../src/lib/bowobharata-war/world/projectiles3d';
 import { WHEEL_SINK, createBosses } from '../src/lib/bowobharata-war/world/bosses3d';
-import { RING_TURN, createUltimates } from '../src/lib/bowobharata-war/world/ultimates3d';
+import { FAN, RING, RING_TURN, createUltimates } from '../src/lib/bowobharata-war/world/ultimates3d';
+import { elephantGeometry } from '../src/lib/bowobharata/scene/creatures';
 import { bannedIn } from './bowobharata-war-banned';
 
 // Every Matrix4 and Vector3 made through three's module is counted: a frame of a layer must make none.
@@ -686,6 +687,25 @@ const boxOf = (o: THREE.Object3D) => {
   return new THREE.Box3().setFromObject(o);
 };
 
+/** A wheel's hub height over the ground under it, as the chariots build it (m). */
+const HUB = 0.92;
+/** The howdah's floor top on the elephant (m), as creatures.ts builds it. */
+const HOWDAH_TOP = 3.06;
+/** How far an object stands above (or below) the ground under its own origin. */
+function overGround(o: THREE.Object3D): number {
+  const at = world(o).at;
+  return at.y - groundHeight(at.x, at.z);
+}
+/** The lowest world y of an object's drawn vertices. */
+function lowest(o: THREE.Object3D): number {
+  world(o);
+  return new THREE.Box3().setFromObject(o, true).min.y;
+}
+/** A unit vector of an object's own axis in the world. */
+function axis(o: THREE.Object3D, x: number, y: number, z: number): THREE.Vector3 {
+  return new THREE.Vector3(x, y, z).applyQuaternion(world(o).turn);
+}
+
 describe('bosses3d', () => {
   it('shows only the boss of the current day, the day switching within one scene, each where the engine has him', () => {
     const { game } = fakeGame();
@@ -747,6 +767,8 @@ describe('bosses3d', () => {
     expect(world(right).at.y).toBeCloseTo(r0, 6);
     // The body rolls onto the sunk side: about asin(0.35 / 2.16), 9.3°.
     expect(worldTilt(body)).toBeCloseTo((Math.asin(0.35 / 2.16) * 180) / Math.PI, 3);
+    // ...onto the left (its own -z): the body's up leans toward its left side.
+    expect(axis(body, 0, 1, 0).dot(axis(karna, 0, 0, -1))).toBeCloseTo(0.35 / 2.16, 6);
     // A huge wheelT holds it at 0.35; it never sinks further.
     layer.sync(at(1e9), 2);
     expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
@@ -754,11 +776,10 @@ describe('bosses3d', () => {
     // Bhishma's chariot has wheels too; a rule open on his day sinks none of them.
     layer.sync({ ...bossState('day10'), rule: { vulnerable: false, wheelT: 0, volley: 0 } }, 3);
     const bhishma = bossRoot(game, 'bhishma');
-    const level = () => world(named(bhishma, 'wheel-left')).at.y - world(named(bhishma, 'wheel-right')).at.y;
     let time = 3;
     for (const wheelT of [0, 0.4, 0.8, 1e9]) {
       layer.sync({ ...bossState('day10'), rule: { vulnerable: true, wheelT, volley: 0 } }, (time += DT));
-      expect(level(), `wheelT ${wheelT}`).toBeCloseTo(0, 9);
+      for (const w of ['wheel-left', 'wheel-right']) expect(overGround(named(bhishma, w)), `${w} wheelT ${wheelT}`).toBeCloseTo(HUB, 6);
       expect(worldTilt(named(bhishma, 'chariot-body'))).toBeLessThan(1e-6);
     }
   });
@@ -820,6 +841,36 @@ describe('bosses3d', () => {
     layer.sync(down, fell + 1.5);
     expect([sizeOf(rider), sizeOf(bed)]).toEqual([0, 0]);
 
+    // While both shrink, the bed stays under him: probed up each shaft from its foot, nothing of him lies on the shaft
+    // itself at any frame, and at 1.0 s and 1.1 s every shaft with him above it is at most 0.20 m under him.
+    const ray = new THREE.Raycaster();
+    const foot = new THREE.Vector3();
+    const tip = new THREE.Vector3();
+    for (let k = 0; k <= 90; k++) {
+      const e = k * DT;
+      layer.sync(down, fell + e);
+      if (!rider.visible) break;
+      world(rider);
+      let under = 0;
+      for (const shaft of bed.children as THREE.Mesh[]) {
+        const g = shaft.geometry;
+        g.computeBoundingBox();
+        foot.set(0, g.boundingBox!.min.y, 0).applyMatrix4(shaft.matrixWorld);
+        tip.set(0, g.boundingBox!.max.y, 0).applyMatrix4(shaft.matrixWorld);
+        const length = tip.distanceTo(foot);
+        if (length < 1e-6) continue;
+        ray.set(foot, tip.clone().sub(foot).normalize());
+        const hits = ray.intersectObject(rider, true);
+        if (hits.length > 0) expect(hits[0].distance, `a shaft through him at ${e.toFixed(3)} s`).toBeGreaterThan(length);
+        if (Math.abs(e - 1.0) < DT / 2 || Math.abs(e - 1.1) < DT / 2) {
+          if (hits.length === 0) continue;
+          under++;
+          expect(hits[0].distance - length, `gap at ${e.toFixed(3)} s`).toBeLessThanOrEqual(0.2);
+        }
+      }
+      if (Math.abs(e - 1.0) < DT / 2 || Math.abs(e - 1.1) < DT / 2) expect(under, `shafts under him at ${e.toFixed(3)} s`).toBeGreaterThan(10);
+    }
+
     // Frame by frame from the fall: each scale only falls once it has peaked, and no faster than 2 Hz allows.
     const g2 = fakeGame().game;
     const again = createBosses(g2);
@@ -880,7 +931,7 @@ describe('bosses3d', () => {
     expect(now.at.y).toBeCloseTo(groundHeight(now.at.x, now.at.z), 6);
   });
 
-  it('keeps every horse and elephant at scale 1, upright and shown through each defeat and the wheel sink', () => {
+  it('keeps every horse and elephant at scale 1, upright, shown and on its own ground through each defeat and the wheel sink', () => {
     for (const kind of BOSS_KINDS) {
       const { game } = fakeGame();
       const layer = createBosses(game);
@@ -894,6 +945,7 @@ describe('bosses3d', () => {
           expect(w.size.toArray(), `${kind} ${a.name} ${label}`).toEqual([expect.closeTo(1, 9), expect.closeTo(1, 9), expect.closeTo(1, 9)]);
           expect(worldTilt(a), `${kind} ${a.name} ${label}`).toBeLessThan(1e-4);
           expect(drawn(a), `${kind} ${a.name} ${label}`).toBe(true);
+          expect(Math.abs(overGround(a)), `${kind} ${a.name} ${label}: on its own ground`).toBeLessThan(1e-6);
         }
       };
       let time = 0;
@@ -908,6 +960,117 @@ describe('bosses3d', () => {
         check(`defeat ${k}`);
       }
     }
+  });
+
+  it('after a retry Karna’s left wheel is level at once, and the elephant stands in its standing material', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const s = bossState('day17', { speed: 0, hp: 25 }, { t: 30 });
+    layer.sync(s, 0);
+    layer.sync({ ...s, rule: { ...s.rule, vulnerable: true, wheelT: 5 } }, 1);
+    const left = named(bossRoot(game, 'karna'), 'wheel-left');
+    expect(overGround(left)).toBeCloseTo(HUB - 0.35, 6);
+    layer.sync({ ...s, t: 0, rule: { ...s.rule, vulnerable: false, wheelT: 0 } }, 1 + DT);
+    expect(overGround(left)).toBeCloseTo(HUB, 6);
+
+    const j = bossState('day14', {}, { t: 30 });
+    layer.sync(j, 2);
+    const elephant = named<THREE.Mesh>(bossRoot(game, 'jayadratha'), 'elephant');
+    const standing = elephant.material;
+    layer.sync({ ...j, boss: { ...j.boss, hp: 0 } }, 3);
+    layer.sync({ ...j, boss: { ...j.boss, hp: 0 } }, 8);
+    expect(elephant.material).not.toBe(standing);
+    layer.sync({ ...j, t: 0 }, 8 + DT);
+    expect(elephant.material).toBe(standing);
+  });
+
+  it('pins the falls: Bhishma and Karna back, Jayadratha forward, lifted out of the howdah; Jayadratha seated on its floor', () => {
+    for (const kind of BOSS_KINDS) {
+      const { game } = fakeGame();
+      const layer = createBosses(game);
+      const root = bossRoot(game, kind);
+      const rider = named(root, 'rider');
+      const s = bossState(DAY_OF[kind], { speed: 0 });
+      layer.sync(s, 0);
+      if (kind === 'jayadratha') expect(world(rider).at.y - root.position.y, 'seated on the howdah floor').toBeCloseTo(HOWDAH_TOP, 6);
+      layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 1);
+      layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 1.6);
+      // His own up against the way his mount faces now: -1 lying back, +1 slumped forward.
+      const facing = axis(root, 1, 0, 0).dot(axis(rider, 0, 1, 0));
+      expect(facing, kind).toBeCloseTo(kind === 'jayadratha' ? 1 : -1, 6);
+    }
+    // Jayadratha's slump keeps every part of him at or over the howdah floor less 0.05 m, frame by frame.
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const root = bossRoot(game, 'jayadratha');
+    const rider = named(root, 'rider');
+    const s = bossState('day14');
+    layer.sync(s, 0);
+    const down = { ...s, boss: { ...s.boss, hp: 0 } };
+    for (let k = 0; k <= 90; k++) {
+      layer.sync(down, 1 + k * DT);
+      if (!rider.visible) break;
+      expect(lowest(rider), `${(k * DT).toFixed(3)} s`).toBeGreaterThanOrEqual(root.position.y + HOWDAH_TOP - 0.05);
+    }
+  });
+
+  it('walks the elephant away from where it faced: a 2 s turn, unsnapped, then 1.6 m/s for 20 s', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    const s = bossState('day14');
+    const root = bossRoot(game, 'jayadratha');
+    layer.sync(s, 0);
+    const down = { ...s, boss: { ...s.boss, hp: 0 } };
+    const turned = () => Math.abs(turnOf(s.boss.yaw, root.rotation.y));
+    layer.sync(down, 10);
+    layer.sync(down, 11);
+    expect(turned(), 'a turn not done by 1 s').toBeLessThan(Math.PI - 0.1);
+    expect(turned()).toBeGreaterThan(0.1);
+    layer.sync(down, 12);
+    expect(turned()).toBeCloseTo(Math.PI, 6);
+    const away = forward(s.boss.yaw + Math.PI);
+    for (const [e, metres] of [[2, 0], [7, 8], [22, 32], [40, 32]] as const) {
+      layer.sync(down, 10 + e);
+      expect([root.position.x, root.position.z], `${e} s`).toEqual([
+        expect.closeTo(s.boss.x + away.x * metres, 6), expect.closeTo(s.boss.z + away.z * metres, 6),
+      ]);
+    }
+  });
+
+  it('stands Karna’s team and wheels each on its own ground on the mound’s edge; at the fixed posts the team is within 0.12 m of the root’s ground', () => {
+    const { game } = fakeGame();
+    const layer = createBosses(game);
+    // At the mound's foot, facing up its slope (and a little across it): the team stands a metre or more above the root.
+    for (const yaw of [2.7, -2.9, Math.PI]) {
+      layer.sync(bossState('day17', { x: PAVILION.x + 10, z: PAVILION.z, yaw, speed: 0 }), 0);
+      const root = bossRoot(game, 'karna');
+      for (const a of animalsOf(root)) expect(Math.abs(overGround(a)), `yaw ${yaw} ${a.name}`).toBeLessThan(0.01);
+      for (const w of ['wheel-left', 'wheel-right']) expect(overGround(named(root, w)), `yaw ${yaw} ${w}`).toBeCloseTo(HUB, 2);
+    }
+    const spread = Math.max(...animalsOf(bossRoot(game, 'karna')).map((a) => Math.abs(a.position.y)));
+    expect(spread, 'the mound is steep there').toBeGreaterThan(0.3);
+    for (const kind of ['bhishma', 'jayadratha'] as const) {
+      layer.sync(bossState(DAY_OF[kind]), 0);
+      for (const a of animalsOf(bossRoot(game, kind))) expect(Math.abs(a.position.y), `${kind} ${a.name}`).toBeLessThan(0.12);
+    }
+  });
+
+  it('pins the bosses’ looks the brief names: Bhishma’s white banner, hair and beard; Karna’s gold sun-disc banner', () => {
+    const { game } = fakeGame();
+    createBosses(game);
+    /** A material's colour as sRGB channels, 0 to 1. */
+    const rgb = (o: THREE.Object3D) => {
+      const h = ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).color.getHex();
+      return [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => v / 255);
+    };
+    const white = (o: THREE.Object3D) => Math.min(...rgb(o));
+    const bhishma = bossRoot(game, 'bhishma');
+    for (const n of ['banner', 'hair', 'beard']) expect(white(named(bhishma, n)), n).toBeGreaterThan(0.85);
+    const sun = named(bossRoot(game, 'karna'), 'sun-banner');
+    const [r, g, b] = rgb(sun.children[0]);
+    expect(r).toBeGreaterThan(0.8);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b + 0.2);
   });
 
   it('a retry after a defeat shows the boss at full size at once and restarts the fall; so does the battle clock run back', () => {
@@ -968,13 +1131,17 @@ describe('bosses3d', () => {
     const { game } = fakeGame();
     createBosses(game);
     const elephant = named<THREE.Mesh>(bossRoot(game, 'jayadratha'), 'elephant');
+    const raw = elephantGeometry('#7b1b26', '#c9a24a');
+    // Exactly the archer's 136 triangles go: a change in the shared elephant's layout changes this count.
+    expect(raw.index!.count / 3 - elephant.geometry.index!.count / 3).toBe(136);
+    raw.dispose();
+    // Nothing of the elephant stands wholly over y 3.4 in the howdah (its walls and rail end lower; the banner pole is outside).
     const p = elephant.geometry.getAttribute('position');
     const index = elephant.geometry.index!;
-    const seat = (i: number) => Math.abs(p.getX(i) - 0.05) < 0.2 && p.getY(i) > 3.05 && Math.abs(p.getZ(i)) < 0.2;
+    const high = (i: number) => p.getY(i) > 3.4 && Math.abs(p.getX(i)) < 0.5 && Math.abs(p.getZ(i)) < 0.4;
     let left = 0;
-    for (let t = 0; t < index.count; t += 3) if (seat(index.getX(t)) && seat(index.getX(t + 1)) && seat(index.getX(t + 2))) left++;
+    for (let t = 0; t < index.count; t += 3) if (high(index.getX(t)) && high(index.getX(t + 1)) && high(index.getX(t + 2))) left++;
     expect(left).toBe(0);
-    expect(index.count / 3).toBeGreaterThan(1000);
   });
 });
 
@@ -1047,26 +1214,54 @@ describe('ultimates3d', () => {
     const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
     const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
     const s = lit(1, 1, { x: PAVILION.x, z: PAVILION.z, yaw: 0.9 });
-    s.car = { ...s.car, x: -20, z: 15, yaw: 2.1 };
+    // The car placed so its hull's middle is on the pavilion too.
+    s.car = { ...s.car, x: PAVILION.x - Math.cos(2.1) * HULL.offsets[1], z: PAVILION.z + Math.sin(2.1) * HULL.offsets[1], yaw: 2.1 };
     layer.sync(s, 0);
     expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(PAVILION.x, 6), expect.closeTo(PAVILION.z, 6)]);
-    expect(fan.position.y).toBeGreaterThan(groundHeight(PAVILION.x, PAVILION.z));
+    expect(fan.position.y).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z) + FAN.lift, 6);
+    expect(ring.position.y).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z) + RING.lift, 6);
     // The fan's middle lies along the yaw: the far middle of its box, turned by the mesh, is ahead.
     fan.geometry.computeBoundingBox();
     const box = fan.geometry.boundingBox!;
-    expect(box.max.x).toBeCloseTo(WAR.brahmastra.range, 0);
+    const half = (WAR.brahmastra.arcDeg / 2) * (Math.PI / 180);
+    expect(Math.abs(box.max.x - WAR.brahmastra.range)).toBeLessThan(1e-4);
+    expect(Math.abs(box.max.z - WAR.brahmastra.range * Math.sin(half))).toBeLessThan(1e-4);
     expect(box.max.z).toBeCloseTo(-box.min.z, 6);
     const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(world(fan).turn);
     const f = forward(0.9);
     expect(Math.hypot(ahead.x - f.x, ahead.y, ahead.z - f.z)).toBeLessThan(1e-6);
     // The ring: round the hull's middle, at the Chakra's radius.
-    const mid = { x: -20 + Math.cos(2.1) * HULL.offsets[1], z: 15 - Math.sin(2.1) * HULL.offsets[1] };
-    expect([ring.position.x, ring.position.z]).toEqual([expect.closeTo(mid.x, 6), expect.closeTo(mid.z, 6)]);
+    expect([ring.position.x, ring.position.z]).toEqual([expect.closeTo(PAVILION.x, 6), expect.closeTo(PAVILION.z, 6)]);
+    // From the ring's own vertices: the torus's inner edge is the radius less its tube, the teeth's tips the radius plus a tooth.
+    const p = ring.geometry.getAttribute('position');
+    let inner = Infinity;
+    let outer = 0;
+    for (let i = 0; i < p.count; i++) {
+      const r = Math.hypot(p.getX(i), p.getZ(i));
+      inner = Math.min(inner, r);
+      outer = Math.max(outer, r);
+    }
+    expect(Math.abs(inner + RING.tube - WAR.chakra.radius)).toBeLessThan(1e-3);
+    expect(Math.abs(outer - WAR.chakra.radius - RING.tooth)).toBeLessThan(1e-3);
     ring.geometry.computeBoundingBox();
     const rb = ring.geometry.boundingBox!;
-    expect(rb.max.x).toBeGreaterThan(WAR.chakra.radius);
-    expect(rb.max.x).toBeLessThan(WAR.chakra.radius + 1.2);
     expect(rb.max.y - rb.min.y).toBeLessThan(1);
+  });
+
+  it('the ring’s teeth pass any point at most twice a second', () => {
+    const { game } = fakeGame();
+    createUltimates(game);
+    const ring = named<THREE.Mesh>(game.root, 'chakra-ring');
+    // The teeth counted from the geometry: the distinct angles of the tips, the vertices farthest out.
+    const p = ring.geometry.getAttribute('position');
+    let outer = 0;
+    for (let i = 0; i < p.count; i++) outer = Math.max(outer, Math.hypot(p.getX(i), p.getZ(i)));
+    const tips = new Set<number>();
+    for (let i = 0; i < p.count; i++) {
+      if (Math.hypot(p.getX(i), p.getZ(i)) > outer - 1e-3) tips.add(Math.round((Math.atan2(p.getZ(i), p.getX(i)) * 180) / Math.PI + 360) % 360);
+    }
+    expect(tips.size).toBeGreaterThan(2);
+    expect(tips.size * RING_TURN).toBeLessThanOrEqual(2);
   });
 
   it('turns the ring no faster than 0.5 rev/s, however the frames fall', () => {
@@ -1090,6 +1285,10 @@ describe('ultimates3d', () => {
       total += turned;
     }
     expect(total).toBeGreaterThan(1);
+    // A tab back after 30 s turns the ring by one clamped step (0.1 s) at most, never by the whole gap.
+    const before = ring.rotation.y;
+    layer.sync(s, (time += 30));
+    expect(Math.abs(turnOf(before, ring.rotation.y))).toBeLessThanOrEqual(0.5 * 2 * Math.PI * 0.1 + 1e-9);
   });
 
   it('sets chakra-glow beside the prabha in Krishna’s group, never writes the prabha, and dispose removes the glow', () => {

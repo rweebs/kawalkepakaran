@@ -14,9 +14,12 @@ import type { SceneGame, WarLayer } from './types';
 /** How fast the Chakra's ring turns (rev/s): well under the 0.5 rev/s it may never pass. */
 export const RING_TURN = 0.25;
 /** The fan rises from `lift` m over the ground where the Brahmastra fired to `rise` m more at its far edge. */
-const FAN = { lift: 1.2, rise: 6, inner: 0.6, color: '#ffd98a' } as const;
-/** The ring: a tube round the chariot `lift` m over the ground, with `teeth` points outward so its turn shows. */
-const RING = { tube: 0.22, lift: 1.4, teeth: 24, tooth: 0.8, color: '#9ec8ff' } as const;
+export const FAN = { lift: 1.2, rise: 6, inner: 0.6, color: '#ffd98a' } as const;
+/**
+ * The ring: a tube round the chariot `lift` m over the ground, with `teeth` points `tooth` m long outward so its turn shows.
+ * Its teeth pass any fixed point teeth × RING_TURN times a second: 2, the comfort rule's bound.
+ */
+export const RING = { tube: 0.22, lift: 1.4, teeth: 8, tooth: 0.8, color: '#9ec8ff' } as const;
 const GLOW = { color: '#ffe6a0', size: 3.2 } as const;
 /** The longest step of scene time one sync turns the ring by (s), so a long gap between syncs cannot jump it. */
 const MAX_STEP = 0.1;

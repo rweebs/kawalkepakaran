@@ -32,6 +32,8 @@ const BACK = 0.12;
 const LAY_LIFT = BACK + 0.04;
 /** Bhishma's bed of arrows: shafts under his back from `x0` to `x1` (behind the deck), their tops `clear` m under it, rising over `grow` s. */
 const BED = { x0: -2.45, x1: -1.15, rows: 7, gap: 0.1, grow: 0.5, clear: 0.03 } as const;
+/** Jayadratha rises this far (m) as he slumps forward over the fall, so his crossed legs stay out of the howdah's floor. */
+const SLUMP_LIFT = 0.45;
 /** The elephant's howdah floor, and the archer the shared elephant carries there, cut out so Jayadratha rides alone. */
 const HOWDAH_Y = 3.06;
 const SEAT = { x: 0.05, y: 3.05, r: 0.2 } as const;
@@ -41,6 +43,15 @@ const ELEPHANT = { turn: 2, speed: 1.6, walk: 20 } as const;
 const STRIDE = { swing: 0.45, perMs: 0.32, settle: 0.4 } as const;
 /** The longest step of scene time one sync takes (s), so a long gap between syncs cannot jump an ease. */
 const MAX_STEP = 0.1;
+
+/** The ground under a child of a boss's root, from its place in the root (at the root's turn), less the ground under the root. */
+function groundUnder(root: THREE.Group, o: THREE.Object3D): number {
+  const c = Math.cos(root.rotation.y);
+  const sn = Math.sin(root.rotation.y);
+  const x = root.position.x + o.position.x * c + o.position.z * sn;
+  const z = root.position.z - o.position.x * sn + o.position.z * c;
+  return groundHeight(x, z) - root.position.y;
+}
 
 const smooth = (x: number) => {
   // NaN reads as 0, Infinity as 1.
@@ -160,9 +171,11 @@ function bhishma(M: Palette): Car & { bed: THREE.Group } {
   const car = chariot(M, M.white, M.mane, M.whiteCloth, banner);
   banner.position.x -= 0.6;
   const head = car.figure.head;
-  head.add(mesh(new THREE.SphereGeometry(0.118, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), M.silver, -0.01, 0.01, 0));
+  const hair = mesh(new THREE.SphereGeometry(0.118, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), M.silver, -0.01, 0.01, 0);
+  hair.name = 'hair';
   const beard = mesh(new THREE.ConeGeometry(0.07, 0.22, 8).rotateZ(Math.PI), M.silver, 0.07, -0.14, 0);
-  head.add(beard);
+  beard.name = 'beard';
+  head.add(hair, beard);
 
   // Shafts in rows under where his back comes to lie: from the ground (sunk a little into it) to just under his back.
   const bed = new THREE.Group();
@@ -312,6 +325,12 @@ export function createBosses(game: SceneGame): WarLayer {
       const root = roots[boss.kind];
       root.position.set(boss.x, groundHeight(boss.x, boss.z), boss.z);
       root.rotation.y = boss.yaw;
+      // A chariot's team and wheels stand on the ground under each of them, not at the root's height (position only).
+      const car = boss.kind === 'bhishma' ? b : boss.kind === 'karna' ? k : null;
+      if (car) {
+        for (let h = 0; h < car.horses.length; h++) car.horses[h].group.position.y = groundUnder(root, car.horses[h].group);
+        for (let w = 0; w < car.wheels.length; w++) car.wheels[w].position.y = HUB + groundUnder(root, car.wheels[w]);
+      }
 
       if (boss.kind === 'bhishma') {
         if (!down) {
@@ -322,6 +341,8 @@ export function createBosses(game: SceneGame): WarLayer {
           fall(b.rider, e, 1, DECK, LAY_LIFT);
           const size = b.rider.scale.x;
           b.bed.scale.set(size, size * smooth(e / BED.grow), size);
+          // Shrunk about his pivot (where he lies from the fall on), as he is, so it stays under him.
+          b.bed.position.set(STAND_X * (1 - size), (DECK + LAY_LIFT) * (1 - size), 0);
           b.bed.visible = b.bed.scale.y > 0;
         }
       } else if (boss.kind === 'karna') {
@@ -330,7 +351,7 @@ export function createBosses(game: SceneGame): WarLayer {
         // The wheel: sunk by the rule's wheelT while it holds, else rising back at the rate it sank.
         if (s.rule.vulnerable) sunk = WHEEL_SINK.depth * smooth(s.rule.wheelT / WHEEL_SINK.time);
         else sunk = Math.max(0, sunk - (dt * WHEEL_SINK.depth) / WHEEL_SINK.time);
-        k.wheels[0].position.y = HUB - sunk;
+        k.wheels[0].position.y -= sunk;
         k.tilt.rotation.x = (ROLL * sunk) / WHEEL_SINK.depth;
         // Rolling on his circle: the wheels turn and the team's legs swing; stopped, the legs ease to rest.
         const speed = boss.speed > 0 ? boss.speed : 0;
@@ -349,7 +370,7 @@ export function createBosses(game: SceneGame): WarLayer {
           j.elephant.material = j.stand;
         } else {
           // He slumps forward and shrinks; the elephant turns round and walks away, its legs swinging while it moves.
-          fall(j.rider, e, -1, HOWDAH_Y, 0);
+          fall(j.rider, e, -1, HOWDAH_Y, SLUMP_LIFT);
           const turn = smooth(e / ELEPHANT.turn);
           const walked = ELEPHANT.speed * Math.min(Math.max(e - ELEPHANT.turn, 0), ELEPHANT.walk);
           const x = boss.x - Math.cos(boss.yaw) * walked;
