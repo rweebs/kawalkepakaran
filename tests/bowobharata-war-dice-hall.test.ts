@@ -126,7 +126,7 @@ async function runUntil(p: Promise<void>, t0: number, limit = 3000): Promise<num
   void p.then(() => { done = true; });
   for (let ts = t0; ts <= t0 + limit; ts += 16) {
     frame(ts);
-    await settle();
+    await Promise.resolve();
     if (done) return ts;
   }
   throw new Error('never settled');
@@ -341,6 +341,11 @@ describe('the dice hall: who is there', () => {
     expect(bannedIn(names.join(' '))).toEqual([]);
     expect(src).not.toMatch(PEOPLE);
     expect(names.filter((n) => PEOPLE.test(n))).toEqual([]);
+    // Every object's name is one of these, the empty name included: nothing else is named.
+    const ALLOWED = ['', 'board', 'court-hood', 'seat-court', 'seat-player', ...DICE, ...Array.from({ length: 8 }, (_, i) => `token-${i}`)].sort();
+    const objectNames = new Set<string>();
+    scene.traverse((o) => objectNames.add(o.name));
+    expect([...objectNames].sort()).toEqual(ALLOWED);
 
     const court = named(scene, 'seat-court');
     named(scene, 'seat-player');
@@ -360,7 +365,7 @@ describe('the dice hall: who is there', () => {
 
   it('the source reads no clock but the frame timestamp and imports only tuning, dice, geom and three', () => {
     const src = readFileSync(FILE, 'utf8');
-    expect(src.match(/Math\.random|Date\.now|performance\.now/g) ?? []).toEqual([]);
+    expect(src.match(/Math\.random|Date\.now|performance\.now|setTimeout|setInterval|new Date|\bDate\(|\.getTime\(|requestIdleCallback/g) ?? []).toEqual([]);
     const specs = [...src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
     expect(specs.filter((s) => !['three', '../tuning', '../dice', '../../bowobharata-game/geom'].includes(s))).toEqual([]);
     expect(src).not.toMatch(/fillText|strokeText/);
@@ -378,11 +383,24 @@ describe('the dice hall: options, resize and dispose', () => {
     expect(desk.size).toEqual([800, 600]);
   });
 
+  it('at a device pixel ratio of 1 both keep 1', () => {
+    vi.stubGlobal('devicePixelRatio', 1);
+    expect(hall().r.pixelRatio).toBe(1);
+    expect(hall({ mobile: true }).r.pixelRatio).toBe(1);
+  });
+
+  it('the tuning pins the tumble at 1.4 s and the stake fade at 0.6 s', () => {
+    expect(WAR.dice).toEqual({ tumble: 1.4, stake: 0.6 });
+  });
+
   it('resize sets the size and aspect and renders once; a non-finite or non-positive size is ignored', () => {
     const { h, r } = hall();
     h.resize(400, 200);
     expect(r.size).toEqual([400, 200]);
-    expect((r.camera as THREE.PerspectiveCamera).aspect).toBeCloseTo(2, 9);
+    const cam = r.camera as THREE.PerspectiveCamera;
+    expect(cam.aspect).toBeCloseTo(2, 9);
+    // The projection really refreshed: its x scale is 1 / (tan(fov/2) * aspect) for the camera's fov now.
+    expect(cam.projectionMatrix.elements[0]).toBeCloseTo(1 / (Math.tan(((cam.fov / 2) * Math.PI) / 180) * cam.aspect), 6);
     expect(r.renders).toBe(2);
     for (const [w, hh] of [[Number.NaN, 300], [400, Infinity], [0, 300], [400, -2]]) h.resize(w, hh);
     expect(r.size).toEqual([400, 200]);
@@ -429,5 +447,160 @@ describe('the dice hall: options, resize and dispose', () => {
     expect(raf.queue.size).toBe(0);
     expect(r.renders).toBe(renders);
     expect(r.size).toEqual([800, 600]);
+  });
+});
+
+// The test's own geometry of a die in the world: its middle, its three unit axes and its half-extents, read from the box.
+interface Obb { c: THREE.Vector3; ax: THREE.Vector3[]; he: number[] }
+function obb(die: THREE.Mesh): Obb {
+  die.updateMatrixWorld(true);
+  die.geometry.computeBoundingBox();
+  const size = die.geometry.boundingBox!.getSize(new THREE.Vector3());
+  const e = die.matrixWorld.elements;
+  return {
+    c: new THREE.Vector3(e[12], e[13], e[14]),
+    ax: [0, 4, 8].map((k) => new THREE.Vector3(e[k], e[k + 1], e[k + 2]).normalize()),
+    he: [size.x / 2, size.y / 2, size.z / 2],
+  };
+}
+/** The world height of a die's lowest box corner. */
+function lowest(b: Obb): number {
+  return b.c.y - b.he.reduce((s, h, i) => s + h * Math.abs(b.ax[i].y), 0);
+}
+/** How deep two boxes overlap (m), by the separating-axis test: 0 when some axis separates them. */
+function depth(a: Obb, b: Obb): number {
+  const axes = [...a.ax, ...b.ax];
+  for (const u of a.ax) for (const v of b.ax) axes.push(new THREE.Vector3().crossVectors(u, v));
+  const d = new THREE.Vector3().subVectors(b.c, a.c);
+  let least = Infinity;
+  for (const l of axes) {
+    const n = l.length();
+    if (n < 1e-6) continue;
+    l.divideScalar(n);
+    const r = (o: Obb) => o.he.reduce((s, h, i) => s + h * Math.abs(o.ax[i].dot(l)), 0);
+    const over = r(a) + r(b) - Math.abs(d.dot(l));
+    if (over <= 0) return 0;
+    least = Math.min(least, over);
+  }
+  return least;
+}
+
+describe('the dice hall: the tumble in the air', () => {
+  /** All 16 x 16 throws, both sides at once, one after another, sampled every 1/60 s: the lowest box corner of any die,
+   * and the deepest overlap of any two dice with the throw and frame where it happened. Run once, read by both tests. */
+  let flight: { low: number; deep: number; worst: string } | null = null;
+  function fly() {
+    if (flight) return flight;
+    const { h, scene } = hall();
+    const dice = DICE.map((n) => named(scene, n) as THREE.Mesh);
+    let low = Infinity;
+    let deep = 0;
+    let worst = '';
+    let ts = 0;
+    for (const player of PAIRS) {
+      for (const court of PAIRS) {
+        void h.throw({ player, court });
+        for (let j = 0; j <= 84; j++) {
+          frame(ts + (j * 1000) / 60);
+          const boxes = dice.map(obb);
+          for (const b of boxes) low = Math.min(low, lowest(b));
+          for (let a = 0; a < 4; a++) {
+            for (let b = a + 1; b < 4; b++) {
+              const x = depth(boxes[a], boxes[b]);
+              if (x > deep) {
+                deep = x;
+                worst = `${DICE[a]} ${DICE[b]} ${JSON.stringify({ player, court })} frame ${j}`;
+              }
+            }
+          }
+        }
+        ts += 2000;
+      }
+    }
+    flight = { low, deep, worst };
+    return flight;
+  }
+
+  it('over all 16 x 16 throws, every 1/60 s, no die dips under the board', () => {
+    expect(fly().low).toBeGreaterThanOrEqual(0.084 - 1e-3);
+  });
+
+  it('over all 16 x 16 throws, every 1/60 s, no two dice overlap by more than 1 cm', () => {
+    const f = fly();
+    expect(f.deep, f.worst).toBeLessThanOrEqual(0.01);
+  });
+
+  it('a timestamp that goes backwards or is not a number keeps the dice on the board and the tokens between dim and lit', async () => {
+    const { h, scene } = hall();
+    const dice = DICE.map((n) => named(scene, n));
+    const token = (named(scene, 'token-4') as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    void h.throw({ player: [6, 6], court: [1, 3] });
+    h.setStake(4);
+    const check = (at: string) => {
+      for (const d of dice) {
+        expect(Math.abs(d.position.x), at).toBeLessThanOrEqual(0.55);
+        expect(Math.abs(d.position.z), at).toBeLessThanOrEqual(0.5);
+        expect(d.position.y, at).toBeGreaterThanOrEqual(0.08);
+        expect(d.position.y, at).toBeLessThanOrEqual(1);
+        expect(Number.isFinite(d.quaternion.x + d.quaternion.y + d.quaternion.z + d.quaternion.w), at).toBe(true);
+      }
+      expect(token.opacity, at).toBeGreaterThanOrEqual(0.28);
+      expect(token.opacity, at).toBeLessThanOrEqual(1);
+    };
+    for (const ts of [10000, 10100, 10300, 9000, 4000, Number.NaN, 10400, 10500]) {
+      frame(ts);
+      check(String(ts));
+    }
+  });
+});
+
+describe('the dice hall: framing', () => {
+  const SIZES: [number, number][] = [[800, 600], [1600, 900], [390, 844], [320, 568]];
+  /** An object's world box in normalised device coordinates: its x and y extents. */
+  function ndc(o: THREE.Object3D, camera: THREE.Camera) {
+    const box = new THREE.Box3().setFromObject(o);
+    const out = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    for (let i = 0; i < 8; i++) {
+      const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera);
+      out.x0 = Math.min(out.x0, p.x);
+      out.x1 = Math.max(out.x1, p.x);
+      out.y0 = Math.min(out.y0, p.y);
+      out.y1 = Math.max(out.y1, p.y);
+    }
+    return out;
+  }
+  const inside = (p: THREE.Vector3) => Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z < 1;
+
+  it.each(SIZES)('at %i x %i both seats, the hood, the 8 tokens and the 4 dice are in frame, at a readable size', (w, hh) => {
+    const { h, r, scene } = hall();
+    h.resize(w, hh);
+    const camera = r.camera as THREE.PerspectiveCamera;
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld(true);
+    const sizes: Record<string, number> = {};
+    for (const name of ['seat-player', 'seat-court', 'court-hood', ...DICE, ...Array.from({ length: 8 }, (_, i) => `token-${i}`)]) {
+      const b = ndc(named(scene, name), camera);
+      for (const v of [b.x0, b.x1, b.y0, b.y1]) {
+        expect(v, name).toBeGreaterThanOrEqual(-1);
+        expect(v, name).toBeLessThanOrEqual(1);
+      }
+      sizes[name] = b.x1 - b.x0;
+    }
+    for (const d of DICE) expect(sizes[d], d).toBeGreaterThanOrEqual(0.08);
+    for (let i = 0; i < 8; i++) expect(sizes[`token-${i}`], `token-${i}`).toBeGreaterThanOrEqual(0.025);
+
+    if (w > hh) {
+      // Landscape: at least one lamp's glow and one pillar's shaft read in the frame too.
+      const lamps: THREE.Vector3[] = [];
+      const pillars: THREE.Vector3[] = [];
+      scene.traverse((o) => {
+        if ((o as THREE.PointLight).isPointLight) lamps.push(o.getWorldPosition(new THREE.Vector3()).project(camera));
+        const g = (o as THREE.Mesh).geometry as THREE.CylinderGeometry | undefined;
+        if (g?.type === 'CylinderGeometry' && g.parameters.height > 3) pillars.push(o.getWorldPosition(new THREE.Vector3()).setY(1).project(camera)); // the shaft at 1 m
+      });
+     
+      expect(lamps.some(inside)).toBe(true);
+      expect(pillars.some(inside)).toBe(true);
+    }
   });
 });

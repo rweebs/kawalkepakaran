@@ -46,8 +46,12 @@ const REST_Y = TABLE_H + DIE.side / 2;
 /** The dice's resting spots, player's two then court's two (x, z), and how far a throw scatters them and turns them. */
 const REST = [[-0.22, -0.08], [-0.22, 0.08], [0.22, -0.08], [0.22, 0.08]] as const;
 const SCATTER = { pos: 0.03, yaw: 0.25 } as const;
-/** How high a tumbling die rises at mid-throw (m), and the whole turns it spins on the way: 1 up to MAX_TURNS. */
-const HOP = 0.32;
+/**
+ * How high a tumbling die rises at mid-throw (m), by its lane: each side's first die arcs low and its second high, so the
+ * two never meet in the air. A die spins its whole turns (1 up to MAX_TURNS) on a smoothstep of the eased time: slowly
+ * near the board, fastest at the top of its arc.
+ */
+const HOP = [0.2, 0.55] as const;
 const MAX_TURNS = 2;
 /** The dice as the hall opens. */
 const START: Throw = { player: [1, 3], court: [4, 6] };
@@ -58,13 +62,23 @@ const TOKENS = 8;
 
 /** The seats, either side of the board along x, and the view of both from the hall's near side. */
 const SEAT_X = 0.85;
-const CAMERA = { fov: 40, near: 0.05, far: 40, pos: [0, 1.15, 1.45], at: [0, 0.12, 0] } as const;
+/**
+ * The camera: from the near side, a little above the seated heads. The vertical fov is `fov` (deg) at the least, widened
+ * on a narrow screen so `halfWidth` m either side of the board's middle (both seats, with room) stays in frame.
+ */
+const CAMERA = { fov: 44, halfWidth: 1.55, near: 0.05, far: 40, pos: [0, 1.05, 2.3], at: [0, 0.4, 0] } as const;
 const PIXEL_CAP = { desktop: 2, mobile: 1.5 } as const;
 /** The lamps: warm, steady, never flickering; the dusk sky's cool fill through the hall. */
-const LAMP = { color: '#ffb36b', intensity: 2.4, distance: 7, decay: 1.6, at: [[-2.2, 1.4, -1.6], [2.2, 1.4, -1.6], [0, 1.6, 1.8]] } as const;
+const LAMP = { color: '#ffb36b', intensity: 2.4, distance: 7, decay: 1.6, at: [[-2.2, 1.25, -1.6], [2.2, 1.25, -1.6], [0, 1.8, 3]] } as const;
 const DUSK = { sky: '#6b5a86', ground: '#2a1a10', fill: 0.55, air: '#1c1410', fogNear: 4, fogFar: 12 } as const;
 
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
+/** `x` held to 0..1; NaN reads as 0. */
+const clamp01 = (x: number) => (x > 0 ? (x < 1 ? x : 1) : 0);
+const smooth = (x: number) => {
+  const t = clamp01(x);
+  return t * t * (3 - 2 * t);
+};
 
 /** The pasa's face nearest `v` (ties to the lower; ±Infinity to the end faces); what is not a number reads as the lowest face. */
 function nearestFace(v: unknown): number {
@@ -207,6 +221,14 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
   const camera = new THREE.PerspectiveCamera(CAMERA.fov, w0 / h0, CAMERA.near, CAMERA.far);
   camera.position.set(...CAMERA.pos);
   camera.lookAt(...CAMERA.at);
+  const reach = Math.hypot(CAMERA.pos[0] - CAMERA.at[0], CAMERA.pos[1] - CAMERA.at[1], CAMERA.pos[2] - CAMERA.at[2]);
+  /** Fits the view to an aspect: the floor fov, or wider when the screen is too narrow to hold both seats. */
+  function fit(aspect: number): void {
+    camera.aspect = aspect;
+    camera.fov = Math.max(CAMERA.fov, ((2 * Math.atan(CAMERA.halfWidth / reach / aspect)) * 180) / Math.PI);
+    camera.updateProjectionMatrix();
+  }
+  fit(w0 / h0);
 
   const M = palette();
   scene.add(new THREE.HemisphereLight(DUSK.sky, DUSK.ground, DUSK.fill), hall(M));
@@ -271,13 +293,17 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
       d.mesh.position.copy(d.toPos);
     }
   }
-  /** Each die `e` (eased, 0..1) of the way: a slerp to its face, spun whole turns on its axis (slow at first), on an arc. */
+  /**
+   * Each die `e` (eased, 0..1) of the way: a slerp to its face, spun whole turns on its axis (slowly at either end), on
+   * its lane's arc. The tests fly all 256 throws: no die dips under the board's top and no two dice meet.
+   */
   function pose(e: number): void {
-    for (const d of dice) {
-      spin.setFromAxisAngle(d.axis, d.turns * Math.PI * 2 * e * e);
+    for (let i = 0; i < dice.length; i++) {
+      const d = dice[i];
+      spin.setFromAxisAngle(d.axis, d.turns * Math.PI * 2 * smooth(e));
       d.mesh.quaternion.slerpQuaternions(d.from, d.to, e).premultiply(spin);
       d.mesh.position.lerpVectors(d.fromPos, d.toPos, e);
-      d.mesh.position.y += HOP * Math.sin(Math.PI * e);
+      d.mesh.position.y += HOP[i % 2] * Math.sin(Math.PI * e);
     }
   }
   aim(START);
@@ -310,7 +336,7 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
     let landed = false;
     if (pending) {
       if (Number.isNaN(pending.start)) pending.start = ts;
-      const k = o.reducedMotion ? 1 : (ts - pending.start) / (WAR.dice.tumble * 1000);
+      const k = o.reducedMotion ? 1 : clamp01((ts - pending.start) / (WAR.dice.tumble * 1000));
       if (k >= 1) {
         place();
         landed = true;
@@ -322,7 +348,7 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
     for (let i = 0; i < TOKENS; i++) {
       if (!staked[i] || dimmed[i]) continue;
       if (Number.isNaN(fadeStart[i])) fadeStart[i] = ts;
-      const k = (ts - fadeStart[i]) / (WAR.dice.stake * 1000);
+      const k = clamp01((ts - fadeStart[i]) / (WAR.dice.stake * 1000));
       if (k >= 1) {
         tokens[i].opacity = TOKEN.dim;
         dimmed[i] = true;
@@ -357,8 +383,7 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
     resize(w, h) {
       if (disposed || !(Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0)) return;
       renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      fit(w / h);
       renderer.render(scene, camera);
     },
     dispose() {
