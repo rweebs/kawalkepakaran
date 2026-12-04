@@ -58,9 +58,14 @@ function outOfBounds(to: string): string | null {
   return null;
 }
 
+/** The site's page chrome, which the war pages render through: build-time markup (banner, nav, footer, meta), not war
+ * code, whose own imports (the footer's sitemap line reads src/data/) never reach the island. Exactly this one layout,
+ * matched whole: no other layout, page or src/lib/ path is a stop. */
+const CHROME_STOPS: readonly string[] = ['src/layouts/BaseLayout.astro'];
+
 /** Where the walk stops: the allow-listed case modules (their type-only `./types` import is erased at build), the
- * shared scene's pieces and the war's own files, which this test reads one by one. */
-const walkStops = (p: string) => CASE_ALLOWED.has(p) || p.startsWith('src/lib/bowobharata/') || p.startsWith(`${WAR_LIB}/`);
+ * shared scene's pieces, the war's own files, which this test reads one by one, and the page chrome. */
+const walkStops = (p: string) => CASE_ALLOWED.has(p) || p.startsWith('src/lib/bowobharata/') || p.startsWith(`${WAR_LIB}/`) || CHROME_STOPS.includes(p);
 
 /** The first out-of-bounds path a module reaches through its relative imports, transitively, with the chain to it. */
 function reaches(from: string, seen = new Set<string>()): string[] | null {
@@ -100,6 +105,24 @@ describe('war isolation (source)', () => {
   it('walks the war files that exist so far', () => {
     expect(WAR_FILES).toContain(`${WAR_LIB}/copy.ts`);
     expect(WAR_FILES).toContain(`${WAR_LIB}/tuning.ts`);
+  });
+
+  it('walks both war pages', () => {
+    expect(WAR_FILES).toContain('src/pages/pantau/bowobharata/perang.astro');
+    expect(WAR_FILES).toContain('src/pages/en/monitor/bowobharata/war.astro');
+  });
+
+  it('stops only at the one page layout: no other layout, no page and no src/lib/ path', () => {
+    expect(CHROME_STOPS).toEqual(['src/layouts/BaseLayout.astro']);
+    expect(walkStops('src/layouts/BaseLayout.astro')).toBe(true);
+    for (const p of ['src/layouts/ArticleLayout.astro', 'src/layouts/Other.astro', 'src/pages/pantau/bowobharata.astro', 'src/pages/pantau.astro', 'src/lib/sitemap-latest.ts', 'src/lib/pantau-props.ts', 'src/lib/site.ts', 'src/components/DisclaimerBanner.astro'])
+      expect(walkStops(p), p).toBe(false);
+    // The stop is needed and real: past it the walk would reach the dossier's data through the footer's sitemap line.
+    expect(reaches('src/layouts/BaseLayout.astro')?.at(-1)).toMatch(/^src\/data\//);
+    // A war page that imports the layout passes; one that imports what the layout imports does not.
+    const page = 'src/pages/pantau/bowobharata/perang.astro';
+    expect(violations(page, `import BaseLayout from '../../../layouts/BaseLayout.astro';`)).toEqual([]);
+    expect(violations(page, `import { SITEMAP_LATEST } from '../../../lib/sitemap-latest';`)).toHaveLength(1);
   });
 
   it('the import check resolves the way the bundler does, and names each way out', () => {

@@ -15,7 +15,7 @@ import { siteOg, type OgImage } from '../lib/og';
 import { SITEMAP_LATEST } from '../lib/sitemap-latest';
 
 interface Crumb { name: string; path: string }
-const { title, description, path, jsonLd, noindex, ogType = 'website', breadcrumbs, author, locale: localeProp, alternates: alternatesProp, image: imageProp, ogTitle, publishedTime, modifiedTime, section, feeds = [] } = Astro.props as {
+const { title, description, path, jsonLd, noindex, ogType = 'website', breadcrumbs, author, locale: localeProp, alternates: alternatesProp, image: imageProp, ogTitle, publishedTime, modifiedTime, section, feeds = [], fiction } = Astro.props as {
   title: string; description: string; path: string; jsonLd?: object | object[]; noindex?: boolean;
   ogType?: 'website' | 'article'; breadcrumbs?: Crumb[]; author?: string;
   locale?: Locale; alternates?: Partial<Record<Locale, string>>;
@@ -27,6 +27,9 @@ const { title, description, path, jsonLd, noindex, ogType = 'website', breadcrum
   publishedTime?: string; modifiedTime?: string; section?: string;
   /** Extra RSS feeds for this page (e.g. one expert's feed), linked after the site feed. */
   feeds?: { title: string; href: string }[];
+  /** Opt-in for the war pages only: the banner holds this note in place of the site disclaimer, and the nav and footer
+   * leave out the case, Monitor and the author. Every other page leaves it unset and renders as before. */
+  fiction?: string;
 };
 const locale: Locale = localeProp ?? pathLocale(path);
 const ui = UI[locale];
@@ -35,7 +38,9 @@ const alternates = alternatesProp ?? alternatesForPath(path);
 const hreflangs = alternates && LOCALES.every((l) => alternates[l]) ? alternates : undefined;
 const switchTo = otherLocale(locale);
 const switchHref = alternates?.[switchTo] ?? routePath('home', switchTo);
-const nav = navFor(locale);
+// The fiction pages' menu drops the Kasus group and the Pantau link.
+const hidden = new Set([routePath('archive', locale), routePath('monitor', locale)]);
+const nav = fiction ? navFor(locale).filter((e) => ('items' in e ? !e.items.some((i) => hidden.has(i.href)) : !hidden.has(e.href))) : navFor(locale);
 const canonical = new URL(path, SITE.url).toString();
 const image = imageProp ?? siteOg(locale);
 const ogImage = new URL(image.src, SITE.url).toString();
@@ -114,7 +119,7 @@ const lds = [
   </head>
   <body>
     <a class="skip-link" href="#main">{ui.skipToContent}</a>
-    <DisclaimerBanner locale={locale} />
+    <DisclaimerBanner locale={locale} note={fiction} />
     <header class="nav">
       <div class="container">
         <a href={routePath('home', locale)} class="brand"><img src="/logo-kawal.svg" alt="" width="32" height="32" />{SITE.name}</a>
@@ -150,8 +155,8 @@ const lds = [
     <script>import '../scripts/nav-menu';</script>
     <script>if (document.querySelector('[data-reveal]')) import('../scripts/reveal');</script>
     <footer class="footer"><div class="container">
-      <p>{ui.footer(SITE.author)} {ui.corrections}: <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. {ui.projectOf} <a href="https://www.infraloka.co.id" rel="noopener noreferrer">InfraLoka</a>. <a href={routePath('policy', locale)}>{ui.policies}</a> · <a href={`${routePath('policy', locale)}#catatan-koreksi`}>{FOOT.log}</a> · <a href={routePath('updates', locale)}>{FOOT.updates}</a> · <a href={feedHref}>{ui.rss}</a> · <a href="/klaim.json">{ui.data}</a></p>
-      {infoDay && (
+      <p>{!fiction && <>{ui.footer(SITE.author)} {ui.corrections}: <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. </>}{ui.projectOf} <a href="https://www.infraloka.co.id" rel="noopener noreferrer">InfraLoka</a>. <a href={routePath('policy', locale)}>{ui.policies}</a> · <a href={`${routePath('policy', locale)}#catatan-koreksi`}>{FOOT.log}</a> · <a href={routePath('updates', locale)}>{FOOT.updates}</a> · <a href={feedHref}>{ui.rss}</a> · <a href="/klaim.json">{ui.data}</a></p>
+      {infoDay && !fiction && (
         <p class="muted footer__info">{FOOT.info}: <time datetime={infoDay}>{formatDateLocale(infoDay, locale)}</time>{checkedDay && <> · {FOOT.checked} <time datetime={checkedDay}>{formatDateLocale(checkedDay, locale)}</time></>} · <a href={routePath('monitor', locale)}>{FOOT.monitor}</a></p>
       )}
       <p class="muted">{ui.license} <a href={`${SITE.repo}/blob/main/LICENSE-CONTENT.md`} rel="noopener noreferrer">LICENSE-CONTENT</a></p>

@@ -50,6 +50,8 @@ export interface GameCopy {
   entryLink: string;
   /** Short line next to the link. */
   entryNote: string;
+  /** The title screen's link to the war mode (Kurukshetra: Perang), beside the start button. */
+  warLink: string;
   /** Note beside the link on /pantau, which has no allegory of its own. */
   monitorNote: string;
   /** Server-rendered text shown until the island loads, and the link to the readable case page. */
@@ -174,6 +176,7 @@ export const GAME_COPY: Record<Locale, GameCopy> = {
     kicker: 'Kiasan Mahabharata yang bisa dimainkan',
     gateTitle: 'Sebelum bermain',
     gateStart: 'Mulai bermain',
+    warLink: 'Mainkan mode perang Kurukshetra',
     allegation: 'Dugaan Pelapor, bukan temuan polisi. Praduga tak bersalah berlaku.',
     reply: 'Hak jawab',
     prologueTitle: 'Sebelum Perang',
@@ -382,6 +385,7 @@ export const GAME_COPY: Record<Locale, GameCopy> = {
     kicker: 'A playable Mahabharata allegory',
     gateTitle: 'Before you play',
     gateStart: 'Start playing',
+    warLink: 'Play the Kurukshetra war mode',
     allegation: "The Pelapor's allegation, not a police finding. The presumption of innocence applies.",
     reply: 'Right of reply',
     prologueTitle: 'Before the War',

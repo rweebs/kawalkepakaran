@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
-import { routePath, alternatesForPath } from '../src/i18n';
+import { routePath, alternatesForPath, localizedPath } from '../src/i18n';
 import { PAGE_LASTMOD } from '../src/lib/site';
 import { GAME_DATA_SRC } from '../src/lib/bowobharata-game/data';
 import { perkara, islandData, islandSrc, ISLANDS } from '../src/lib/pantau-props';
@@ -110,6 +110,25 @@ describe('bowobharata game routes', () => {
   });
   it('the case page renders entryNote beside the button', () => {
     expect(read('src/pages/kasus/abil-sudarman/bowobharata.astro')).toContain('GAME_COPY[locale].entryNote');
+  });
+  it('the war mode has its own pair of routes beside the case game, which stays where it is', () => {
+    expect(localizedPath('bowobharataWar', 'id')).toBe('/pantau/bowobharata/perang');
+    expect(localizedPath('bowobharataWar', 'en')).toBe('/en/monitor/bowobharata/war');
+    expect(alternatesForPath('/en/monitor/bowobharata/war')).toEqual({ id: '/pantau/bowobharata/perang', en: '/en/monitor/bowobharata/war' });
+    expect(localizedPath('bowobharataGame', 'id')).toBe('/pantau/bowobharata');
+    expect(localizedPath('bowobharataGame', 'en')).toBe('/en/monitor/bowobharata');
+  });
+  it('the war page has a lastmod, its sitemap sources and an entry after the case game\'s', () => {
+    expect(PAGE_LASTMOD['/pantau/bowobharata/perang']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const sm = read('src/lib/sitemap-entries.ts');
+    expect(sm).toContain("'/pantau/bowobharata/perang': ['src/components/BowobharataWar.tsx', 'src/components/bowobharata-war', 'src/lib/bowobharata-war', 'src/lib/bowobharata/model-credits.ts'],");
+    const game = sm.indexOf("{ path: ROUTES.bowobharataGame.id, lastmod: pageLastmod('/pantau/bowobharata') },");
+    const war = sm.indexOf("{ path: ROUTES.bowobharataWar.id, lastmod: pageLastmod('/pantau/bowobharata/perang') },");
+    expect(game).toBeGreaterThan(-1);
+    expect(war).toBeGreaterThan(game);
+    expect(sm.match(/ROUTES\.bowobharataWar\.id/g)).toHaveLength(1);
+    // pageSources reads `src/pages${path}.astro`: the page's own file is one of its sources, so an edit to it moves the lastmod.
+    expect(existsSync('src/pages/pantau/bowobharata/perang.astro')).toBe(true);
   });
   it('descriptions keep the allegation qualifier and avoid "dossier"', () => {
     expect(GAME_COPY.en.description).toContain('not police findings');

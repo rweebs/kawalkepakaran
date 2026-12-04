@@ -1,0 +1,26 @@
+---
+// BOWOBHARATA war mode (Kurukshetra: Perang): the epic's eighteen days as a game. Pure epic: no case art, copy or link, and
+// the layout's fiction chrome in place of the site disclaimer. The island is client-only (three.js).
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BowobharataWar from '../../../components/BowobharataWar';
+import { localizedPath, type Locale } from '../../../i18n';
+import { SITE } from '../../../lib/site';
+import { pageLd } from '../../../lib/schema-org';
+import { WAR_COPY } from '../../../lib/bowobharata-war/copy';
+import { CREDITS, CREDITS_EN } from '../../../lib/bowobharata/model-credits';
+const { locale = 'id' } = Astro.props as { locale?: Locale };
+const W = WAR_COPY[locale];
+const path = localizedPath('bowobharataWar', locale);
+const ld = pageLd({ name: W.title, path, locale, description: W.description });
+// The scene's 3D models, credited under the stage in the page's language (model-credits.ts): CC BY asks for the author.
+const credits = locale === 'en' ? CREDITS_EN : CREDITS;
+---
+<BaseLayout title={W.title} description={W.description} path={path} locale={locale} jsonLd={ld} author={SITE.name} fiction={W.fictionNote} breadcrumbs={[{ name: W.title, path }]}>
+  <div class="container pad-block">
+    <h1>{W.title}</h1>
+    <BowobharataWar client:only="react" locale={locale}>
+      <p slot="fallback">{W.noscript}</p>
+    </BowobharataWar>
+    <section class="bb-credits muted" aria-label={W.creditsLabel}><h2 class="bb-credits__title">{W.credits}</h2><ul>{credits.map((c) => <li>{c.text} <a href={c.source} rel="noopener noreferrer">{W.creditSource}</a></li>)}</ul></section>
+  </div>
+</BaseLayout>
