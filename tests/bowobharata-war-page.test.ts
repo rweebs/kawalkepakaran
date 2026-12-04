@@ -2,7 +2,8 @@
 // into (the fiction note in the banner, the site as the meta author) and the 3D credits under the stage. The rendered
 // pages are checked in tests-astro/bowobharata-war-page.test.ts.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { GAME_COPY } from '../src/lib/bowobharata-game/copy';
 import { WAR_COPY } from '../src/lib/bowobharata-war/copy';
 
@@ -11,6 +12,42 @@ const ID_PAGE = 'src/pages/pantau/bowobharata/perang.astro';
 const EN_PAGE = 'src/pages/en/monitor/bowobharata/war.astro';
 const BANNER = 'src/components/DisclaimerBanner.astro';
 const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
+
+/**
+ * The source with its comments removed, so a pin reads code and not a note about it: HTML `<!-- -->`, JS and JSX block
+ * comments (`/* *\/`, so `{/* *\/}` leaves `{}`) and `//` line comments. It walks the text once and skips over string
+ * literals: a `//` or `/*` inside '…', "…" or `…` (an attribute such as href="https://…", an import path) is part of the
+ * string and kept. A '…' or "…" string ends at its closing quote or at the end of the line, so a stray apostrophe in
+ * markup text cannot swallow the rest of the file; a template literal may span lines. Known limit: a bare `//` in
+ * markup text outside any quote (a URL written as plain text) or inside a regex literal is read as a comment.
+ */
+function code(src: string): string {
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    const two = src.slice(i, i + 2);
+    if (src.startsWith('<!--', i)) {
+      const end = src.indexOf('-->', i + 4);
+      i = end < 0 ? src.length : end + 3;
+    } else if (two === '/*') {
+      const end = src.indexOf('*/', i + 2);
+      i = end < 0 ? src.length : end + 2;
+    } else if (two === '//') {
+      const end = src.indexOf('\n', i);
+      i = end < 0 ? src.length : end;
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < src.length && src[j] !== c && (c === '`' || src[j] !== '\n')) j += src[j] === '\\' ? 2 : 1;
+      out += src.slice(i, Math.min(j + 1, src.length));
+      i = j + 1;
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
 /** Every module specifier a source names (static imports, re-exports, side-effect imports and import()). */
 const specifiers = (src: string) => [...src.matchAll(/\b(?:from|import)\s*\(?\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
 
@@ -22,9 +59,27 @@ const FORBIDDEN_IMPORT = [
 ];
 const forbiddenIn = (src: string) => specifiers(src).filter((s) => FORBIDDEN_IMPORT.some((r) => r.test(s)));
 
+describe('the comment stripper', () => {
+  it('drops HTML, JSX, block and line comments, and keeps // and /* inside strings', () => {
+    expect(code('a <!-- b --> c')).toBe('a  c');
+    expect(code('<A {/* x={1} */} />')).toBe('<A {} />');
+    expect(code('x = 1; // note\ny = 2;')).toBe('x = 1; \ny = 2;');
+    expect(code('/* one\ntwo */z')).toBe('z');
+    expect(code(`<a href="https://example.org/x">u</a>`)).toBe(`<a href="https://example.org/x">u</a>`);
+    expect(code(`import a from '../x'; const u = 'http://h/*p*/'; const t = \`//\${u}\`;`)).toBe(`import a from '../x'; const u = 'http://h/*p*/'; const t = \`//\${u}\`;`);
+    expect(code(`const q = 'it\\'s'; // c`)).toBe(`const q = 'it\\'s'; `);
+    // A stray apostrophe in markup text ends at the line's end and does not hide a later comment.
+    expect(code("<p>Don't</p>\n<!-- hidden -->x")).toBe("<p>Don't</p>\nx");
+  });
+});
+
 describe('the war pages (source)', () => {
-  const id = read(ID_PAGE);
-  const en = read(EN_PAGE);
+  // `id` and `en` are code only (comments stripped) for the pins that must be present; the raw text is read by the
+  // checks for what must be absent, which a comment should trip too.
+  const idRaw = read(ID_PAGE);
+  const enRaw = read(EN_PAGE);
+  const id = code(idRaw);
+  const en = code(enRaw);
 
   it('the forbidden-import check names each way into the case', () => {
     expect(forbiddenIn(`import a from '../../../assets/bowobharata/labelled/krishna.jpg';`)).toHaveLength(1);
@@ -39,10 +94,10 @@ describe('the war pages (source)', () => {
   });
 
   it('neither page imports the case data, copy, art or game', () => {
-    expect(forbiddenIn(id), ID_PAGE).toEqual([]);
-    expect(forbiddenIn(en), EN_PAGE).toEqual([]);
-    expect(id).not.toMatch(/\.(?:jpe?g|png|webp|avif|svg)['"]/);
-    expect(id).not.toMatch(/getImage|FRAMING|posters/);
+    expect(forbiddenIn(idRaw), ID_PAGE).toEqual([]);
+    expect(forbiddenIn(enRaw), EN_PAGE).toEqual([]);
+    expect(idRaw).not.toMatch(/\.(?:jpe?g|png|webp|avif|svg)['"]/);
+    expect(idRaw).not.toMatch(/getImage|FRAMING|posters/);
   });
 
   it('the EN page wraps the ID page, as the case pair does', () => {
@@ -61,7 +116,7 @@ describe('the war pages (source)', () => {
   it('opts into the fiction chrome once, names the site as the meta author, and shows no case disclaimer or link', () => {
     expect(count(id, /fiction=\{W\.fictionNote\}/g)).toBe(1);
     expect(count(id, /author=\{SITE\.name\}/g)).toBe(1);
-    expect(id).not.toMatch(/\.disclaimer|routePath\('bowobharata'|routePath\('monitor'|crumbMonitor/);
+    expect(idRaw).not.toMatch(/\.disclaimer|routePath\('bowobharata'|routePath\('monitor'|crumbMonitor/);
     expect(id).toMatch(/breadcrumbs=\{\[\{ name: W\.title, path \}\]\}/);
     expect(id).toContain('pageLd({ name: W.title, path, locale, description: W.description })');
     expect(id).toContain("const W = WAR_COPY[locale];");
@@ -94,20 +149,40 @@ describe('the war pages (source)', () => {
   });
 });
 
+/** Every case-game source: the island, its components and its library. */
+const CASE_GAME_ROOTS = ['src/components/bowobharata-game', 'src/components/BowobharataGame.tsx', 'src/lib/bowobharata-game'];
+const SCREENS = 'src/components/bowobharata-game/screens.tsx';
+/** A link to the war mode however it is written: the route key (any quoting, routePath or ROUTES) or either path. */
+const WAR_LINK = /bowobharataWar|\/pantau\/bowobharata\/perang|\/en\/monitor\/bowobharata\/war/g;
+function walk(p: string): string[] {
+  if (!existsSync(p)) return [];
+  if (!statSync(p).isDirectory()) return [p];
+  return readdirSync(p).flatMap((n) => walk(join(p, n)));
+}
+
 describe('the case game links to the war mode', () => {
   it('its copy labels the link in both languages, each in its own words', () => {
     for (const l of ['id', 'en'] as const) expect(GAME_COPY[l].warLink.length, l).toBeGreaterThan(0);
     expect(GAME_COPY.id.warLink).not.toBe(GAME_COPY.en.warLink);
   });
-  it('the Gate holds the link in its actions row, and no other case-game screen does', () => {
-    const screens = read('src/components/bowobharata-game/screens.tsx');
-    expect(count(screens, /routePath\('bowobharataWar', locale\)/g)).toBe(1);
+  it('the war-link pattern reads every spelling of the war route, and not the copy key', () => {
+    for (const s of [`routePath('bowobharataWar', locale)`, `routePath("bowobharataWar", locale)`, 'ROUTES.bowobharataWar.id', `href="/pantau/bowobharata/perang"`, `'/en/monitor/bowobharata/war'`])
+      expect(count(s, WAR_LINK), s).toBe(1);
+    for (const s of ['c.warLink', 'warLink: string;', `warLink: 'Play the Kurukshetra war mode'`, "routePath('bowobharataGame', locale)", '/pantau/bowobharata'])
+      expect(count(s, WAR_LINK), s).toBe(0);
+  });
+  it('the Gate holds the only war link of the whole case game: one in screens.tsx, none in any other case-game source', () => {
+    const files = CASE_GAME_ROOTS.flatMap(walk).filter((f) => /\.(?:ts|tsx|astro|js|mjs)$/.test(f));
+    expect(files).toEqual(expect.arrayContaining([SCREENS, 'src/components/BowobharataGame.tsx', 'src/lib/bowobharata-game/copy.ts', 'src/components/bowobharata-game/Radar.tsx']));
+    const hits = Object.fromEntries(files.map((f) => [f, count(code(read(f)), WAR_LINK)]).filter(([, n]) => n));
+    expect(hits).toEqual({ [SCREENS]: 1 });
+    const screens = code(read(SCREENS));
     expect(screens).toContain(`<div className="bg-actions"><button type="button" className="btn" onClick={onStart}>{c.gateStart}</button><a href={routePath('bowobharataWar', locale)}>{c.warLink}</a></div>`);
   });
 });
 
 describe('DisclaimerBanner (source)', () => {
-  const src = read(BANNER);
+  const src = code(read(BANNER));
   it('renders data-disclaimer once, and the case disclaimer with its read-more link only without a note', () => {
     expect(count(src, /data-disclaimer/g)).toBe(1);
     expect(count(src, /t\.disclaimer/g)).toBe(1);
@@ -117,7 +192,7 @@ describe('DisclaimerBanner (source)', () => {
 });
 
 describe('BaseLayout (source): the fiction chrome is opt-in', () => {
-  const layout = read('src/layouts/BaseLayout.astro');
+  const layout = code(read('src/layouts/BaseLayout.astro'));
   it('passes the note to the banner and gates the nav and footer on fiction', () => {
     expect(layout).toContain('<DisclaimerBanner locale={locale} note={fiction} />');
     expect(layout).toMatch(/fiction\?: string/);

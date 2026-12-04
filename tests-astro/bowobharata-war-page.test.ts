@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { homedir } from 'node:os';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { getContainerRenderer } from '@astrojs/react/container-renderer';
 import { loadRenderers } from 'astro:container';
@@ -26,6 +27,56 @@ const caseHrefs = (html: string) =>
   [...html.matchAll(/href="([^"]*)"/g)]
     .map((m) => m[1].replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, ''))
     .filter((h) => /^\/(?:kasus|arsip|pantau|en\/cases|en\/archive|en\/monitor)(?:\/|$)/.test(h) && !WAR_PATHS.has(h));
+const FORBIDDEN_PATH = /^\/(?:kasus|arsip|pantau|en\/cases|en\/archive|en\/monitor)(?:\/|$)/;
+
+/** The dev machine's paths. The container renders the island's component-url, the renderer and before-hydration urls
+ * and the script srcs as filesystem paths, which hold the account name; a build emits hashed urls instead. */
+const DEV_ROOTS = [process.cwd(), homedir()];
+/** The HTML with every attribute value that holds a dev path emptied, whatever the attribute. */
+const withoutDevPaths = (html: string) =>
+  html.replace(/(\s[^\s=<>"']+)="([^"]*)"/g, (m, name: string, value: string) => (DEV_ROOTS.some((r) => value.includes(r)) ? `${name}=""` : m));
+
+// The two places the site's repository handle stays on the war pages, both site chrome the brief keeps: the footer's
+// licence link and the JSON-LD publisher's sameAs. The owner has a pending decision on them (an OWNER item in the
+// ledger). Pinned as an exact list, in page order: a third occurrence of the handle fails.
+const HANDLE_EXCEPTIONS = ['https://github.com/rweebs/kawalkepakaran', 'https://github.com/rweebs/kawalkepakaran/blob/main/LICENSE-CONTENT.md'];
+/** A person's name, handle or mail host, in any case. Not plain `bowo`: the route slug and BOWOBHARATA carry it. */
+const PERSONAL = /rahmat|wibowo|rweebs|rahmatwi|gmail/i;
+
+/** The page's JSON-LD blocks, parsed. */
+const jsonLdOf = (html: string): unknown[] =>
+  [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+/** What a JSON-LD value holds that the war pages may not: an author, a Person, a url or id into the case, the archive
+ * or Monitor (other than the two war pages). */
+function jsonLdProblems(v: unknown, at = '$'): string[] {
+  if (Array.isArray(v)) return v.flatMap((x, i) => jsonLdProblems(x, `${at}[${i}]`));
+  if (v && typeof v === 'object') {
+    return Object.entries(v).flatMap(([k, x]) => [
+      ...(k === 'author' ? [`${at}.author`] : []),
+      ...(k === '@type' && (x === 'Person' || (Array.isArray(x) && x.includes('Person'))) ? [`${at} is a Person`] : []),
+      ...jsonLdProblems(x, `${at}.${k}`),
+    ]);
+  }
+  if (typeof v === 'string' && /^(?:https?:\/\/[^/]+)?\//.test(v)) {
+    const path = v.replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '');
+    if (FORBIDDEN_PATH.test(path) && !WAR_PATHS.has(path)) return [`${at} points into ${path}`];
+  }
+  return [];
+}
+
+describe('the privacy checks read what they are meant to', () => {
+  it('the dev-path stripping empties any attribute holding a dev path, and nothing else', () => {
+    const dev = `${process.cwd()}/src/components/X.tsx`;
+    expect(withoutDevPaths(`<astro-island component-url="${dev}" props="{}"><script src="${homedir()}/x.ts"></script><a href="/pakar">`))
+      .toBe('<astro-island component-url="" props="{}"><script src=""></script><a href="/pakar">');
+  });
+  it('the JSON-LD check names an author, a Person and a url into the case, and lets the war pages through', () => {
+    expect(jsonLdProblems({ '@type': 'WebPage', url: 'https://kawalkepakaran.org/pantau/bowobharata/perang', item: '/en/monitor/bowobharata/war' })).toEqual([]);
+    expect(jsonLdProblems({ author: { '@type': 'Person', url: '/tentang' } })).toHaveLength(2);
+    expect(jsonLdProblems({ publisher: { '@id': 'https://kawalkepakaran.org/arsip#x' } })).toHaveLength(1);
+    expect(jsonLdProblems([{ itemListElement: [{ item: 'https://kawalkepakaran.org/pantau' }] }, { '@type': ['Thing', 'Person'] }])).toHaveLength(2);
+  });
+});
 
 describe('the case game page keeps its chrome', () => {
   let container: AstroContainer;
@@ -87,6 +138,17 @@ describe('the war pages, rendered', () => {
       // The noscript line sits in the island's fallback.
       expect(html).toContain(esc(W.noscript));
       // No person, no mail address, no line about rahmatwibowo.net, no link into the case, the archive or Monitor.
+      // First the dev paths go, and nothing of them may be left, so the stripping hides nothing else.
+      const shown = withoutDevPaths(html);
+      for (const r of DEV_ROOTS) expect(shown, 'a dev path left after the stripping').not.toContain(r);
+      // Then the handle: exactly the two kept occurrences, in page order, removed before the case-insensitive check.
+      expect(shown.match(/[^\s"'<>]*rweebs[^\s"'<>]*/gi)).toEqual(HANDLE_EXCEPTIONS);
+      const rest = HANDLE_EXCEPTIONS.reduce((h, x) => h.replace(x, ''), shown);
+      expect(rest.match(new RegExp(PERSONAL.source, 'gi')) ?? []).toEqual([]);
+      // The JSON-LD: no author, no Person, no url or id into the case, the archive or Monitor.
+      const lds = jsonLdOf(html);
+      expect(lds.length).toBeGreaterThan(0);
+      expect(jsonLdProblems(lds)).toEqual([]);
       expect(html).not.toMatch(/Rahmat|Wibowo/);
       expect(html).not.toContain('mailto:');
       expect(html).not.toContain('rahmatwibowo.net');
