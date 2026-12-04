@@ -19,4 +19,5 @@ export const WAR = {
   chakra: { windup: 1.6, radius: 22, bossDamage: 0.25, ease: 0.8 },
   waves: { every: 25, sizes: [30, 40, 50, 60] },
   score: { unit: 10, boss: 500, hpPoint: 2 },
+  dice: { tumble: 1.4 /* s: one throw, eased */, stake: 0.6 /* s: a staked token dims */ },
 } as const;

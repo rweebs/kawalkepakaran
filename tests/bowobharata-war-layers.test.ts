@@ -1425,11 +1425,13 @@ describe('a frame allocates nothing', () => {
 
 describe('the war’s three allow-list', () => {
   // The THREE names and three/examples/jsm imports the war files use so far; tests/bowobharata-game-layers.test.ts
-  // ("three allow-list (all of src)") bounds them to the 74 and 11 already in src. Task 10 adds its own.
+  // ("three allow-list (all of src)") bounds them to the 74 and 11 already in src. Task 10 added the dice hall's.
   const WAR_THREE = new Set([
     'AdditiveBlending', 'BoxGeometry', 'BufferAttribute', 'BufferGeometry', 'Color', 'ConeGeometry', 'CylinderGeometry', 'DoubleSide', 'Euler', 'Group',
     'InstancedBufferAttribute', 'InstancedMesh', 'Material', 'Matrix4', 'Mesh', 'MeshBasicMaterial', 'MeshStandardMaterial', 'Object3D', 'PlaneGeometry',
     'Quaternion', 'SphereGeometry', 'TorusGeometry', 'Vector3',
+    // Task 10, the dice hall: its own renderer, scene, camera, dusk fog and lamps.
+    'Fog', 'HemisphereLight', 'PerspectiveCamera', 'PointLight', 'Scene', 'WebGLRenderer',
   ]);
   const WAR_JSM = new Set(['three/examples/jsm/utils/BufferGeometryUtils.js']);
   const walk = (p: string): string[] => {
@@ -1447,6 +1449,7 @@ describe('the war’s three allow-list', () => {
     expect(FILES).toContain('src/lib/bowobharata-war/world/projectiles3d.ts');
     expect(FILES).toContain('src/lib/bowobharata-war/world/bosses3d.ts');
     expect(FILES).toContain('src/lib/bowobharata-war/world/ultimates3d.ts');
+    expect(FILES).toContain('src/lib/bowobharata-war/world/dice-hall.ts');
   });
 
   it('every THREE name a war file uses is pinned, and every pinned name is used', () => {
