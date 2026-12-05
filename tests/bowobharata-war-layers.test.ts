@@ -675,6 +675,17 @@ function worldTilt(o: THREE.Object3D): number {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(world(o).turn);
   return (Math.acos(Math.min(1, Math.max(-1, up.y))) * 180) / Math.PI;
 }
+/** What a boss's part stands on: a chariot's frame (laid on the slope under its wheels and team), else the boss's root. */
+function mountOf(o: THREE.Object3D): THREE.Object3D {
+  for (let p = o.parent; p; p = p.parent) if (p.name === 'chariot-frame' || p.name.startsWith('boss-')) return p;
+  throw new Error(`${o.name} is on no boss`);
+}
+/** Degrees between an object's own up and the up of what it stands on (its chariot's frame, or the boss's root). */
+function standTilt(o: THREE.Object3D): number {
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(world(o).turn);
+  const base = new THREE.Vector3(0, 1, 0).applyQuaternion(world(mountOf(o)).turn);
+  return (Math.acos(Math.min(1, Math.max(-1, up.dot(base)))) * 180) / Math.PI;
+}
 /** Shown on screen: it and every ancestor visible. */
 function drawn(o: THREE.Object3D): boolean {
   for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
@@ -687,8 +698,9 @@ const boxOf = (o: THREE.Object3D) => {
   return new THREE.Box3().setFromObject(o);
 };
 
-/** A wheel's hub height over the ground under it, as the chariots build it (m). */
+/** A wheel's hub height over the chariot's floor, and its rim's radius out to the tyre's outer edge, as the chariots build them (m). */
 const HUB = 0.92;
+const WHEEL_RIM = 0.9 + 0.07;
 /** The howdah's floor top on the elephant (m), as creatures.ts builds it. */
 const HOWDAH_TOP = 3.06;
 /** How far an object stands above (or below) the ground under its own origin. */
@@ -749,29 +761,30 @@ describe('bosses3d', () => {
     expect(WHEEL_SINK).toEqual({ depth: 0.35, time: 0.8 });
 
     layer.sync(at(0, false), 0);
-    const y0 = world(left).at.y;
-    const r0 = world(right).at.y;
-    expect(worldTilt(body)).toBeLessThan(1e-6);
+    // Heights on the chariot's frame (the wheel's own place on it): the frame itself lies on the slope.
+    const y0 = left.position.y;
+    const r0 = right.position.y;
+    expect(standTilt(body)).toBeLessThan(1e-4);
     // The frame that sinks it (wheelT 0) has not moved it yet.
     layer.sync(at(0), DT);
-    expect(world(left).at.y).toBeCloseTo(y0, 6);
+    expect(left.position.y).toBeCloseTo(y0, 6);
     let prev = y0;
     for (let k = 1; k <= 48; k++) {
       layer.sync(at(k * DT), (k + 1) * DT);
-      const y = world(left).at.y;
+      const y = left.position.y;
       expect(y, `wheelT ${(k * DT).toFixed(3)}`).toBeLessThanOrEqual(prev + 1e-9);
       if (k < 47) expect(y0 - y, `wheelT ${(k * DT).toFixed(3)}`).toBeLessThan(0.35 - 1e-3);
       prev = y;
     }
-    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
-    expect(world(right).at.y).toBeCloseTo(r0, 6);
+    expect(y0 - left.position.y).toBeCloseTo(0.35, 6);
+    expect(right.position.y).toBeCloseTo(r0, 6);
     // The body rolls onto the sunk side: about asin(0.35 / 2.16), 9.3°.
-    expect(worldTilt(body)).toBeCloseTo((Math.asin(0.35 / 2.16) * 180) / Math.PI, 3);
+    expect(standTilt(body)).toBeCloseTo((Math.asin(0.35 / 2.16) * 180) / Math.PI, 3);
     // ...onto the left (its own -z): the body's up leans toward its left side.
-    expect(axis(body, 0, 1, 0).dot(axis(karna, 0, 0, -1))).toBeCloseTo(0.35 / 2.16, 6);
+    expect(axis(body, 0, 1, 0).dot(axis(named(karna, 'chariot-frame'), 0, 0, -1))).toBeCloseTo(0.35 / 2.16, 6);
     // A huge wheelT holds it at 0.35; it never sinks further.
     layer.sync(at(1e9), 2);
-    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
+    expect(y0 - left.position.y).toBeCloseTo(0.35, 6);
 
     // Bhishma's chariot has wheels too; a rule open on his day sinks none of them.
     layer.sync({ ...bossState('day10'), rule: { vulnerable: false, wheelT: 0, volley: 0 } }, 3);
@@ -779,8 +792,8 @@ describe('bosses3d', () => {
     let time = 3;
     for (const wheelT of [0, 0.4, 0.8, 1e9]) {
       layer.sync({ ...bossState('day10'), rule: { vulnerable: true, wheelT, volley: 0 } }, (time += DT));
-      for (const w of ['wheel-left', 'wheel-right']) expect(overGround(named(bhishma, w)), `${w} wheelT ${wheelT}`).toBeCloseTo(HUB, 6);
-      expect(worldTilt(named(bhishma, 'chariot-body'))).toBeLessThan(1e-6);
+      for (const w of ['wheel-left', 'wheel-right']) expect(named(bhishma, w).position.y, `${w} wheelT ${wheelT}`).toBeCloseTo(HUB, 9);
+      expect(standTilt(named(bhishma, 'chariot-body'))).toBeLessThan(1e-4);
     }
   });
 
@@ -790,14 +803,14 @@ describe('bosses3d', () => {
     const left = named(bossRoot(game, 'karna'), 'wheel-left');
     const base = bossState('day17', { speed: 0, hp: 25 });
     layer.sync({ ...base, rule: { ...base.rule, vulnerable: false, wheelT: 0 } }, 0);
-    const y0 = world(left).at.y;
+    const y0 = left.position.y;
     layer.sync({ ...base, rule: { ...base.rule, vulnerable: true, wheelT: 5 } }, DT);
-    expect(y0 - world(left).at.y).toBeCloseTo(0.35, 6);
+    expect(y0 - left.position.y).toBeCloseTo(0.35, 6);
     const closed = { ...base, boss: { ...base.boss, hp: 40, speed: 0 }, rule: { ...base.rule, vulnerable: false, wheelT: 0 } };
     layer.sync(closed, 2 * DT);
-    expect(y0 - world(left).at.y).toBeGreaterThan(0.3);
+    expect(y0 - left.position.y).toBeGreaterThan(0.3);
     for (let k = 3; k <= 2 + 48; k++) layer.sync(closed, k * DT);
-    expect(world(left).at.y).toBeCloseTo(y0, 6);
+    expect(left.position.y).toBeCloseTo(y0, 6);
   });
 
   it('lays Bhishma back over 0.6 s onto a bed of arrows under him, then he and the bed shrink to 0 by 1.5 s, never faster than 2 Hz', () => {
@@ -807,21 +820,19 @@ describe('bosses3d', () => {
     const rider = named(root, 'rider');
     const bed = named(root, 'arrow-bed');
     layer.sync(bossState('day10'), 10);
-    expect([bed.visible, sizeOf(rider), worldTilt(rider)]).toEqual([false, 1, 0]);
+    expect([bed.visible, sizeOf(rider), standTilt(rider)]).toEqual([false, 1, expect.closeTo(0, 3)]);
 
     const down = bossState('day10', { hp: 0 });
     const fell = 10 + DT; // the first frame that sees hp 0
     layer.sync(down, fell);
     layer.sync(down, fell + 0.3);
-    const midway = worldTilt(rider);
+    const midway = standTilt(rider);
     expect(midway).toBeGreaterThan(1);
     expect(midway).toBeLessThan(89);
     layer.sync(down, fell + 0.6);
-    expect(worldTilt(rider)).toBeCloseTo(90, 3);
+    expect(standTilt(rider)).toBeCloseTo(90, 3);
     // Lying back: his own up points behind the chariot, away from its heading.
-    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(world(rider).turn);
-    const f = forward(down.boss.yaw);
-    expect(up.x * f.x + up.z * f.z).toBeCloseTo(-1, 6);
+    expect(axis(rider, 0, 1, 0).dot(axis(mountOf(rider), 1, 0, 0))).toBeCloseTo(-1, 6);
     expect([sizeOf(rider), sizeOf(bed), bed.scale.y]).toEqual([1, 1, 1]);
     // The shafts stand under his back, none rising into him, and none on a horse.
     const him = boxOf(rider);
@@ -903,9 +914,9 @@ describe('bosses3d', () => {
       const down = { ...s, boss: { ...s.boss, hp: 0 } };
       layer.sync(down, 1);
       layer.sync(down, 1.3);
-      expect(worldTilt(rider), kind).toBeGreaterThan(1);
+      expect(standTilt(rider), kind).toBeGreaterThan(1);
       layer.sync(down, 1.6);
-      expect(worldTilt(rider), kind).toBeCloseTo(90, 3);
+      expect(standTilt(rider), kind).toBeCloseTo(90, 3);
       expect(sizeOf(rider), kind).toBe(1);
       layer.sync(down, 2.5);
       expect(sizeOf(rider), kind).toBe(0);
@@ -969,9 +980,9 @@ describe('bosses3d', () => {
     layer.sync(s, 0);
     layer.sync({ ...s, rule: { ...s.rule, vulnerable: true, wheelT: 5 } }, 1);
     const left = named(bossRoot(game, 'karna'), 'wheel-left');
-    expect(overGround(left)).toBeCloseTo(HUB - 0.35, 6);
+    expect(left.position.y).toBeCloseTo(HUB - 0.35, 6);
     layer.sync({ ...s, t: 0, rule: { ...s.rule, vulnerable: false, wheelT: 0 } }, 1 + DT);
-    expect(overGround(left)).toBeCloseTo(HUB, 6);
+    expect(left.position.y).toBeCloseTo(HUB, 6);
 
     const j = bossState('day14', {}, { t: 30 });
     layer.sync(j, 2);
@@ -996,7 +1007,7 @@ describe('bosses3d', () => {
       layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 1);
       layer.sync({ ...s, boss: { ...s.boss, hp: 0 } }, 1.6);
       // His own up against the way his mount faces now: -1 lying back, +1 slumped forward.
-      const facing = axis(root, 1, 0, 0).dot(axis(rider, 0, 1, 0));
+      const facing = axis(mountOf(rider), 1, 0, 0).dot(axis(rider, 0, 1, 0));
       expect(facing, kind).toBeCloseTo(kind === 'jayadratha' ? 1 : -1, 6);
     }
     // Jayadratha's slump keeps every part of him at or over the howdah floor less 0.05 m, frame by frame.
@@ -1037,22 +1048,65 @@ describe('bosses3d', () => {
     }
   });
 
-  it('stands Karna’s team and wheels each on its own ground on the mound’s edge; at the fixed posts the team is within 0.12 m of the root’s ground', () => {
+  it('lays Karna’s chariot frame on the pavilion mound’s slope: each wheel on its axle and on the ground, the yoke on the team, the team on its own ground', () => {
     const { game } = fakeGame();
     const layer = createBosses(game);
-    // At the mound's foot, facing up its slope (and a little across it): the team stands a metre or more above the root.
-    for (const yaw of [2.7, -2.9, Math.PI]) {
-      layer.sync(bossState('day17', { x: PAVILION.x + 10, z: PAVILION.z, yaw, speed: 0 }), 0);
-      const root = bossRoot(game, 'karna');
-      for (const a of animalsOf(root)) expect(Math.abs(overGround(a)), `yaw ${yaw} ${a.name}`).toBeLessThan(0.01);
-      for (const w of ['wheel-left', 'wheel-right']) expect(overGround(named(root, w)), `yaw ${yaw} ${w}`).toBeCloseTo(HUB, 2);
+    const root = bossRoot(game, 'karna');
+    const frame = named(root, 'chariot-frame');
+    const body = named(root, 'chariot-body');
+    // The frame carries the wheels, the pole, the yoke and the body (the rider and the axle with it); the horses stay on the root.
+    for (const n of ['wheel-left', 'wheel-right', 'pole', 'yoke', 'chariot-body']) expect(named(root, n).parent, n).toBe(frame);
+    expect(named(root, 'rider').parent).toBe(body.children[0]);
+    for (const a of animalsOf(root)) expect(a.parent, a.name).toBe(root);
+    const axle = body.children[0].children.find((o) => (o as THREE.Mesh).geometry?.type === 'CylinderGeometry' && Math.abs(o.position.y - HUB) < 1e-9)!;
+    expect(axle, 'the axle').toBeDefined();
+    let worst = { axle: 0, ground: 0, yoke: 0, oldWheel: 0, oldYoke: 0 };
+    // Around the mound at its steepest (8 m from the pavilion) and either side of it, at every heading.
+    for (const r of [6.5, 8, 9.5]) for (let a = 0; a < 12; a++) for (let k = 0; k < 8; k++) {
+      const x = PAVILION.x + r * Math.cos((a * Math.PI) / 6);
+      const z = PAVILION.z + r * Math.sin((a * Math.PI) / 6);
+      const yaw = (k * Math.PI) / 4;
+      layer.sync(bossState('day17', { x, z, yaw, speed: 0 }), 0);
+      const up = axis(frame, 0, 1, 0);
+      const along = axis(axle, 0, 0, 1); // its geometry is turned to lie along its own z
+      const centre = world(axle).at;
+      for (const w of ['wheel-left', 'wheel-right']) {
+        const hub = world(named(root, w)).at;
+        // On the axle: the hub on the axle's line, within the axle's length.
+        const off = hub.clone().sub(centre);
+        const across = off.clone().sub(along.clone().multiplyScalar(off.dot(along)));
+        worst.axle = Math.max(worst.axle, across.length());
+        expect(Math.abs(off.dot(along)), `${w} within the axle`).toBeLessThan(1.15);
+        // On the ground as on level ground: the tyre's lowest point (under the hub, in the frame's plane) sits HUB - WHEEL_RIM
+        // (-0.05 m, the tyre pressed into the ground) from the ground there.
+        const rim = hub.clone().sub(up.clone().multiplyScalar(WHEEL_RIM));
+        worst.ground = Math.max(worst.ground, Math.abs(rim.y - groundHeight(rim.x, rim.z) - (HUB - WHEEL_RIM)));
+        worst.oldWheel = Math.max(worst.oldWheel, Math.abs(groundHeight(hub.x, hub.z) - root.position.y));
+      }
+      // The yoke rides 1.62 m over the frame's floor; the team stands on its own ground: the team's feet, seen from the frame,
+      // lie on its floor (their mean height there), so the yoke meets the horses as it does on level ground.
+      let feet = 0;
+      let oldFeet = 0;
+      for (const h of animalsOf(root)) {
+        feet += frame.worldToLocal(world(h).at.clone()).y;
+        oldFeet += h.position.y;
+      }
+      worst.yoke = Math.max(worst.yoke, Math.abs(feet / 4));
+      worst.oldYoke = Math.max(worst.oldYoke, Math.abs(oldFeet / 4));
+      for (const h of animalsOf(root)) expect(Math.abs(overGround(h)), `${h.name} on its own ground`).toBeLessThan(1e-6);
     }
-    const spread = Math.max(...animalsOf(bossRoot(game, 'karna')).map((a) => Math.abs(a.position.y)));
-    expect(spread, 'the mound is steep there').toBeGreaterThan(0.3);
+    expect(worst.axle, 'a hub off its axle').toBeLessThan(1e-6);
+    expect(worst.ground, 'a wheel off the ground').toBeLessThan(0.05);
+    expect(worst.yoke, 'the yoke off the team').toBeLessThan(0.05);
+    // What the old seam would have shown here (each wheel and the team on its own ground, the rest at the root's height).
+    expect(worst.oldWheel, 'the mound is steep there').toBeGreaterThan(0.6);
+    expect(worst.oldYoke, 'the mound is steep there').toBeGreaterThan(1.5);
+    // On level ground at the fixed posts the frame lies as the ground does: within 2° of level, the team within 0.12 m of the root.
     for (const kind of ['bhishma', 'jayadratha'] as const) {
       layer.sync(bossState(DAY_OF[kind]), 0);
       for (const a of animalsOf(bossRoot(game, kind))) expect(Math.abs(a.position.y), `${kind} ${a.name}`).toBeLessThan(0.12);
     }
+    expect(worldTilt(named(bossRoot(game, 'bhishma'), 'chariot-frame'))).toBeLessThan(2);
   });
 
   it('pins the bosses’ looks the brief names: Bhishma’s white banner, hair and beard; Karna’s gold sun-disc banner', () => {
@@ -1087,22 +1141,22 @@ describe('bosses3d', () => {
       expect(sizeOf(rider), kind).toBe(0);
       // hp above 0 again, the battle clock running on: full size at once, and a fall after it starts from its own first frame.
       layer.sync({ ...s, t: 31 }, 3 + DT);
-      expect([sizeOf(rider), worldTilt(rider) < 1e-6], kind).toEqual([1, true]);
+      expect([sizeOf(rider), standTilt(rider) < 1e-4], kind).toEqual([1, true]);
       layer.sync({ ...down, t: 32 }, 4);
       layer.sync({ ...down, t: 33 }, 4.3);
-      expect(worldTilt(rider), kind).toBeGreaterThan(1);
-      expect(worldTilt(rider), kind).toBeLessThan(89);
+      expect(standTilt(rider), kind).toBeGreaterThan(1);
+      expect(standTilt(rider), kind).toBeLessThan(89);
       layer.sync({ ...down, t: 34 }, 6);
       expect(sizeOf(rider), kind).toBe(0);
       // The retry: hp above 0 again, the battle clock back at 0.
       layer.sync({ ...s, t: 0 }, 6 + DT);
-      expect([sizeOf(rider), worldTilt(rider) < 1e-6, drawn(rider)], kind).toEqual([1, true, true]);
+      expect([sizeOf(rider), standTilt(rider) < 1e-4, drawn(rider)], kind).toEqual([1, true, true]);
       expect(root.position.x).toBeCloseTo(s.boss.x, 6);
       if (kind === 'bhishma') expect(named(root, 'arrow-bed').visible).toBe(false);
       // Defeated again: the fall starts over from this frame.
       layer.sync({ ...down, t: 5 }, 10);
       layer.sync({ ...down, t: 5 }, 10.3);
-      const midway = worldTilt(rider);
+      const midway = standTilt(rider);
       expect(midway, kind).toBeGreaterThan(1);
       expect(midway, kind).toBeLessThan(89);
       expect(sizeOf(rider), kind).toBe(1);
@@ -1110,7 +1164,7 @@ describe('bosses3d', () => {
       layer.sync({ ...down, t: 6 }, 13);
       expect(sizeOf(rider), kind).toBe(0);
       layer.sync({ ...down, t: 1 }, 13 + DT);
-      expect([sizeOf(rider), worldTilt(rider) < 1e-6], kind).toEqual([1, true]);
+      expect([sizeOf(rider), standTilt(rider) < 1e-4], kind).toEqual([1, true]);
     }
   });
 

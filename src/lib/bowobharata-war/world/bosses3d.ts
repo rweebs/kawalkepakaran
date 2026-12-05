@@ -2,6 +2,9 @@
 // in his elephant's howdah, Karna on his chariot under a gold sun-disc with Vijaya in hand. Only the day's boss is shown. Each
 // falls as a unit does, on the scene's clock from the first frame that sees his hp at 0: tipped over in 0.6 s, then shrunk to
 // nothing by 1.5 s. Nobody is shown hit. The animals are never touched: the horses stand, the elephant turns and walks off.
+// On a slope (the pavilion mound) a chariot's frame (body, wheels, pole and yoke) lies on the plane through the ground under its
+// wheels and under its team (slope.ts), so no wheel hangs off its axle and the yoke stays on the horses; the horses stand on
+// their own ground.
 import * as THREE from 'three';
 import { groundHeight } from '../../bowobharata/stage-math';
 import { horse, humanFigure, type HorseRig } from '../../bowobharata/scene/anatomy';
@@ -11,6 +14,7 @@ import { limbMaterial } from '../../bowobharata/scene/rig';
 import { disposeGroup } from '../../bowobharata-game/world/dispose';
 import { WAR } from '../tuning';
 import type { Boss } from '../weapons';
+import { CONTACTS, slopePose, type SlopePose } from './slope';
 import type { SceneGame, WarLayer } from './types';
 
 /** Karna's left wheel sinks `depth` m over `time` s of the rule's wheelT, and the chariot body rolls onto it. */
@@ -21,7 +25,9 @@ const KINDS: readonly Boss['kind'][] = ['bhishma', 'jayadratha', 'karna'];
 const DECK = 1.3;
 const HUB = 0.92;
 const WHEEL_R = 0.9;
-const WHEEL_Z = 1.08;
+const WHEEL_Z = CONTACTS.wheelZ;
+const WHEEL_X = CONTACTS.wheelX;
+const TEAM_X = CONTACTS.teamX;
 /** The body's roll at the full sink: the left hub, 2 × WHEEL_Z from the right one, drops by the sink's depth. */
 const ROLL = -Math.asin(WHEEL_SINK.depth / (2 * WHEEL_Z));
 /** A chariot rider stands here on the deck, at its back, and pivots about his feet when he falls back. */
@@ -103,9 +109,10 @@ function wheel(M: Palette): THREE.Group {
   return g;
 }
 
-/** A chariot boss: what stays put (root, wheels, team), what rolls on the wheel sink (tilt), and the rider on the deck. */
+/** A chariot boss: the root, the frame laid on the slope (body, wheels, pole, yoke), what rolls on the wheel sink (tilt), the team, the rider. */
 interface Car {
   root: THREE.Group;
+  frame: THREE.Group;
   tilt: THREE.Group;
   wheels: THREE.Group[];
   horses: HorseRig[];
@@ -114,16 +121,20 @@ interface Car {
 }
 
 /**
- * A chariot facing +x like the player's (deck, rails, front shield, two wheels and a team of four abreast), its body under a
- * `chariot-body` group that rolls about the right wheel's hub, its banner on a pole at the deck's back corner, and a rider
- * named `rider` standing at the deck's back. The wheels and horses sit outside the body: only the body tilts.
+ * A chariot facing +x like the player's (deck, rails, front shield, two wheels and a team of four abreast). A `chariot-frame`
+ * group, laid each frame on the slope, carries the wheels, the pole, the yoke and the body; the body sits under a
+ * `chariot-body` group that rolls about the right wheel's hub on the wheel sink, with its banner on a pole at the deck's back
+ * corner and a rider named `rider` standing at the deck's back. The horses stand on the root, each on its own ground.
  */
 function chariot(M: Palette, coat: THREE.Material, mane: THREE.Material, cloth: THREE.Material, banner: THREE.Object3D): Car {
   const root = new THREE.Group();
+  const frame = new THREE.Group();
+  frame.name = 'chariot-frame';
+  root.add(frame);
   const tilt = new THREE.Group();
   tilt.name = 'chariot-body';
   tilt.position.set(0, HUB, WHEEL_Z);
-  root.add(tilt);
+  frame.add(tilt);
   const body = new THREE.Group();
   body.position.set(0, -HUB, -WHEEL_Z);
   tilt.add(body);
@@ -132,7 +143,7 @@ function chariot(M: Palette, coat: THREE.Material, mane: THREE.Material, cloth: 
   const rail = new THREE.BoxGeometry(2.2, 0.06, 0.06);
   for (const z of [-0.8, 0.8]) body.add(mesh(rail, M.gold, 0, DECK + 0.55, z));
   body.add(mesh(new THREE.BoxGeometry(0.08, 0.7, 1.6), M.gold, 1.08, DECK + 0.3, 0));
-  body.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 8).rotateX(Math.PI / 2), M.wood, -0.2, HUB, 0));
+  body.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 8).rotateX(Math.PI / 2), M.wood, WHEEL_X, HUB, 0));
   body.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 6), M.gold, -1.0, DECK + 1.6, 0.62));
   banner.position.set(-1.0, DECK + 2.9, 0.62);
   body.add(banner);
@@ -140,17 +151,20 @@ function chariot(M: Palette, coat: THREE.Material, mane: THREE.Material, cloth: 
   const wheels = [-WHEEL_Z, WHEEL_Z].map((z) => {
     const w = wheel(M);
     w.name = z < 0 ? 'wheel-left' : 'wheel-right';
-    w.position.set(-0.2, HUB, z);
-    root.add(w);
+    w.position.set(WHEEL_X, HUB, z);
+    frame.add(w);
     return w;
   });
   const pole = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.5, 6), M.wood, 2.3, 1.1, 0);
+  pole.name = 'pole';
   pole.rotation.z = Math.PI / 2 - 0.12;
-  root.add(pole, mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.6, 6).rotateX(Math.PI / 2), M.gold, 3.55, 1.62, 0));
-  const horses = [-1.05, -0.35, 0.35, 1.05].map((z, i) => {
+  const yoke = mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.6, 6).rotateX(Math.PI / 2), M.gold, 3.55, 1.62, 0);
+  yoke.name = 'yoke';
+  frame.add(pole, yoke);
+  const horses = CONTACTS.teamZ.map((z, i) => {
     const h = horse({ coat, mane, hoof: M.hoof, eye: M.eye });
     h.group.name = `horse-${i}`;
-    h.group.position.set(3.1, 0, z);
+    h.group.position.set(TEAM_X, 0, z);
     root.add(h.group);
     return h;
   });
@@ -161,7 +175,7 @@ function chariot(M: Palette, coat: THREE.Material, mane: THREE.Material, cloth: 
   const figure = humanFigure({ skin: M.skin, cloth, build: 1.05 });
   rider.add(figure.group);
   body.add(rider);
-  return { root, tilt, wheels, horses, rider, figure };
+  return { root, frame, tilt, wheels, horses, rider, figure };
 }
 
 /** Bhishma: white hair and beard, white cloth, a white banner, white horses; and the bed of arrows, hidden until he falls. */
@@ -193,7 +207,8 @@ function bhishma(M: Palette): Car & { bed: THREE.Group } {
       bed.add(s);
     }
   }
-  car.root.add(bed);
+  // On the frame, so on a slope it stays under the deck he lies back onto.
+  car.frame.add(bed);
   return { ...car, bed };
 }
 
@@ -283,6 +298,8 @@ export function createBosses(game: SceneGame): WarLayer {
   let rolled = 0;
   let stride = 0;
   let swing = 0;
+  /** The chariot frame's pose on the slope, filled in each frame. */
+  const pose: SlopePose = { y: 0, pitch: 0, roll: 0 };
 
   /** A rider standing: upright, full size, at his post. */
   function upright(rider: THREE.Group, y: number): void {
@@ -325,11 +342,15 @@ export function createBosses(game: SceneGame): WarLayer {
       const root = roots[boss.kind];
       root.position.set(boss.x, groundHeight(boss.x, boss.z), boss.z);
       root.rotation.y = boss.yaw;
-      // A chariot's team and wheels stand on the ground under each of them, not at the root's height (position only).
+      // A chariot's team stands on the ground under each horse (position only); its frame (body, wheels, pole and yoke) lies on
+      // the plane through the ground under its wheels and its team, so its wheels stay on their axle and its yoke on the horses.
       const car = boss.kind === 'bhishma' ? b : boss.kind === 'karna' ? k : null;
       if (car) {
         for (let h = 0; h < car.horses.length; h++) car.horses[h].group.position.y = groundUnder(root, car.horses[h].group);
-        for (let w = 0; w < car.wheels.length; w++) car.wheels[w].position.y = HUB + groundUnder(root, car.wheels[w]);
+        slopePose(boss.x, boss.z, boss.yaw, pose);
+        car.frame.position.y = pose.y - root.position.y;
+        car.frame.rotation.set(pose.roll, 0, pose.pitch, 'ZYX');
+        for (let w = 0; w < car.wheels.length; w++) car.wheels[w].position.y = HUB;
       }
 
       if (boss.kind === 'bhishma') {
