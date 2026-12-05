@@ -61,6 +61,9 @@
    (a landscape phone's won panel is taller than the stage), on the panel's own background. */
 .bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4;
   background: rgb(11, 16, 32); padding-bottom: 0; }
+/* The pause panel only keeps the 1.25rem under its buttons: the song pill returns on it at the stage's bottom left, and without them
+   the buttons ride down onto it in portrait. */
+.bw-stage[data-paused] > .bw-screen { padding-bottom: 1.25rem; }
 .bw-stage > .bw-screen .bw-actions { position: sticky; bottom: 0; margin-top: 0; padding-block: 0.5rem; background: rgb(11, 16, 32); }
 /* The won panel's score and best: one line each, the number after its name. */
 .bw-score { display: grid; gap: 0.2rem; margin: 0; }

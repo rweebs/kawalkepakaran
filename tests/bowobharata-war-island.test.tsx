@@ -1719,6 +1719,8 @@ describe('the island, mounted', () => {
     expect(panel).toMatch(/background: rgb\(11, 16, 32\);/);
     // The sticky bar has its own padding, so the panel keeps none under it: the last line (Best) is not pushed under the bar.
     expect(panel).toMatch(/padding-bottom: 0;/);
+    // The pause panel alone keeps 1.25rem under its buttons, so the song pill that returns there does not take their taps in portrait.
+    expect(block(CSS, '.bw-stage[data-paused] > .bw-screen') ?? '').toMatch(/padding-bottom: 1\.25rem;/);
     const bar = block(CSS, '.bw-stage > .bw-screen .bw-actions') ?? '';
     expect(bar).toMatch(/position: sticky; bottom: 0;/);
     expect(bar).toMatch(/background: rgb\(11, 16, 32\);/);
