@@ -1359,7 +1359,7 @@ describe('ultimates3d', () => {
     // The car placed so its hull's middle is on the pavilion too.
     s.car = { ...s.car, x: PAVILION.x - Math.cos(2.1) * HULL.offsets[1], z: PAVILION.z + Math.sin(2.1) * HULL.offsets[1], yaw: 2.1 };
     layer.sync(s, 0);
-    // The fan's point is on the chariot, not where the Brahmastra fired (the pavilion here, 3.7 m from the car).
+    // The fan's point is on the chariot, not where the Brahmastra fired (the pavilion here, 1.6 m ahead of the car).
     expect(Math.hypot(s.car.x - PAVILION.x, s.car.z - PAVILION.z)).toBeGreaterThan(1);
     expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(s.car.x, 6), expect.closeTo(s.car.z, 6)]);
     expect(fan.position.y).toBeCloseTo(groundHeight(s.car.x, s.car.z) + FAN.lift, 6);
