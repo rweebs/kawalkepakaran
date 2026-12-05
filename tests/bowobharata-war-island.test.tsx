@@ -1390,6 +1390,14 @@ describe('the island, mounted', () => {
   const LANDSCAPE = '@media (orientation: landscape) and (pointer: coarse)';
   const NAV = 'var(--bw-nav-h, var(--nav-h, 59px))';
 
+  it('re-review F1: on a landscape phone the pause panel\'s buttons sit to the right, clear of the song pill that returns there', () => {
+    const media = block(CSS, LANDSCAPE);
+    expect(media).not.toBeNull();
+    expect(block(media!, '.bw-stage[data-paused] > .bw-screen .bw-actions') ?? '').toMatch(/justify-content: flex-end;/);
+    // Not outside the landscape block: portrait and desktop panels keep their layout.
+    expect(block(CSS.replace(media!, ''), '.bw-stage[data-paused] > .bw-screen .bw-actions')).toBeNull();
+  });
+
   it('U2: a landscape phone gives the stage the height under the nav, and the hall a width that keeps 16:9 above the Throw button', () => {
     const media = block(CSS, LANDSCAPE);
     expect(media, 'the landscape, coarse-pointer block').not.toBeNull();
@@ -1518,6 +1526,19 @@ describe('the island, mounted', () => {
     expect(keyDown('KeyW', { shiftKey: true })).toBe(false);
     expect(frame().drive.throttle).toBeGreaterThan(0);
     expect(keyDown('Space', { shiftKey: true })).toBe(true);
+  });
+
+  it('re-review F3: a blur lets go of a pending mouse press, so it fires no shot later', async () => {
+    const host = await toBattle();
+    sizeField(host);
+    const field = host.querySelector('.bw-field')!;
+    await act(async () => {
+      page.doc.dispatch(field, 'pointerdown', { pointerType: 'mouse', pointerId: 1, clientX: 150, clientY: 25, button: 0 });
+      page.doc.dispatch(page.win as unknown as FakeElement, 'pointerup', { pointerType: 'mouse', pointerId: 1, button: 0 });
+    });
+    expect(frame().fire).toBe(true);
+    await act(async () => { page.doc.dispatch(page.win as unknown as FakeElement, 'blur'); });
+    expect(frame().fire).toBe(false);
   });
 
   it('U1: a one-frame mouse press is latched until the shot; a cancelled aim touch fires nothing; no touch controls over a result', async () => {
@@ -1696,6 +1717,8 @@ describe('the island, mounted', () => {
   it('U4 / U11: a panel over the stage is opaque, its buttons stay at its bottom on its own background, and the score has its rule', () => {
     const panel = block(CSS, '.bw-stage > .bw-screen') ?? '';
     expect(panel).toMatch(/background: rgb\(11, 16, 32\);/);
+    // The sticky bar has its own padding, so the panel keeps none under it: the last line (Best) is not pushed under the bar.
+    expect(panel).toMatch(/padding-bottom: 0;/);
     const bar = block(CSS, '.bw-stage > .bw-screen .bw-actions') ?? '';
     expect(bar).toMatch(/position: sticky; bottom: 0;/);
     expect(bar).toMatch(/background: rgb\(11, 16, 32\);/);

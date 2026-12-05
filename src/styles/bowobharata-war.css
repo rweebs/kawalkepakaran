@@ -60,7 +60,7 @@
    Opaque, so no word of the HUD under it reads through its text. Its buttons stay at its bottom edge while the rest scrolls
    (a landscape phone's won panel is taller than the stage), on the panel's own background. */
 .bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4;
-  background: rgb(11, 16, 32); }
+  background: rgb(11, 16, 32); padding-bottom: 0; }
 .bw-stage > .bw-screen .bw-actions { position: sticky; bottom: 0; margin-top: 0; padding-block: 0.5rem; background: rgb(11, 16, 32); }
 /* The won panel's score and best: one line each, the number after its name. */
 .bw-score { display: grid; gap: 0.2rem; margin: 0; }
@@ -128,6 +128,8 @@
   .bw-touch__btn--chakra { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(22% + 64px); }
   .bw-pausebtn { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .bw-hall { width: min(100%, calc((100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 9rem) * 16 / 9)); margin-inline: auto; }
+  /* The song pill comes back on the pause panel, at the stage's bottom left: its buttons sit to the right, clear of it. */
+  .bw-stage[data-paused] > .bw-screen .bw-actions { justify-content: flex-end; }
 }
 
 /* While a battle plays or shows its result, and while the dice are thrown, the site's song control is hidden, never removed
