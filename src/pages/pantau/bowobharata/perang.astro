@@ -1,6 +1,7 @@
 ---
 // BOWOBHARATA war mode (Kurukshetra: Perang): the epic's eighteen days as a game. Pure epic: no case art, copy or link, and
-// the layout's fiction chrome in place of the site disclaimer. The island is client-only (three.js).
+// the layout's fiction chrome in place of the site disclaimer. The island is client-only (three.js). The lead paragraph
+// sits after it: under the h1 it pushed the prologue's Throw button under the fold on a laptop screen.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import BowobharataWar from '../../../components/BowobharataWar';
 import { localizedPath, type Locale } from '../../../i18n';
@@ -18,10 +19,10 @@ const credits = locale === 'en' ? CREDITS_EN : CREDITS;
 <BaseLayout title={W.title} description={W.description} path={path} locale={locale} jsonLd={ld} author={SITE.name} fiction={W.fictionNote} breadcrumbs={[{ name: W.title, path }]}>
   <div class="container pad-block">
     <h1>{W.title}</h1>
-    <p class="lead">{W.description}</p>
     <BowobharataWar client:only="react" locale={locale}>
       <p slot="fallback">{W.noscript}</p>
     </BowobharataWar>
+    <p class="lead">{W.description}</p>
     <section class="bb-credits muted" aria-label={W.creditsLabel}><h2 class="bb-credits__title">{W.credits}</h2><ul>{credits.map((c) => <li>{c.text} <a href={c.source} rel="noopener noreferrer">{W.creditSource}</a></li>)}</ul></section>
   </div>
 </BaseLayout>

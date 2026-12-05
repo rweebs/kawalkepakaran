@@ -222,6 +222,31 @@ describe('case isolation (source)', () => {
     for (const f of CASE_FILES) expect(specifiers(readFileSync(f, 'utf8')).filter((s) => WAR_IMPORT.test(s)), f).toEqual([]);
   });
 
+  it('CASE_TARGET matches one real path per alternative, and no war path', () => {
+    // Every case page is also found through another target (the case game, or another case page), so the derivation below
+    // cannot show that an alternative works: this does, one real file for each, so no alternative can be dropped unseen.
+    const REAL = [
+      ['the case game lib', 'src/lib/bowobharata-game/engine.ts'],
+      ['the case game copy', 'src/lib/bowobharata-game/copy.ts'],
+      ['the case game components', 'src/components/bowobharata-game/screens.tsx'],
+      ['the case game island', 'src/components/BowobharataGame.tsx'],
+      ['the shared scene', 'src/lib/bowobharata/KurukshetraScene.ts'],
+      ['the stage component', 'src/components/BowobharataStage.astro'],
+      ['the allegory copy, ID', 'src/lib/bowobharata.ts'],
+      ['the allegory copy, EN', 'src/lib/bowobharata-en.ts'],
+    ] as const;
+    for (const [what, path] of REAL) {
+      expect(existsSync(path), `${what} exists: ${path}`).toBe(true);
+      expect(CASE_TARGET.test(path), `${what}: ${path}`).toBe(true);
+    }
+    // No war file is a case target (the war pages reach the shared scene's credits by an import, not by being one).
+    const WAR = sources(WAR_ROOTS);
+    expect(WAR.length).toBeGreaterThan(20);
+    expect(WAR.filter((f) => CASE_TARGET.test(f))).toEqual([]);
+    for (const f of ['src/lib/bowobharata-war/copy.ts', 'src/components/BowobharataWar.tsx', 'src/components/bowobharata-war/Hud.tsx', 'src/pages/pantau/bowobharata/perang.astro', 'src/pages/en/monitor/bowobharata/war.astro'])
+      expect(CASE_TARGET.test(f), f).toBe(false);
+  });
+
   it('walks every page that imports the case game, the shared scene or a case page: the list is the one the imports give', () => {
     const PAGES = walk('src/pages').filter((f) => /\.(ts|tsx|astro)$/.test(f));
     const warPages = new Set(WAR_ROOTS.filter((r) => r.startsWith('src/pages/')));

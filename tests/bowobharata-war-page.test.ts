@@ -122,14 +122,24 @@ describe('the war pages (source)', () => {
     expect(id).toContain("const W = WAR_COPY[locale];");
   });
 
-  it('says what the game is in one lead paragraph, under the h1 and before the island, outside it', () => {
+  it('says what the game is in one lead paragraph, after the island and before the credits, outside the island', () => {
     expect(count(id, />\{W\.description\}</g)).toBe(1);
-    expect(id).toContain('<h1>{W.title}</h1>\n    <p class="lead">{W.description}</p>\n    <BowobharataWar client:only="react"');
+    expect(count(id, /<p class="lead"/g)).toBe(1);
+    // The game sits where it did: the island follows the h1 at once (the paragraph under the h1 pushed the prologue's
+    // Throw button under the fold at 1440x900 and 1536x864).
+    expect(id).toContain('<h1>{W.title}</h1>\n    <BowobharataWar client:only="react"');
+    // The paragraph follows the island and ends before the credits: a crawler and a reader without JavaScript still get it.
+    expect(id).toContain('</BowobharataWar>\n    <p class="lead">{W.description}</p>\n    <section class="bb-credits muted"');
+    const mount = id.indexOf('<BowobharataWar');
+    const end = id.indexOf('</BowobharataWar>');
     const lead = id.indexOf('<p class="lead">');
-    expect(lead).toBeGreaterThan(id.indexOf('</h1>'));
-    expect(lead).toBeLessThan(id.indexOf('<BowobharataWar'));
-    const island = id.slice(id.indexOf('<BowobharataWar'), id.indexOf('</BowobharataWar>'));
-    expect(island).not.toContain('W.description');
+    expect(end).toBeGreaterThan(mount);
+    expect(lead).toBeGreaterThan(end);
+    expect(lead).toBeLessThan(id.indexOf('<section class="bb-credits'));
+    // Outside the island's mount node: nothing of it holds the description or the paragraph.
+    const inside = id.slice(mount, end);
+    expect(inside).not.toContain('W.description');
+    expect(inside).not.toContain('class="lead"');
     expect(count(en, /<p/g)).toBe(0);
   });
 

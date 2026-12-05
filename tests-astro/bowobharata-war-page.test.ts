@@ -166,12 +166,18 @@ describe('the war pages, rendered', () => {
       expect(block).toContain(`<a href="${MODELS.base.source}" rel="noopener noreferrer">${esc(W.creditSource)}</a>`);
       // The noscript line sits in the island's fallback.
       expect(html).toContain(esc(W.noscript));
-      // One lead paragraph says what the game is, under the h1 and outside the island, so a reader without JavaScript or
-      // a crawler learns it too; it holds no banned word or name.
+      // One lead paragraph says what the game is, after the island and before the credits, outside the island, so a reader
+      // without JavaScript or a crawler learns it too; it holds no banned word or name. In the page the order is the h1,
+      // the island, the lead, the credits (the lead under the h1 pushed the prologue's Throw button under the fold).
       const lead = `<p class="lead">${esc(W.description)}</p>`;
       expect(count(html, lead)).toBe(1);
-      expect(html.indexOf(lead)).toBeGreaterThan(html.indexOf('</h1>'));
-      expect(html.indexOf(lead)).toBeLessThan(html.indexOf('<astro-island'));
+      expect(count(html, '<p class="lead"')).toBe(1);
+      const islandStart = html.indexOf('<astro-island');
+      expect(count(html, '<astro-island')).toBe(1);
+      expect(html.indexOf('</h1>')).toBeLessThan(islandStart);
+      expect(html.indexOf(lead)).toBeGreaterThan(islandEnd);
+      expect(html.indexOf(lead)).toBeLessThan(at);
+      expect(html.slice(islandStart, islandEnd)).not.toContain(esc(W.description));
       expect(bannedIn(W.description)).toEqual([]);
       // The head: the site's own card (the plan's site default, no case art), no case name, slug, card or path.
       const ogSrc = new URL(siteOg(locale).src, SITE.url).toString();
@@ -190,6 +196,9 @@ describe('the war pages, rendered', () => {
       expect(shown.match(/[^\s"'<>]*rweebs[^\s"'<>]*/gi)).toEqual(HANDLE_EXCEPTIONS);
       const rest = HANDLE_EXCEPTIONS.reduce((h, x) => h.replace(x, ''), shown);
       expect(rest.match(new RegExp(PERSONAL.source, 'gi')) ?? []).toEqual([]);
+      // The same cleaned text, the whole body and not only the head, through the war mode's name and word matcher: a case
+      // name that reached the page through the shared credits or the layout would show here.
+      expect(bannedIn(rest), 'the whole rendered page').toEqual([]);
       // The JSON-LD: no author, no Person, no url or id into the case, the archive or Monitor.
       const lds = jsonLdOf(html);
       expect(lds.length).toBeGreaterThan(0);
