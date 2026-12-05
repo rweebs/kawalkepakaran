@@ -1,7 +1,7 @@
 // The war's battle: one day's fight, stepped in fixed 1/60 s substeps. Krishna drives the shared chariot, Arjuna looses
 // Gandiva, the Brahmastra and the Chakra; the units and the day's boss answer. Pure and seeded: no three.js, no DOM,
 // no clock. The runtime calls stepWar once a frame and draws the state it leaves.
-import { fieldEdge, hullCircles, sweptHit } from '../bowobharata-game/collide';
+import { fieldEdge, hullCircles, hullMid, sweptHit } from '../bowobharata-game/collide';
 import { initChariot, stepChariot, type ChariotInput, type ChariotState, type DriveEnv } from '../bowobharata-game/drive';
 import { nextRand, yawOf } from '../bowobharata-game/geom';
 import { PLAY } from '../bowobharata-game/world';
@@ -80,6 +80,16 @@ const MAX_DT = 0.05;
 const DRIVE_ENV: DriveEnv = { cloud: false, edge: fieldEdge(PLAY) };
 /** Where a wave forms: a box in the east half of the play disc (x > 40), inside its edge. */
 const WAVE_FROM = { x0: 60, x1: 120, z0: -70, z1: 50 } as const;
+/** A wave forms at least this far from the hull's middle, m, so it never forms on the chariot (a-engine-1). */
+export const WAVE_CLEAR = 30;
+/** Draws of a wave's spot before it is pushed out from the chariot instead. */
+const WAVE_DRAWS = 8;
+/**
+ * The most one substep's melee takes from the player: the blows of a substep land as one hit, and a crowd whose strikes
+ * fall together must not take the battle in one frame. Three foot blows; no blow of the competent or the phone bot is
+ * larger (a-engine-1's probes: 8 and 12).
+ */
+export const MELEE_CAP = 12;
 
 export function initWar(day: DayId, seed: number, mobile: boolean): WarState {
   const d = DAY_RULES[day];
@@ -157,7 +167,7 @@ function substep(s: WarState, i: WarInput, ev: WarEvent[]): void {
   const out = { arrows: s.enemyArrows, damage: 0, rng: s.rng };
   stepUnits(s.units, s.car, H, out);
   s.rng = out.rng;
-  if (out.damage > 0) hurt(s, out.damage, emit);
+  if (out.damage > 0) hurt(s, Math.min(out.damage, MELEE_CAP), emit);
   dayBeforeHits(s, H, emit);
   flyEnemyArrows(s, emit);
 
@@ -261,7 +271,12 @@ function flyEnemyArrows(s: WarState, emit: (e: WarEvent) => void): void {
   s.enemyArrows.length = w;
 }
 
-/** The next wave from a seeded spot on the adharma side, facing the chariot, cut so the units never pass the cap. */
+/**
+ * The next wave from a seeded spot on the adharma side, facing the chariot, cut so the units never pass the cap. The
+ * spot is drawn again (at most WAVE_DRAWS times) while it is within WAVE_CLEAR of the hull's middle; the last draw is
+ * then pushed out along the line from the chariot and kept in the box, or, should the box's edge hold it closer, moved
+ * to the box's corner farthest from the chariot.
+ */
 function wave(s: WarState): void {
   const sizes = WAR.waves.sizes;
   const mixes = DAY_RULES[s.day].mixes;
@@ -270,13 +285,39 @@ function wave(s: WarState): void {
   s.wave++;
   s.nextWave += WAR.waves.every;
   if (size <= 0) return;
-  const rx = nextRand(s.rng);
-  const rz = nextRand(rx.a);
-  const from = { x: WAVE_FROM.x0 + rx.v * (WAVE_FROM.x1 - WAVE_FROM.x0), z: WAVE_FROM.z0 + rz.v * (WAVE_FROM.z1 - WAVE_FROM.z0) };
-  const made = spawnWave(size, from, yawOf({ x: s.car.x - from.x, z: s.car.z - from.z }), rz.a, s.nextId, mix);
+  const m = hullMid(s.car);
+  const clear = (p: { x: number; z: number }) => Math.hypot(p.x - m.x, p.z - m.z) >= WAVE_CLEAR;
+  let rng = s.rng;
+  let from = { x: 0, z: 0 };
+  for (let k = 0; k < WAVE_DRAWS; k++) {
+    const rx = nextRand(rng);
+    const rz = nextRand(rx.a);
+    rng = rz.a;
+    from = { x: WAVE_FROM.x0 + rx.v * (WAVE_FROM.x1 - WAVE_FROM.x0), z: WAVE_FROM.z0 + rz.v * (WAVE_FROM.z1 - WAVE_FROM.z0) };
+    if (clear(from)) break;
+  }
+  if (!clear(from)) from = pushOut(from, m);
+  const made = spawnWave(size, from, yawOf({ x: s.car.x - from.x, z: s.car.z - from.z }), rng, s.nextId, mix);
   s.units.push(...made.units);
   s.rng = made.rng;
   s.nextId = made.nextId;
+}
+
+/** `p` moved to WAVE_CLEAR from `m` along the line from `m` (east when they coincide), kept in the wave box. */
+function pushOut(p: { x: number; z: number }, m: { x: number; z: number }): { x: number; z: number } {
+  const dx = p.x - m.x;
+  const dz = p.z - m.z;
+  const d = Math.hypot(dx, dz);
+  const ux = d > EPS ? dx / d : 1;
+  const uz = d > EPS ? dz / d : 0;
+  const keep = (x: number, z: number) => ({
+    x: Math.min(WAVE_FROM.x1, Math.max(WAVE_FROM.x0, x)),
+    z: Math.min(WAVE_FROM.z1, Math.max(WAVE_FROM.z0, z)),
+  });
+  const out = keep(m.x + ux * WAVE_CLEAR, m.z + uz * WAVE_CLEAR);
+  if (Math.hypot(out.x - m.x, out.z - m.z) >= WAVE_CLEAR) return out;
+  // The box's half-diagonal is over 67 m, so its farthest corner is always clear.
+  return { x: m.x < (WAVE_FROM.x0 + WAVE_FROM.x1) / 2 ? WAVE_FROM.x1 : WAVE_FROM.x0, z: m.z < (WAVE_FROM.z0 + WAVE_FROM.z1) / 2 ? WAVE_FROM.z1 : WAVE_FROM.z0 };
 }
 
 /** The result: sent once, and from this substep on no arrow is left in the air. */

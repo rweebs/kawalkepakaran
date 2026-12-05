@@ -1,13 +1,14 @@
 // The battle engine and the three days (plan Task 5): stepped headless and seeded, with bots that play each day.
 import { describe, it, expect } from 'vitest';
 import { initChariot, NO_INPUT } from '../src/lib/bowobharata-game/drive';
-import { hullMid } from '../src/lib/bowobharata-game/collide';
-import { angleDiff, forward, yawOf } from '../src/lib/bowobharata-game/geom';
+import { hullCircles, hullMid } from '../src/lib/bowobharata-game/collide';
+import { angleDiff, forward, nextRand, rightOf, yawOf } from '../src/lib/bowobharata-game/geom';
 import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
 import { ENEMY_ARROW_CAP, hitUnit, type EnemyArrow, type Unit } from '../src/lib/bowobharata-war/units';
 import { bowPoint, brahmastraTargets, chakraTargets, fireGandiva, snapAim, type Aim, type Arrow } from '../src/lib/bowobharata-war/weapons';
-import { initWar, scoreOf, stepWar, type DayId, type WarEvent, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
+import { initWar, MELEE_CAP, scoreOf, stepWar, WAVE_CLEAR, type DayId, type WarEvent, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
+import { KARNA } from '../src/lib/bowobharata-war/days';
 import { botInput, type BotOpts } from '../src/lib/bowobharata-war/bot';
 
 const H = 1 / 60;
@@ -451,7 +452,7 @@ describe('the days', () => {
       expect(s.outcome).toBe('play');
     });
 
-    it('the window opens at hp ≤ 30 and lasts 12 s; after it, his hp is back to 40 and he moves on', () => {
+    it('the window opens at hp ≤ 30 and lasts 20 s; after it, his hp is back to 40 and he moves on', () => {
       const s = duel();
       s.boss.hp = 31;
       let ev: Timed[] = [];
@@ -463,11 +464,12 @@ describe('the days', () => {
       expect(ofType(ev, 'wheel-sunk')).toHaveLength(1);
       expect(s.boss.hp).toBe(30);
       let open = 0;
-      const after = steps(s, 13 * 60, (x) => {
+      const after = steps(s, 21 * 60, (x) => {
         if (x.rule.vulnerable) open++;
         return IDLE;
       });
-      expect(open).toBe(12 * 60);
+      expect(KARNA.window).toBe(20);
+      expect(open).toBe(20 * 60);
       expect(ofType(ev.concat(after), 'boss-vulnerable').map((x) => x.e.on)).toEqual([true, false]);
       expect(s.boss.hp).toBe(40);
       expect(s.boss.speed).toBe(9);
@@ -498,6 +500,102 @@ describe('the bot', () => {
     expect(s.outcome).toBe('lost');
     expect(s.hp).toBeLessThanOrEqual(0);
     expect(s.boss.hp).toBe(60);
+  });
+});
+
+describe('a wave never forms on the chariot, and a crowd never takes the battle in one frame (a-engine-1)', () => {
+  /** The spot the first wave's first draw gives: where the old rule formed it, whatever the chariot. */
+  function firstDraw(s: WarState): { x: number; z: number } {
+    const rx = nextRand(s.rng);
+    const rz = nextRand(rx.a);
+    return { x: 60 + rx.v * 60, z: -70 + rz.v * 120 };
+  }
+
+  /** The day with no boss, rings or volleys in reach, the chariot parked at (x, z) and the first wave due next substep. */
+  function parkedAt(day: DayId, seed: number, x: number, z: number): WarState {
+    const s = initWar(day, seed, false);
+    s.car = initChariot(x, z, 0);
+    s.units.length = 0;
+    s.boss.x = 500;
+    s.boss.z = 500;
+    s.rule.volley = 1e9;
+    s.nextWave = H;
+    return s;
+  }
+
+  const nearest = (s: WarState) => {
+    const m = hullMid(s.car);
+    return Math.min(...s.units.map((u) => Math.hypot(u.x - m.x, u.z - m.z)));
+  };
+
+  const runs = (['day10', 'day14', 'day17'] as const).flatMap((day) => [1, 2, 3, 7, 11].map((seed) => [day, seed] as const));
+  it.each(runs)('%s seed %i: parked on the first draw\'s spot and 4 m in front of it, the wave forms clear and lands no blow in its first 2 s', (day, seed) => {
+    for (const off of [0, 4]) {
+      const spot = firstDraw(initWar(day, seed, false));
+      const s = parkedAt(day, seed, spot.x - off, spot.z);
+      steps(s, 1);
+      expect(s.units, `off ${off}`).toHaveLength(30);
+      // The block is 8 across at 1.6 m, so its nearest unit is within 6 m of the spot it forms on.
+      expect(nearest(s), `off ${off}`).toBeGreaterThanOrEqual(WAVE_CLEAR - 6);
+      const hits = ofType(steps(s, 120), 'player-hit');
+      expect(hits.filter((x) => x.e.dmg > MELEE_CAP), `off ${off}`).toEqual([]);
+      expect(hits, `off ${off}`).toEqual([]);
+      expect(s.hp).toBe(WAR.player.hp);
+    }
+  });
+
+  it('wherever the chariot stands, in the wave box or round it, a wave forms at least WAVE_CLEAR from it', () => {
+    for (let x = 50; x <= 130; x += 10) {
+      for (let z = -80; z <= 60; z += 10) {
+        for (const seed of [1, 2, 3]) {
+          const s = parkedAt('day10', seed, x, z);
+          steps(s, 1);
+          expect(nearest(s), `${x},${z} seed ${seed}`).toBeGreaterThanOrEqual(WAVE_CLEAR - 6);
+        }
+      }
+    }
+  });
+
+  it(`one substep's melee takes at most MELEE_CAP (${MELEE_CAP}): thirty foot blows that fall together take ${MELEE_CAP}, not 120`, () => {
+    const s = quiet('day10');
+    s.units.length = 0;
+    const m = hullMid(s.car);
+    const r = rightOf(s.car.yaw);
+    const d = hullCircles(s.car.x, s.car.z, s.car.yaw)[1].r + 3.5;
+    for (let k = 0; k < 30; k++) {
+      const hold = { x: m.x + r.x * d, z: m.z + r.z * d };
+      s.units.push({ id: 1000 + k, kind: 'foot', ...hold, yaw: 0, hp: 1, state: 'engage', t: 1, cool: 0, hold, ring: 0 });
+    }
+    const hits = ofType(steps(s, 1), 'player-hit');
+    expect(hits.map((x) => x.e.dmg)).toEqual([MELEE_CAP]);
+    expect(s.hp).toBe(WAR.player.hp - MELEE_CAP);
+    expect(MELEE_CAP).toBeLessThan(WAR.player.hp / 4);
+  });
+});
+
+describe('day 17\'s wheel window, 20 s, is open to a touch player (a-engine-3)', () => {
+  /** A touch player: aims with accuracy 0.8, snap on, one tap every 0.45 s, the Brahmastra kept for the sunk wheel. */
+  function touch(seed: number) {
+    const s = initWar('day17', seed, false);
+    let n = 0;
+    while (s.outcome === 'play' && s.t < 300) {
+      const b = botInput(s, { accuracy: 0.8, useUltimates: true, steer: 'circle' });
+      stepWar(s, { ...b, fire: b.brahmastra || n % 27 === 0, snap: true }, H);
+      n++;
+    }
+    return s;
+  }
+
+  it.each([1, 2, 3, 4, 5])('a touch player (accuracy 0.8, snap, a tap every 0.45 s, the Brahmastra kept for the window) wins day 17, seed %i', BOT_TIMEOUT, (seed) => {
+    const s = touch(seed);
+    expect(s.outcome).toBe('won');
+    expect(s.brahmastra.used).toBe(true);
+  });
+
+  it.each([1, 2, 3, 4, 5])('the Brahmastra fired as soon as it is charged (accuracy 0.8) still wins day 17, seed %i', BOT_TIMEOUT, (seed) => {
+    const { s } = play('day17', seed, { accuracy: 0.8, useUltimates: false, steer: 'circle' }, 300, { brahmastra: true });
+    expect(s.outcome).toBe('won');
+    expect(s.brahmastra.used).toBe(true);
   });
 });
 

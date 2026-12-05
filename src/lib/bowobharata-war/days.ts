@@ -57,7 +57,7 @@ export const KARNA = {
   tele: 1.2,
   /** The wheel sinks at this hp, and the window stays open this many seconds. */
   wheelAt: 30,
-  window: 12,
+  window: 20,
   /** His hp when a window ends with him standing. */
   recover: 40,
 } as const;

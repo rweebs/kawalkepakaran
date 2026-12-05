@@ -1,5 +1,6 @@
 // The war campaign: the 18 days on one strip, and the save. Pure: the island owns localStorage, hands the raw string to
-// parseSave and stores what `clear` returns. A save that is corrupt, of another version or out of range reads as a fresh one.
+// parseSave and stores what `clear` returns. A save that is corrupt, of another version or out of range reads as a fresh one;
+// a single best score that is not a score is dropped and the rest of the save kept.
 import type { DayId } from './engine';
 
 export type DayEntry = { n: number; kind: 'card' } | { n: number; kind: 'battle'; battle: DayId } | { n: number; kind: 'coming' };
@@ -52,7 +53,8 @@ export function parseSave(raw: string | null): WarSave {
   for (const day of BATTLE_IDS) {
     const score = data.best[day];
     if (score === undefined) continue;
-    if (!isScore(score)) return freshSave();
+    // A score that would not read back is dropped alone: the cleared days and the other scores stay.
+    if (!isScore(score)) continue;
     best[day] = score;
   }
   return { v: 1, cleared: data.cleared, best };

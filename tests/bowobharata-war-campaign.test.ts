@@ -215,17 +215,19 @@ describe('parseSave (a corrupt or older save reads as a fresh one and never thro
     for (const best of ['x', '', 5, true, [], [{ day10: 1 }]]) expect(parseSave(stored({ best })), JSON.stringify(best)).toEqual(FRESH);
   });
 
-  it('is fresh when a best score is not a finite number of at least 0', () => {
+  it('drops a best score that is not a finite number of at least 0, and keeps the cleared days and the other scores (a-engine-6)', () => {
     for (const day of ['day10', 'day14', 'day17']) {
       for (const bad of ['x', '5', null, true, [], {}, -5, -0.001]) {
-        expect(parseSave(stored({ best: { [day]: bad } })), `${day} ${JSON.stringify(bad)}`).toEqual(FRESH);
+        expect(parseSave(stored({ best: { [day]: bad } })), `${day} ${JSON.stringify(bad)}`).toEqual({ v: 1, cleared: 3, best: {} });
       }
     }
-    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":"x"}}')).toEqual(FRESH);
-    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":-5}}')).toEqual(FRESH);
-    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":50,"day14":-1}}')).toEqual(FRESH);
-    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":1e999}}')).toEqual(FRESH);
-    expect(parseSave('{"v":1,"cleared":3,"best":{"day17":-1e999}}')).toEqual(FRESH);
+    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":"x"}}')).toEqual({ v: 1, cleared: 3, best: {} });
+    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":-5}}')).toEqual({ v: 1, cleared: 3, best: {} });
+    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":50,"day14":-1}}')).toEqual({ v: 1, cleared: 3, best: { day10: 50 } });
+    expect(parseSave('{"v":1,"cleared":3,"best":{"day10":1e999}}')).toEqual({ v: 1, cleared: 3, best: {} });
+    expect(parseSave('{"v":1,"cleared":3,"best":{"day17":-1e999,"day14":7}}')).toEqual({ v: 1, cleared: 3, best: { day14: 7 } });
+    // The reviewer's save: day 13 cleared, a best of day 10 stored as a string.
+    expect(parseSave('{"v":1,"cleared":13,"best":{"day10":"820","day14":1500}}')).toEqual({ v: 1, cleared: 13, best: { day14: 1500 } });
   });
 
   it('takes a best of 0 and a huge one that is still a number', () => {

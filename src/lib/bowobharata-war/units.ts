@@ -4,6 +4,7 @@ import { hullCircles } from '../bowobharata-game/collide';
 import type { ChariotState } from '../bowobharata-game/drive';
 import { forward, nextRand, rightOf, type XZ } from '../bowobharata-game/geom';
 import { groundHeight } from '../bowobharata/stage-math';
+import { NeighbourHash } from './grid';
 import { WAR } from './tuning';
 
 export type UnitKind = 'foot' | 'archer' | 'shield';
@@ -53,8 +54,30 @@ const JITTER = 0.3;
 /** A wave's front-to-back order: shields lead, archers stand behind. */
 const FRONT_TO_BACK: readonly UnitKind[] = ['shield', 'foot', 'archer'];
 
-function makeUnit(id: number, kind: UnitKind, x: number, z: number, yaw: number, hold: XZ | null, ring: number): Unit {
-  return { id, kind, x, z, yaw, hp: WAR.units[kind].hp, state: 'advance', t: 0, cool: 0, hold, ring };
+/**
+ * The spacing standing wave units keep, m: each steps out of an overlap (see `separate`), so a wave at the chariot reads
+ * as many figures, not one. A crowd pressing in squeezes it by at most about a quarter.
+ */
+export const SEPARATION = 1.0;
+/** The most a unit steps apart in one substep, m. */
+const MAX_SEPARATE = 0.1;
+/** The golden angle, rad: two units on one spot part along their ids' multiples of it. */
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+/** Reused every substep: the standing units by cell of SEPARATION m, and the buckets a unit has walked. */
+const HASH = new NeighbourHash(SEPARATION);
+const BUCKETS_SEEN = new Int32Array(9);
+
+/** The length of (dx, dz). Not Math.hypot, which allocates on every call in V8's unit step (a-engine-5). */
+const len = (dx: number, dz: number): number => Math.sqrt(dx * dx + dz * dz);
+
+/**
+ * Seconds a wave unit waits before its first strike or loose: the 3D layer grows a new unit in over 0.5 s
+ * (world/units3d.ts GROW), so nothing strikes before it can be seen.
+ */
+export const SPAWN_COOL = 0.5;
+
+function makeUnit(id: number, kind: UnitKind, x: number, z: number, yaw: number, hold: XZ | null, ring: number, cool = 0): Unit {
+  return { id, kind, x, z, yaw, hp: WAR.units[kind].hp, state: 'advance', t: 0, cool, hold, ring };
 }
 
 /**
@@ -85,7 +108,7 @@ function headCounts(size: number, mix: Partial<Record<UnitKind, number>>): Recor
 
 /**
  * A wave in a block formation: rows across `from`, facing `facing`, with shields in front, then foot, then archers
- * behind. Each slot is jittered by the seeded rng.
+ * behind. Each slot is jittered by the seeded rng. No unit strikes or looses in its first SPAWN_COOL s.
  */
 export function spawnWave(
   size: number, from: XZ, facing: number, rng: number, nextId: number, mix: Partial<Record<UnitKind, number>>,
@@ -105,7 +128,7 @@ export function spawnWave(
       rng = jz.a;
       const side = across * SPACING + (jx.v * 2 - 1) * JITTER;
       const back = row * SPACING + (jz.v * 2 - 1) * JITTER;
-      units.push(makeUnit(nextId++, kind, from.x + r.x * side - f.x * back, from.z + r.z * side - f.z * back, facing, null, 0));
+      units.push(makeUnit(nextId++, kind, from.x + r.x * side - f.x * back, from.z + r.z * side - f.z * back, facing, null, 0, SPAWN_COOL));
     }
   }
   return { units, rng, nextId };
@@ -138,11 +161,11 @@ function loose(u: Unit, mx: number, mz: number, car: ChariotState): EnemyArrow {
   let tz = mz;
   let flight = 0;
   for (let k = 0; k < 3; k++) {
-    flight = Math.max(Math.hypot(tx - u.x, tz - u.z) / speed, EPS);
+    flight = Math.max(len(tx - u.x, tz - u.z) / speed, EPS);
     tx = mx + car.vx * (tele + flight);
     tz = mz + car.vz * (tele + flight);
   }
-  flight = Math.max(Math.hypot(tx - u.x, tz - u.z) / speed, EPS);
+  flight = Math.max(len(tx - u.x, tz - u.z) / speed, EPS);
   const y = groundHeight(u.x, u.z) + BOW_UP;
   const ty = groundHeight(tx, tz) + AIM_UP;
   return {
@@ -154,8 +177,9 @@ function loose(u: Unit, mx: number, mz: number, car: ChariotState): EnemyArrow {
 
 /**
  * One step of every unit: counts down the telegraph of every arrow in `out.arrows` (never moving one), then advances
- * wave units toward the chariot and returns held units to their anchors, keeps every unit `keepOff` from the hull,
- * and lets each unit in reach strike (adding to `out.damage`) or loose (adding to `out.arrows`). Mutates in place.
+ * wave units toward the chariot and returns held units to their anchors, keeps wave units SEPARATION apart, keeps
+ * every unit `keepOff` from the hull, and lets each unit in reach strike (adding to `out.damage`) or loose (adding to
+ * `out.arrows`). Mutates in place.
  */
 export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { arrows: EnemyArrow[]; damage: number; rng: number }): void {
   if (!(dt > 0)) return;
@@ -181,29 +205,30 @@ export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { a
     const spec = WAR.units[u.kind];
     u.cool = Math.max(0, u.cool - dt);
 
-    // The nearest hull circle and the gap to its edge.
-    let gap = Infinity;
-    let cx = 0;
-    let cz = 0;
-    for (const c of circles) {
-      const g = Math.hypot(u.x - c.x, u.z - c.z) - c.r;
-      if (g < gap) {
-        gap = g;
-        cx = c.x;
-        cz = c.z;
-      }
-    }
-
     if (u.hold) {
       const dx = u.hold.x - u.x;
       const dz = u.hold.z - u.z;
-      const d = Math.hypot(dx, dz);
+      const d = len(dx, dz);
       const step = Math.min(spec.speed * dt, d);
       if (step > 0) {
         u.x += (dx / d) * step;
         u.z += (dz / d) * step;
       }
     } else {
+      // Toward the nearest hull circle, stopping `stand` from its edge.
+      let gap = Infinity;
+      let cx = 0;
+      let cz = 0;
+      // Indexed, not for...of: the iterator was the step's other per-unit garbage (a-engine-5).
+      for (let k = 0; k < circles.length; k++) {
+        const c = circles[k];
+        const g = len(u.x - c.x, u.z - c.z) - c.r;
+        if (g < gap) {
+          gap = g;
+          cx = c.x;
+          cz = c.z;
+        }
+      }
       const stand = u.kind === 'archer' ? spec.reach : (WAR.units.keepOff + spec.reach) / 2;
       const step = Math.min(spec.speed * dt, gap - stand);
       if (step > 0) {
@@ -212,13 +237,19 @@ export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { a
         u.z += ((cz - u.z) / d) * step;
       }
     }
+  }
 
+  separate(units);
+
+  for (const u of units) {
+    if (u.state === 'fallen') continue;
+    const spec = WAR.units[u.kind];
     // Keep off: the hull's three circles lie inside the capsule round their centres' spine, so a unit `keep` from the
     // spine is at least keepOff from every circle. A unit on the spine itself goes out to the chariot's right.
     const t = len2 > 0 ? Math.min(1, Math.max(0, ((u.x - rear.x) * sx + (u.z - rear.z) * sz) / len2)) : 0;
     const px = rear.x + sx * t;
     const pz = rear.z + sz * t;
-    const off = Math.hypot(u.x - px, u.z - pz);
+    const off = len(u.x - px, u.z - pz);
     if (off < keep) {
       const nx = off > EPS ? (u.x - px) / off : Math.sin(car.yaw);
       const nz = off > EPS ? (u.z - pz) / off : Math.cos(car.yaw);
@@ -226,8 +257,8 @@ export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { a
       u.z = pz + nz * keep;
     }
 
-    gap = Infinity;
-    for (const c of circles) gap = Math.min(gap, Math.hypot(u.x - c.x, u.z - c.z) - c.r);
+    let gap = Infinity;
+    for (let k = 0; k < circles.length; k++) gap = Math.min(gap, len(u.x - circles[k].x, u.z - circles[k].z) - circles[k].r);
     u.yaw = Math.atan2(-(mid.z - u.z), mid.x - u.x);
     const inReach = gap <= spec.reach + EPS;
     setState(u, inReach ? 'engage' : 'advance');
@@ -239,6 +270,58 @@ export function stepUnits(units: Unit[], car: ChariotState, dt: number, out: { a
       out.damage += spec.damage;
     }
     u.cool = spec.every;
+  }
+}
+
+/**
+ * Keeps wave units apart: each standing wave unit, in index order, steps out of every standing unit closer than
+ * SEPARATION, half the overlap from another wave unit (which takes the other half on its own turn) and all of it from a
+ * held unit, which never moves. The step is at most MAX_SEPARATE m. Two units on one spot part along their ids' golden
+ * angles. Deterministic and allocation-free; the keep-off that follows still has the last word.
+ */
+function separate(units: readonly Unit[]): void {
+  HASH.fill(units);
+  const cell = HASH.cell;
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i];
+    if (u.state === 'fallen' || u.hold || !Number.isFinite(u.x) || !Number.isFinite(u.z)) continue;
+    const ix = Math.floor(u.x / cell);
+    const iz = Math.floor(u.z / cell);
+    let px = 0;
+    let pz = 0;
+    let seen = 0;
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oz = -1; oz <= 1; oz++) {
+        const b = HASH.bucket(ix + ox, iz + oz);
+        // Two of the nine cells may share a bucket: walk each bucket once.
+        let dup = false;
+        for (let k = 0; k < seen; k++) if (BUCKETS_SEEN[k] === b) dup = true;
+        if (dup) continue;
+        BUCKETS_SEEN[seen++] = b;
+        for (let j = HASH.head[b]; j !== -1; j = HASH.next[j]) {
+          if (j === i) continue;
+          const v = units[j];
+          const dx = u.x - v.x;
+          const dz = u.z - v.z;
+          const d2 = dx * dx + dz * dz;
+          if (d2 >= SEPARATION * SEPARATION) continue;
+          const d = Math.sqrt(d2);
+          const push = (SEPARATION - d) * (v.hold ? 1 : 0.5);
+          if (d > EPS) {
+            px += (dx / d) * push;
+            pz += (dz / d) * push;
+          } else {
+            px += Math.cos(u.id * GOLDEN) * push;
+            pz += Math.sin(u.id * GOLDEN) * push;
+          }
+        }
+      }
+    }
+    const p = len(px, pz);
+    if (!(p > EPS)) continue;
+    const k = Math.min(1, MAX_SEPARATE / p);
+    u.x += px * k;
+    u.z += pz * k;
   }
 }
 

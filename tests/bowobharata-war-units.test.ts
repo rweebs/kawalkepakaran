@@ -1,13 +1,14 @@
 // The war's units, their grid and the archers' arrows (plan Task 3): pure, seeded, stepped headless.
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { initChariot, type ChariotState } from '../src/lib/bowobharata-game/drive';
 import { hullCircles, hullMid } from '../src/lib/bowobharata-game/collide';
-import { dist, type XZ } from '../src/lib/bowobharata-game/geom';
+import { dist, yawOf, type XZ } from '../src/lib/bowobharata-game/geom';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
 import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
-import { buildGrid } from '../src/lib/bowobharata-war/grid';
+import { buildGrid, NeighbourHash } from '../src/lib/bowobharata-war/grid';
 import {
-  ENEMY_ARROW_CAP, hitUnit, liveCount, prune, spawnRing, spawnWave, stepUnits,
+  ENEMY_ARROW_CAP, SEPARATION, SPAWN_COOL, hitUnit, liveCount, prune, spawnRing, spawnWave, stepUnits,
   type EnemyArrow, type Unit, type UnitKind,
 } from '../src/lib/bowobharata-war/units';
 
@@ -419,5 +420,131 @@ describe('determinism', () => {
     };
     expect(run(21)).toBe(run(21));
     expect(run(21)).not.toBe(run(22));
+  });
+});
+
+/** The smallest distance between two of `units`. */
+function closestPair(units: readonly Unit[]): number {
+  let best = Infinity;
+  for (let i = 0; i < units.length; i++) for (let j = i + 1; j < units.length; j++) best = Math.min(best, dist(units[i], units[j]));
+  return best;
+}
+
+/** A mixed wave of 30 formed `d` m off the parked chariot's middle (and 3 m aside), facing it. */
+function waveAt(car: ChariotState, d: number, seed: number): Unit[] {
+  const m = hullMid(car);
+  const from = { x: m.x + d, z: m.z + 3 };
+  return spawnWave(30, from, yawOf({ x: m.x - from.x, z: m.z - from.z }), seed, 0, { foot: 6, shield: 2, archer: 2 }).units;
+}
+
+describe('a new wave strikes nothing before it can be seen (a-engine-1)', () => {
+  it(`a wave formed in reach of the chariot neither strikes nor looses in its first SPAWN_COOL (${SPAWN_COOL} s), then does`, () => {
+    expect(SPAWN_COOL).toBeGreaterThanOrEqual(0.5);
+    const car = parked();
+    const m = hullMid(car);
+    const units = spawnWave(30, { x: m.x + 5, z: m.z }, Math.PI, 3, 0, { foot: 6, shield: 2, archer: 2 }).units;
+    for (const u of units) expect(u.cool).toBe(SPAWN_COOL);
+    const out = freshOut();
+    for (let k = 1; k * H < SPAWN_COOL - EPS; k++) {
+      stepUnits(units, car, H, out);
+      expect(out.damage, `substep ${k}`).toBe(0);
+      expect(out.arrows, `substep ${k}`).toHaveLength(0);
+    }
+    for (let k = 0; k < 3; k++) stepUnits(units, car, H, out);
+    expect(out.damage).toBeGreaterThan(0);
+    expect(out.arrows.length).toBeGreaterThan(0);
+  });
+});
+
+describe('stepUnits: a wave keeps apart (b-3d-3, e-1)', () => {
+  const cases = [[0, 0, 0], [10, -5, 1.2], [-20, 30, 2.5]].flatMap((c) => [8, 12, 16].map((d) => [...c, d] as const));
+  it.each(cases)(`chariot parked at (%d, %d) yaw %d, a wave formed %d m off: after 5 s no two of its units are within 0.75 × SEPARATION (${SEPARATION} m), and after 10 s at least 24 stand in reach`, (x, z, yaw, d) => {
+    const car = parked(x, z, yaw);
+    for (const seed of [1, 7, 99]) {
+      const units = waveAt(car, d, seed);
+      const out = freshOut();
+      for (let k = 0; k < 300; k++) stepUnits(units, car, H, out);
+      expect(closestPair(units), `seed ${seed}`).toBeGreaterThanOrEqual(0.75 * SEPARATION);
+      for (let k = 0; k < 300; k++) stepUnits(units, car, H, out);
+      expect(closestPair(units), `seed ${seed}`).toBeGreaterThanOrEqual(0.75 * SEPARATION);
+      // Spread along the hull, not pushed out of reach: the chariot-contact semantic holds.
+      expect(units.filter((u) => u.state === 'engage').length, `seed ${seed}`).toBeGreaterThanOrEqual(24);
+      expect(minGap(units, car)).toBeGreaterThanOrEqual(WAR.units.keepOff - 1e-6);
+    }
+  });
+
+  it('two wave units on one spot part, and never further than the step allows in one substep', () => {
+    const car = parked();
+    const units = [unit('foot', 40, 0, 1), unit('foot', 40, 0, 2)];
+    units[0].hold = null;
+    stepUnits(units, car, H, freshOut());
+    const d = dist(units[0], units[1]);
+    expect(d).toBeGreaterThan(0);
+    expect(d).toBeLessThanOrEqual(0.2 + 2 * WAR.units.foot.speed * H + 1e-9);
+    for (let k = 0; k < 120; k++) stepUnits(units, car, H, freshOut());
+    expect(dist(units[0], units[1])).toBeGreaterThanOrEqual(SEPARATION - 0.1);
+  });
+
+  it('held ring units stay exactly on their posts while a wave walks through the ring to the chariot', () => {
+    const car = parked();
+    const m = hullMid(car);
+    const ring = spawnRing(16, m, 8, 'shield', 1, 100).units;
+    const wave = spawnWave(30, { x: m.x + 14, z: m.z }, Math.PI, 5, 0, { foot: 1 }).units;
+    const units = [...wave, ...ring];
+    let closest = Infinity;
+    for (let k = 0; k < 600; k++) {
+      stepUnits(units, car, H, freshOut());
+      for (const r of ring) {
+        expect(r.x).toBe(r.hold!.x);
+        expect(r.z).toBe(r.hold!.z);
+        for (const w of wave) closest = Math.min(closest, dist(w, r));
+      }
+    }
+    // The wave did come within the spacing of a held unit, so the posts were tested.
+    expect(closest).toBeLessThan(SEPARATION);
+  });
+});
+
+describe('units.ts source (a-engine-5)', () => {
+  it('has no Math.hypot and no for...of over the hull circles: both allocated in the unit step', () => {
+    const src = readFileSync(new URL('../src/lib/bowobharata-war/units.ts', import.meta.url), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    expect(src).not.toMatch(/Math\s*\.\s*hypot/);
+    expect(src).toMatch(/Math\.sqrt/);
+    // Nor a for...of over the hull circles inside the per-unit loop: its iterator was the rest of the garbage.
+    expect(src).not.toMatch(/for\s*\(\s*const\s+\w+\s+of\s+circles\s*\)/);
+  });
+});
+
+describe('NeighbourHash', () => {
+  /** Every index on each bucket's chain, in chain order. */
+  function chains(h: NeighbourHash): number[][] {
+    const out: number[][] = [];
+    for (let b = 0; b < h.head.length; b++) {
+      const c: number[] = [];
+      for (let j = h.head[b]; j !== -1; j = h.next[j]) c.push(j);
+      if (c.length) out.push(c);
+    }
+    return out;
+  }
+
+  it('indexes each standing unit at a finite spot once, in its cell\'s bucket, in index order; a refill forgets the last', () => {
+    const h = new NeighbourHash(1);
+    const units: Unit[] = [];
+    for (let i = 0; i < 150; i++) units.push(unit('foot', ((i * 37) % 23) - 11.5, ((i * 53) % 19) - 9.5, i));
+    hitUnit(units[3], 99);
+    units[4].x = Number.NaN;
+    units[5].z = Infinity;
+    h.fill(units);
+    const all = chains(h);
+    const seen = all.flat().sort((a, b) => a - b);
+    expect(seen).toEqual(units.map((_, i) => i).filter((i) => i < 3 || i > 5));
+    for (const c of all) {
+      expect(c).toEqual([...c].sort((a, b) => a - b));
+      for (const i of c) expect(h.bucket(Math.floor(units[i].x), Math.floor(units[i].z))).toBe(h.bucket(Math.floor(units[c[0]].x), Math.floor(units[c[0]].z)));
+    }
+    h.fill(units.slice(0, 2));
+    expect(chains(h).flat().sort()).toEqual([0, 1]);
   });
 });
