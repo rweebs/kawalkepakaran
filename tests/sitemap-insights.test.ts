@@ -121,10 +121,11 @@ describe('insights on the recorded store', () => {
     const end = store.snapshots.at(-1)!.date;
     const v = velocity(rows, end);
     const g = sequenceGaps(rows);
-    const o = offsetBreakdown(Object.values(store.urls).map((u) => offsetOf(u.lastmod)));
+    // Built from the rows, as the page does (situsProps): a page renamed away is not a row, and index pages carry no stamp.
+    const o = offsetBreakdown(rows.map((r) => offsetOf(store.urls[r.path].lastmod)));
     console.log(JSON.stringify({ v, c: cadence(rows), gaps: g && { ...g, gaps: g.gaps.slice(0, 5) }, o, terms: risingTerms(rows, end), resets: bulkResets(rows) }));
     expect(v).not.toBeNull();
-    expect(o.reduce((n, x) => n + x.count, 0)).toBe(rows.length);
+    expect(o.reduce((n, x) => n + x.count, 0)).toBe(rows.filter((r) => store.urls[r.path].lastmod).length);
   });
 });
 

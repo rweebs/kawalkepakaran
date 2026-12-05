@@ -155,8 +155,9 @@ describe('real data', () => {
   const perkara = json<Perkara>('src/data/perkara.json');
   const fomo = json<Fomo>('src/data/fomo.json');
   const m = computeMatches(site, perkara, fomo);
-  it('reproduces the 21 terlapor named on the hostile site\'s targets/ list', () => {
-    expect(m.filter((x) => x.type === 'target-slug')).toHaveLength(21);
+  // 21 at the 2026-11-13 snapshot; 32 since 2026-12-05, when 33 more targets/ pages were listed. Update on a new snapshot.
+  it('reproduces the 32 terlapor named on the hostile site\'s targets/ list', () => {
+    expect(m.filter((x) => x.type === 'target-slug')).toHaveLength(32);
   });
   it('keeps DeletedUser out of matches and person nodes', () => {
     const g = buildGraph(site, perkara, fomo, m);

@@ -14,6 +14,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import SitemapDashboard, { changeText, gapText } from '../src/components/SitemapDashboard';
 import { fmtDay } from '../src/components/viz/charts';
+import { bulkResets } from '../src/lib/sitemap-insights';
 import { NAV } from '../src/lib/site';
 import { ROUTES } from '../src/i18n';
 
@@ -365,6 +366,51 @@ describe('dashboard text for renames and snapshot gaps', () => {
     const c = readFileSync('src/components/SitemapDashboard.tsx', 'utf8');
     expect(c).toContain('firstSeenGap(snapshots)');
     expect(c).toContain('gapText(');
+  });
+});
+
+describe('the recorded sitemap, replayed from its archives', () => {
+  // The two raw sitemaps are immutable, so these numbers stay true however many snapshots are recorded later.
+  const load = (day: string) => parseSitemap(gunzipSync(readFileSync(`source/sitemap-watch/${day}.xml.gz`)).toString('utf8'));
+  let cache: { s2: WatchStore; rows: ReturnType<typeof toRows> } | undefined;
+  const replayed = () => {
+    if (!cache) {
+      const s2 = mergeSnapshot(mergeSnapshot(null, load('2026-11-13'), '2026-11-13'), load('2026-12-05'), '2026-12-05') as unknown as WatchStore;
+      cache = { s2, rows: toRows(s2) };
+    }
+    return cache;
+  };
+  it('lists 1,521 pages, of which 702 are new, 10 are gone and 61 were renamed', () => {
+    const { s2, rows } = replayed();
+    expect(s2.snapshots.map((s) => s.total)).toEqual([829, 1521]);
+    expect(rows.filter((r) => !r.removed)).toHaveLength(1521);
+    expect(latestChange(rows, s2.snapshots)).toEqual({ added: 702, removed: 10, renamed: 61 });
+  });
+  it('renames only documents, each keeping its original first-seen date', () => {
+    const pairs = Object.entries(replayed().s2.urls).filter(([, u]) => u.renamedTo);
+    expect(pairs).toHaveLength(61);
+    for (const [from, u] of pairs) {
+      expect(from.startsWith('/documents/')).toBe(true);
+      expect(replayed().s2.urls[u.renamedTo!].firstSeen).toBe('2026-11-13');
+    }
+  });
+  it('leaves the 9 evidence pages and 1 target with no replacement as gone', () => {
+    const gone = Object.entries(replayed().s2.urls).filter(([, u]) => u.lastSeen === '2026-11-13' && !u.renamedTo).map(([p]) => p);
+    expect(gone).toHaveLength(10);
+    expect(gone.filter((p) => p.startsWith('/evidence/'))).toHaveLength(9);
+    expect(gone).toContain('/targets/aria-ghora-pramono/');
+  });
+  it('has no two listed rows for one item, so the journey never lists a document twice', () => {
+    const keys = replayed().rows.filter((r) => !r.removed).map((r) => itemKey(r.path)).filter((k): k is string => !!k);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('flags 17 November as the one day the sitemap was reset in bulk', () => {
+    expect(bulkResets(replayed().rows.filter((r) => !r.removed)).map((b) => b.date)).toEqual(['2026-11-17']);
+  });
+  it('agrees with the committed store', () => {
+    const stored = JSON.parse(readFileSync('src/data/sitemap-watch.json', 'utf8')) as WatchStore;
+    expect(stored.snapshots.map((s) => s.date)).toEqual(expect.arrayContaining(['2026-11-13', '2026-12-05']));
+    for (const [from, u] of Object.entries(replayed().s2.urls)) if (u.renamedTo) expect(stored.urls[from]?.renamedTo).toBe(u.renamedTo);
   });
 });
 
