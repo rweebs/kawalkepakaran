@@ -76,12 +76,17 @@ export function mergeSnapshot(store, entries, date, provenance) {
   for (const [path, u] of Object.entries(store?.urls ?? {})) {
     if (u.lastSeen === prevDate && !u.renamedTo && !listed.has(path)) group(left, path);
   }
-  for (const path of listed) if (!store?.urls?.[path]) group(arrived, path);
+  // Arrived: new to the store, or listed again after being absent at the previous snapshot (a page that went back).
+  for (const path of listed) {
+    const old = store?.urls?.[path];
+    if (!old || old.lastSeen < prevDate) group(arrived, path);
+  }
   for (const [k, [from, ...more]] of left) {
     const to = arrived.get(k);
     if (more.length || to?.length !== 1) continue;
     next.urls[from] = { ...store.urls[from], renamedTo: to[0] };
-    next.urls[to[0]].firstSeen = store.urls[from].firstSeen;
+    const target = next.urls[to[0]];
+    if (store.urls[from].firstSeen < target.firstSeen) target.firstSeen = store.urls[from].firstSeen;
   }
   next.snapshots.push({
     date, total: entries.length, images, sections: Object.fromEntries(Object.entries(sections).sort()),

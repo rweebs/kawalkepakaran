@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Card, EmptyState, HBars, LineChart, Legend, Sparkline, StackedBars, fmtDay, fmtMonth, fmtN, type Marker, type StackDatum } from './viz/charts';
 import { useDebounced, useHashState } from './viz/url-state';
 import {
-  GROUPS, WATCH_ORIGIN, DEFAULT_FILTERS, filterRows, countByGroup, monthly, cumulative, daily, rowsOnDay, snapshotSeries,
+  GROUPS, WATCH_ORIGIN, DEFAULT_FILTERS, DAILY_DAYS, filterRows, countByGroup, monthly, cumulative, daily, rowsOnDay, snapshotSeries,
   latestChange, firstSeenGap, toCsv, sum, type Row, type Group, type Filters, type Basis, type WatchSnapshot, type Counts,
 } from '../lib/sitemap-watch';
 import SitemapInsights from './SitemapInsights';
@@ -136,7 +136,7 @@ export default function SitemapDashboard({ rows, snapshots, locale = 'id', event
   const months = useMemo(() => monthly(shown), [shown]);
   const cum = useMemo(() => cumulative(shown, f.basis), [shown, f.basis]);
   const [dayMode, setDayMode] = useState<Basis>('id');
-  const days = useMemo(() => daily(shown, latest, 60, dayMode, snapshots[0]?.date), [shown, latest, dayMode, snapshots]);
+  const days = useMemo(() => daily(shown, latest, DAILY_DAYS, dayMode, snapshots[0]?.date), [shown, latest, dayMode, snapshots]);
   const lastActive = days.findLastIndex((b) => sum(b.counts) > 0);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
   const dayIdx = pickedDay ? days.findIndex((b) => b.date === pickedDay) : lastActive;

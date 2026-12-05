@@ -179,7 +179,10 @@ export interface DayBucket { date: string; counts: Counts }
  * 'lastmod' = pages last edited that day, 'firstSeen' = URLs a snapshot listed for the first time that day.
  * `baseline` (the first snapshot) is skipped for 'firstSeen': everything was "first seen" then, which is not growth.
  */
-export function daily(rows: readonly Row[], end: string, days = 60, basis: Basis = 'lastmod', baseline?: string): DayBucket[] {
+/** How many days the dashboard's per-day chart shows, ending at the newest snapshot. */
+export const DAILY_DAYS = 60;
+
+export function daily(rows: readonly Row[], end: string, days = DAILY_DAYS, basis: Basis = 'lastmod', baseline?: string): DayBucket[] {
   const endT = Date.parse(`${end}T00:00:00Z`);
   const out: DayBucket[] = Array.from({ length: days }, (_, i) => ({
     date: new Date(endT - (days - 1 - i) * 86_400_000).toISOString().slice(0, 10), counts: zero(),
@@ -228,14 +231,20 @@ export function latestChange(rows: readonly Row[], snapshots: readonly WatchSnap
 }
 
 /**
- * The newest two snapshots and how many days apart they are, when that is more than `minDays` (otherwise null). Across
- * such a gap a URL "first seen" at the newest snapshot could have appeared on any day in between.
+ * The most recent pair of consecutive snapshots more than `minDays` apart whose later snapshot is still inside the
+ * daily chart's window (`windowDays`), or null. Across such a gap a URL "first seen" at the later snapshot could have
+ * appeared on any day in between, and its bar is still on the chart. Looking past the newest pair matters because every
+ * build snapshots first: a build the day after a long gap adds a snapshot one day later, but the gap's bar stays visible.
  */
-export function firstSeenGap(snapshots: readonly WatchSnapshot[], minDays = 7): { from: string; to: string; days: number } | null {
-  if (snapshots.length < 2) return null;
-  const [from, to] = snapshots.map((s) => s.date).sort().slice(-2);
-  const days = snapshotAgeDays(from, to);
-  return days > minDays ? { from, to, days } : null;
+export function firstSeenGap(snapshots: readonly WatchSnapshot[], minDays = 7, windowDays = DAILY_DAYS): { from: string; to: string; days: number } | null {
+  const dates = snapshots.map((s) => s.date).sort();
+  const latest = dates.at(-1);
+  for (let i = dates.length - 1; i > 0 && latest; i--) {
+    if (snapshotAgeDays(dates[i], latest) >= windowDays) break;
+    const days = snapshotAgeDays(dates[i - 1], dates[i]);
+    if (days > minDays) return { from: dates[i - 1], to: dates[i], days };
+  }
+  return null;
 }
 
 /** Whole days from the newest snapshot to `today` (both YYYY-MM-DD), never negative. */

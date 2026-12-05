@@ -116,6 +116,24 @@ describe('mergeSnapshot', () => {
       expect(again.urls).toEqual(b.urls);
       expect(again.snapshots).toEqual(b.snapshots);
     });
+    it('reads a page that goes back to its old path as a rename in reverse, not as a deletion', () => {
+      const b = step(step(step(null, ['/', A], d1), ['/', B], '2026-11-20'), ['/', A], d2);
+      expect(b.urls[B].renamedTo).toBe(A);
+      expect(b.urls[A]).not.toHaveProperty('renamedTo');
+      expect(b.urls[A]).toMatchObject({ firstSeen: d1, lastSeen: d2 });
+      expect(listedPaths(b as unknown as WatchStore)).toEqual(['/', A]);
+      const again = step(b, ['/', A], d2);
+      expect(again.urls).toEqual(b.urls);
+    });
+    it('follows A to B to C and back to B, leaving only B listed', () => {
+      const C = '/documents/doc-20230927-001-final/';
+      const b = step(step(step(step(null, ['/', A], d1), ['/', B], '2026-11-20'), ['/', C], '2026-11-27'), ['/', B], d2);
+      expect(b.urls[A].renamedTo).toBe(B);
+      expect(b.urls[C].renamedTo).toBe(B);
+      expect(b.urls[B]).not.toHaveProperty('renamedTo');
+      expect(b.urls[B].firstSeen).toBe(d1);
+      expect(listedPaths(b as unknown as WatchStore)).toEqual(['/', B]);
+    });
   });
 });
 
@@ -335,6 +353,16 @@ describe('renamed pages in the store readers', () => {
     expect(firstSeenGap([snap('2026-11-13'), snap('2026-11-20')])).toBeNull();
     expect(firstSeenGap([snap('2026-11-13'), snap('2026-11-21')])).toEqual({ from: '2026-11-13', to: '2026-11-21', days: 8 });
     expect(firstSeenGap([snap('2026-11-13')])).toBeNull();
+  });
+  it('keeps reporting a big gap while its snapshot is inside the 60-day chart window, and stops after', () => {
+    const gap = { from: '2026-11-13', to: '2026-12-05', days: 22 };
+    // Builds on later days add snapshots (the build snapshots before every build): the 702 URLs first seen on 5 Dec stay on the chart.
+    expect(firstSeenGap([...RENAMED.snapshots, snap('2026-12-06')])).toEqual(gap);
+    expect(firstSeenGap([...RENAMED.snapshots, snap('2026-12-06'), snap('2026-12-07')])).toEqual(gap);
+    const weekly = Array.from({ length: 10 }, (_, i) => snap(new Date(Date.parse('2026-12-05T00:00:00Z') + (i + 1) * 6 * 86_400_000).toISOString().slice(0, 10)));
+    expect(firstSeenGap([...RENAMED.snapshots, ...weekly.slice(0, 2)])).toEqual(gap);
+    expect(weekly.at(-1)!.date).toBe('2027-02-03');
+    expect(firstSeenGap([...RENAMED.snapshots, ...weekly])).toBeNull();
   });
   it('is the one place the relation map and the page props get the store paths from', () => {
     for (const f of ['src/lib/relasi.ts', 'src/lib/pantau-props.ts']) {
