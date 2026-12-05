@@ -1174,4 +1174,200 @@ describe('the island, mounted', () => {
     expect(panel.hasAttribute('role')).toBe(false);
     expect(page.doc.activeElement === host.querySelector('h2[id="bw-fallback-title"]')).toBe(true);
   });
+
+  // ----- Task 14, fix task "UI" -----
+
+  /** A key event on `el` as the browser sends it; returns whether its default (pressing the button) was prevented. */
+  const keyOn = (el: FakeElement, type: 'keydown' | 'keyup', k: 'Space' | 'Enter', repeat = false) =>
+    page.doc.dispatch(el, type, { key: k === 'Space' ? ' ' : 'Enter', code: k, repeat }).defaultPrevented;
+  /** Every element of the page that was scrolled into view, with its options. */
+  const scrolled = () => page.doc.descendants().filter((e) => e.scrolls.length > 0);
+  const LANDING = { block: 'start', inline: 'nearest', behavior: 'auto' };
+
+  /** The panels with an autofocused button over a battle: their markup, their primary button and the handler it calls. */
+  const PANELS = [
+    { name: 'Results won', primary: WAR_COPY.en.menu.continue, other: WAR_COPY.en.menu.retry,
+      el: (on: Record<string, () => void>) => <Results locale="en" outcome={{ kind: 'won', score: 9, best: 9, boss: 'bhishma' }} onRetry={on.other} onContinue={on.primary} onCampaign={noop} /> },
+    { name: 'Results fallen', primary: WAR_COPY.en.menu.retry, other: WAR_COPY.en.pause.campaign,
+      el: (on: Record<string, () => void>) => <Results locale="en" outcome={{ kind: 'fallen' }} onRetry={on.primary} onContinue={noop} onCampaign={on.other} /> },
+    { name: 'Results sunset', primary: WAR_COPY.en.menu.retry, other: WAR_COPY.en.pause.campaign,
+      el: (on: Record<string, () => void>) => <Results locale="en" outcome={{ kind: 'sunset' }} onRetry={on.primary} onContinue={noop} onCampaign={on.other} /> },
+    { name: 'Pause', primary: WAR_COPY.en.pause.resume, other: WAR_COPY.en.pause.campaign,
+      el: (on: Record<string, () => void>) => <Pause locale="en" onResume={on.primary} onCampaign={on.other} /> },
+  ] as const;
+
+  for (const panel of PANELS) {
+    it(`U1 ${panel.name}: a repeat Space or Enter, or a key-up whose keydown began elsewhere, does not press its buttons`, async () => {
+      const on = { primary: vi.fn(), other: vi.fn() };
+      const host = await mount(panel.el(on));
+      const primary = buttonOf(host, panel.primary)!;
+      const other = buttonOf(host, panel.other)!;
+      expect(page.doc.activeElement === primary).toBe(true);
+      for (const b of [primary, other]) {
+        // Held from the battle: the repeats and the release are refused, on Space and on Enter.
+        expect(keyOn(b, 'keydown', 'Space', true), 'repeat Space').toBe(true);
+        expect(keyOn(b, 'keydown', 'Enter', true), 'repeat Enter').toBe(true);
+        expect(keyOn(b, 'keyup', 'Space'), 'Space up with no keydown on the button').toBe(true);
+        expect(keyOn(b, 'keyup', 'Enter'), 'Enter up with no keydown on the button').toBe(true);
+        // A fresh press is left to the browser: its keydown and its key-up go through.
+        expect(keyOn(b, 'keydown', 'Space'), 'fresh Space down').toBe(false);
+        expect(keyOn(b, 'keydown', 'Space', true), 'its own repeats').toBe(true);
+        expect(keyOn(b, 'keyup', 'Space'), 'fresh Space up').toBe(false);
+        expect(keyOn(b, 'keydown', 'Enter'), 'fresh Enter down').toBe(false);
+        expect(keyOn(b, 'keyup', 'Enter'), 'fresh Enter up').toBe(false);
+        // The key-up is the one the keydown began: it is refused once it has been seen.
+        expect(keyOn(b, 'keyup', 'Space'), 'a second Space up').toBe(true);
+      }
+      // A keydown that began on one button does not let the other press on its release; a blur forgets the keydown.
+      expect(keyOn(primary, 'keydown', 'Space')).toBe(false);
+      expect(keyOn(other, 'keyup', 'Space')).toBe(true);
+      expect(keyOn(primary, 'keydown', 'Space')).toBe(false);
+      act(() => { page.doc.dispatch(primary, 'focusout'); });
+      expect(keyOn(primary, 'keyup', 'Space')).toBe(true);
+      expect(keyOn(primary, 'keydown', 'Enter')).toBe(false);
+      expect(keyOn(primary, 'keyup', 'Space'), 'Space up after an Enter down').toBe(true);
+      // Other keys are left alone; a click (a mouse or a finger) still calls the handler.
+      expect(page.doc.dispatch(primary, 'keydown', { key: 'Tab', code: 'Tab', repeat: true }).defaultPrevented).toBe(false);
+      await act(async () => primary.click());
+      await act(async () => other.click());
+      expect(on.primary).toHaveBeenCalledTimes(1);
+      expect(on.other).toHaveBeenCalledTimes(1);
+    });
+
+    it(`U4 ${panel.name}: its primary button takes the focus as it appears, without a scroll`, async () => {
+      const host = await mount(panel.el({ primary: noop, other: noop }));
+      const primary = buttonOf(host, panel.primary)!;
+      expect(page.doc.activeElement === primary).toBe(true);
+      expect(primary.focusCalls).toEqual([{ preventScroll: true }]);
+      expect(primary.hasAttribute('autofocus')).toBe(false);
+    });
+  }
+
+  it('U1: Results and Pause guard their buttons with the one shared helper', () => {
+    for (const f of ['Results', 'Pause']) {
+      const src = code(`src/components/bowobharata-war/${f}.tsx`);
+      expect(src, f).toContain("import { usePanelKeys } from './panelKeys';");
+      expect(src, f).not.toMatch(/autoFocus/);
+      const buttons = src.match(/<button\b[^>]*>/g) ?? [];
+      expect(buttons.length, f).toBeGreaterThan(0);
+      for (const b of buttons) expect(b, f).toContain('{...keys}');
+    }
+  });
+
+  it('U1 in the island: a Space held from play into the fallen result does not retry on its release', async () => {
+    const host = await toBattle();
+    const { rt, opts } = runtimes[0];
+    await act(async () => { page.doc.dispatch(page.win as unknown as FakeElement, 'keydown', { key: ' ', code: 'Space', repeat: false }); });
+    await act(async () => opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    const retry = buttonOf(host, WAR_COPY.en.menu.retry)!;
+    expect(page.doc.activeElement === retry).toBe(true);
+    expect(keyOn(retry, 'keydown', 'Space', true)).toBe(true);
+    expect(keyOn(retry, 'keyup', 'Space')).toBe(true);
+    expect(rt.retry).not.toHaveBeenCalled();
+    expect(text(host)).toContain(WAR_COPY.en.results.fallen);
+  });
+
+  it('U3: a battle start and a retry each bring the stage under the nav, once; the first render, a resume and the other screens do not', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<BowobharataWar locale="en" />);
+    expect(scrolled()).toEqual([]);
+    await pressDay(host, 10);
+    expect(scrolled()).toEqual([]);
+    await press(host, WAR_COPY.en.menu.continue);
+    const stage = host.querySelector('.bw-stage')!;
+    expect(scrolled()).toEqual([stage]);
+    expect(stage.scrolls).toEqual([LANDING]);
+    // A HUD update, a pause and a resume (by the button and by Escape) scroll nothing.
+    await act(async () => runtimes[0].opts.onHud(HUD));
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.resume);
+    await key('Escape');
+    await key('Escape');
+    expect(stage.scrolls).toEqual([LANDING]);
+    // A retry from the result.
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    expect(stage.scrolls).toEqual([LANDING]);
+    await press(host, WAR_COPY.en.menu.retry);
+    expect(host.querySelector('.bw-stage')).toBe(stage);
+    expect(stage.scrolls).toEqual([LANDING, LANDING]);
+    expect(scrolled()).toEqual([stage]);
+    // Out to the campaign, into a battle's intro and back, and into the prologue: nothing more.
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.campaign);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.pause.campaign);
+    await press(host, WAR_COPY.en.menu.prologue);
+    expect(stage.scrolls).toEqual([LANDING, LANDING]);
+    expect(scrolled()).toEqual([]);
+  });
+
+  it('U3: a second battle lands its own new stage', async () => {
+    const host = await toBattle();
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.campaign);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(scrolled()).toEqual([host.querySelector('.bw-stage')]);
+    expect(host.querySelector('.bw-stage')!.scrolls).toEqual([LANDING]);
+  });
+
+  it('U3: the nav\'s height is measured into --bw-nav-h on the island\'s root, on mount and on a resize', async () => {
+    const nav = page.doc.createElement('header');
+    nav.setAttribute('class', 'nav');
+    nav.rect = { top: 0, left: 0, width: 844, height: 104.6 };
+    page.doc.body.appendChild(nav);
+    const host = await mount(<BowobharataWar locale="en" />);
+    const war = host.querySelector('.bw-war')!;
+    expect(war.style.getPropertyValue('--bw-nav-h')).toBe('105px');
+    nav.rect = { top: 0, left: 0, width: 390, height: 68.6 };
+    act(() => { page.doc.dispatch(page.win as unknown as FakeElement, 'resize'); });
+    expect(war.style.getPropertyValue('--bw-nav-h')).toBe('69px');
+  });
+
+  // ----- Task 14 UI: the stylesheet -----
+
+  /** The body of the first block that opens with `head` (a selector or an at-rule), braces balanced. */
+  function block(css: string, head: string): string | null {
+    const at = css.indexOf(`${head} {`);
+    if (at < 0) return null;
+    let depth = 0;
+    const from = at + head.length + 1;
+    for (let j = from; j < css.length; j++) {
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}' && --depth === 0) return css.slice(from + 1, j);
+    }
+    return null;
+  }
+  const LANDSCAPE = '@media (orientation: landscape) and (pointer: coarse)';
+  const NAV = 'var(--bw-nav-h, var(--nav-h, 59px))';
+
+  it('U2: a landscape phone gives the stage the height under the nav, and the hall a width that keeps 16:9 above the Throw button', () => {
+    const media = block(CSS, LANDSCAPE);
+    expect(media, 'the landscape, coarse-pointer block').not.toBeNull();
+    const stage = block(media!, '.bw-stage') ?? '';
+    expect(stage).toMatch(/(^|;)\s*min-height: 0;/);
+    expect(stage).toContain(`height: calc(100svh - ${NAV});`);
+    const hall = block(media!, '.bw-hall') ?? '';
+    expect(hall).toContain(`width: min(100%, calc((100svh - ${NAV} - 9rem) * 16 / 9));`);
+    expect(hall).toContain('margin-inline: auto;');
+    expect(hall).not.toMatch(/(^|[;\s])(max-)?height:/);
+    // The safe-area insets where the controls sit.
+    for (const sel of ['.bw-pausebtn', '.bw-touch__steer', '.bw-touch__btn--laju', '.bw-touch__btn--chakra']) expect(block(media!, sel) ?? '', sel).toContain('env(safe-area-inset-');
+    // Outside that block (portrait phones, desktops) the stage keeps its height and its 22rem floor, and the hall its full width.
+    const outside = CSS.replace(`${LANDSCAPE} {${media}}`, '');
+    expect(outside).not.toContain(LANDSCAPE);
+    expect(block(outside, '.bw-stage')).toMatch(/height: min\(calc\(100svh - var\(--nav-h, 59px\) - 2rem\), 48rem\); min-height: 22rem;/);
+    expect(block(outside, '.bw-hall')).toMatch(/width: 100%; aspect-ratio: 16 \/ 9;/);
+  });
+
+  it('U3: the stage keeps the nav\'s height above it when it is scrolled into view', () => {
+    expect(block(CSS, '.bw-stage')).toContain(`scroll-margin-top: ${NAV};`);
+  });
+
+  it('U5: a panel over the stage fills the inset box (width auto), so it stays inside the stage', () => {
+    const panel = block(CSS, '.bw-stage > .bw-screen') ?? '';
+    expect(panel).toMatch(/inset: auto 0\.75rem 0\.75rem; width: auto; margin: 0 auto;/);
+    // .bw-screen's own width: 100% would, with the two insets, run the box 0.75rem past the stage's right edge.
+    expect(block(CSS, '.bw-screen')).toMatch(/max-width: 46rem; width: 100%;/);
+  });
 });

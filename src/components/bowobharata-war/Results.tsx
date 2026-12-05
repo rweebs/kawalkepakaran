@@ -3,6 +3,7 @@
 import type { Locale } from '../../i18n';
 import { WAR_COPY } from '../../lib/bowobharata-war/copy';
 import type { BOSS_OF } from './DayCard';
+import { usePanelKeys } from './panelKeys';
 
 export type Outcome =
   | { kind: 'won'; score: number; best: number; boss: (typeof BOSS_OF)[keyof typeof BOSS_OF] }
@@ -14,6 +15,8 @@ interface Props { locale: Locale; outcome: Outcome; onRetry(): void; onContinue(
 export function Results({ locale, outcome, onRetry, onContinue, onCampaign }: Props) {
   const c = WAR_COPY[locale];
   const r = c.results;
+  // The primary button takes the focus as the panel opens; no Space or Enter held from the battle presses a button.
+  const { primary, keys } = usePanelKeys();
   if (outcome.kind === 'won') {
     return (
       <section className="bw-screen bw-panel bw-results" aria-labelledby="bw-results-title" data-outcome="won">
@@ -24,8 +27,8 @@ export function Results({ locale, outcome, onRetry, onContinue, onCampaign }: Pr
           <div><dt>{r.best}</dt><dd>{outcome.best}</dd></div>
         </dl>
         <div className="bw-actions">
-          <button type="button" className="btn btn-primary" onClick={onContinue} autoFocus>{c.menu.continue}</button>
-          <button type="button" className="btn" onClick={onRetry}>{c.menu.retry}</button>
+          <button type="button" className="btn btn-primary" ref={primary} onClick={onContinue} {...keys}>{c.menu.continue}</button>
+          <button type="button" className="btn" onClick={onRetry} {...keys}>{c.menu.retry}</button>
         </div>
       </section>
     );
@@ -34,8 +37,8 @@ export function Results({ locale, outcome, onRetry, onContinue, onCampaign }: Pr
     <section className="bw-screen bw-panel bw-results" aria-labelledby="bw-results-title" data-outcome={outcome.kind}>
       <h2 id="bw-results-title">{outcome.kind === 'fallen' ? r.fallen : r.sunset}</h2>
       <div className="bw-actions">
-        <button type="button" className="btn btn-primary" onClick={onRetry} autoFocus>{c.menu.retry}</button>
-        <button type="button" className="btn" onClick={onCampaign}>{c.pause.campaign}</button>
+        <button type="button" className="btn btn-primary" ref={primary} onClick={onRetry} {...keys}>{c.menu.retry}</button>
+        <button type="button" className="btn" onClick={onCampaign} {...keys}>{c.pause.campaign}</button>
       </div>
     </section>
   );

@@ -19,6 +19,7 @@ import { DicePrologue } from './bowobharata-war/DicePrologue';
 import { Hud, Reticle } from './bowobharata-war/Hud';
 import { Pause } from './bowobharata-war/Pause';
 import { Results, type Outcome } from './bowobharata-war/Results';
+import { useStageLanding } from './bowobharata-war/stageLanding';
 import { TouchControls } from './bowobharata-war/TouchControls';
 import '../styles/bowobharata-war.css';
 
@@ -133,6 +134,8 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   const padHeld = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  /** A battle's start and a retry bring the stage up under the nav. */
+  const land = useStageLanding(stageRef, rootRef);
 
   /** Into or out of the touch mode; state changes only on the switch. Leaving it lets go of every finger's input. */
   const switchTouch = (on: boolean) => {
@@ -165,6 +168,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     aim.current = null;
     touch.aimNdc = null;
     steer.current = 0;
+    land();
     setView({ s: 'battle', n, key: plays.current, lost: false });
   };
 
@@ -458,6 +462,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
             outcome={outcome}
             onRetry={() => {
               runtimeRef.current?.retry();
+              land();
               setPaused(false);
               setOutcome(null);
             }}

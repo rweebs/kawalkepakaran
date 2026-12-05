@@ -52,10 +52,12 @@
 @keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* The battle: the stage, the field the canvas sits in, and what floats over it. */
+/* --bw-nav-h is the site nav's measured height (stageLanding.ts): a battle's start or retry scrolls the stage to just under it. */
 .bw-stage { position: relative; height: min(calc(100svh - var(--nav-h, 59px) - 2rem), 48rem); min-height: 22rem; border-radius: var(--radius-lg); overflow: hidden;
-  background: var(--gradient-hero); }
+  background: var(--gradient-hero); scroll-margin-top: var(--bw-nav-h, var(--nav-h, 59px)); }
 .bw-field { position: absolute; inset: 0; touch-action: none; }
-.bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4; }
+/* width: auto, so the panel fills the inset box (at most 46rem, centred): width: 100% with the insets ran it past the stage's right edge. */
+.bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4; }
 .bw-panel { animation: bw-fade 0.8s ease both; }
 
 .bw-hud { position: absolute; inset: 0.75rem 0.75rem auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 1rem; pointer-events: none; z-index: 2;
@@ -104,6 +106,22 @@
   border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(11, 16, 32, 0.6); color: var(--text-primary); font: inherit; font-size: 0.85rem; font-weight: 600; }
 .bw-stage[data-input='touch'] .bw-pausebtn { min-width: 56px; min-height: 56px; }
 .bw-stage:focus { outline: none; }
+
+/* A landscape phone: the stage fills the height under the nav (22rem would run past the screen's bottom), the controls
+   keep clear of the safe-area insets, the great weapons move up so Chakra stays above Pause on the shorter stage, and the
+   dice hall keeps its 16:9 by a narrower width, so it and the Throw button below it fit on the screen together (9rem is
+   the stakes bar, the stake's line and the Throw button with their gaps). */
+@media (orientation: landscape) and (pointer: coarse) {
+  .bw-stage { min-height: 0; height: calc(100svh - var(--bw-nav-h, var(--nav-h, 59px))); }
+  .bw-touch__steer { left: env(safe-area-inset-left, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+  .bw-touch__aim { right: env(safe-area-inset-right, 0px); }
+  .bw-touch__btn--laju { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(55% + 12px + env(safe-area-inset-bottom, 0px)); }
+  .bw-touch__btn--dodge { left: calc(88px + env(safe-area-inset-left, 0px)); bottom: calc(55% + 12px + env(safe-area-inset-bottom, 0px)); }
+  .bw-touch__btn--brahmastra { right: calc(16px + env(safe-area-inset-right, 0px)); top: 22%; }
+  .bw-touch__btn--chakra { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(22% + 64px); }
+  .bw-pausebtn { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .bw-hall { width: min(100%, calc((100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 9rem) * 16 / 9)); margin-inline: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bw-still, .bw-panel, .bw-hud__open { animation: none; }
