@@ -7,10 +7,11 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { Locale } from '../i18n';
 import type { KurukshetraScene } from '../lib/bowobharata/KurukshetraScene';
 import { speedOf } from '../lib/bowobharata-game/drive';
+import { KEYMAP } from '../lib/bowobharata-game/input';
 import { DAYS, SAVE_KEY, clear, freshSave, parseSave, type WarSave } from '../lib/bowobharata-war/campaign';
 import { WAR_COPY } from '../lib/bowobharata-war/copy';
 import { scoreOf, type DayId, type WarEvent, type WarInput } from '../lib/bowobharata-war/engine';
-import { padReticle, warInput, type WarTouch, type WarView } from '../lib/bowobharata-war/input';
+import { WAR_KEYS, padReticle, warInput, type WarTouch, type WarView } from '../lib/bowobharata-war/input';
 import type { WarHud, WarRuntime } from '../lib/bowobharata-war/world/runtime';
 import { Campaign } from './bowobharata-war/Campaign';
 import { BOSS_OF, BattleIntro, DayCard, type BattleDay } from './bowobharata-war/DayCard';
@@ -34,6 +35,12 @@ interface Env { reduced: boolean; mobile: boolean; touch: boolean }
 
 /** The keys the battle takes from the page, so Space and the arrows do not scroll it. */
 const PAGE_KEYS: ReadonlySet<string> = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+/** The keys that play (drive, dodge, fire, the two great weapons): one of them takes the player out of the touch mode.
+ * Shift (Laju), the other modifiers, Tab, Escape and the media keys do not. */
+const PLAY_KEYS: ReadonlySet<string> = new Set([
+  ...KEYMAP.throttle, ...KEYMAP.brake, ...KEYMAP.left, ...KEYMAP.right, ...KEYMAP.drift,
+  ...WAR_KEYS.fire.filter((k) => k !== 'Mouse0'), ...WAR_KEYS.brahmastra, ...WAR_KEYS.chakra,
+]);
 const CENTRE = { x: 0, y: 0 } as const;
 const DEFAULT_ASPECT = 16 / 9;
 
@@ -139,17 +146,21 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     writeSave(next);
     setSave(next);
   };
-  const toCampaign = () => setView({ s: 'campaign' });
+  /** Every way out of a battle (and between the still screens) comes here: the pause belongs to the battle that is gone. */
+  const leave = (v: View) => {
+    setPaused(false);
+    setView(v);
+  };
+  const toCampaign = () => leave({ s: 'campaign' });
   const toDay = (n: number) => {
     const d = DAYS[n - 1];
-    if (!d || d.kind === 'coming') setView({ s: 'campaign' });
-    else if (d.kind === 'card') setView({ s: 'card', n });
-    else setView({ s: 'intro', n: n as BattleDay });
+    if (!d || d.kind === 'coming') leave({ s: 'campaign' });
+    else if (d.kind === 'card') leave({ s: 'card', n });
+    else leave({ s: 'intro', n: n as BattleDay });
   };
   const fight = (n: BattleDay) => {
     plays.current += 1;
     setHud(null);
-    setPaused(false);
     setOutcome(null);
     aim.current = null;
     touch.aimNdc = null;
@@ -167,6 +178,8 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       runtime.pause(p);
       keys.current.clear();
       setPaused(p);
+      // A resume by the button, Escape or the pad's Start lands on the stage, not on the page's body.
+      if (!p) stageRef.current?.focus({ preventScroll: true });
     },
     padStart: (pad) => {
       const down = pad?.buttons[9]?.pressed === true;
@@ -233,7 +246,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       if (l.paused) return;
       if (PAGE_KEYS.has(e.code)) e.preventDefault();
       keys.current.add(e.code);
-      switchTouch(false);
+      if (PLAY_KEYS.has(e.code)) switchTouch(false);
     };
     // The touch mode follows the pointer the player uses: a finger turns it on, the mouse turns it off.
     const onPointer = (e: PointerEvent) => {
@@ -268,7 +281,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   }, []);
 
   // While paused the runtime reads no input, so the pad's Start is polled here, once a frame, until the resume.
-  const padPoll = paused && outcome === null && typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
+  const padPoll = paused && live.current.playing && typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
   useEffect(() => {
     if (!padPoll) return;
     let raf = 0;
@@ -409,7 +422,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   } else if (!webgl || view.lost) {
     const n = view.n;
     screen = (
-      <section className="bw-screen bw-panel" role="alert" aria-labelledby="bw-fallback-title">
+      <section className="bw-screen bw-panel" aria-labelledby="bw-fallback-title">
         <h2 id="bw-fallback-title" tabIndex={-1} data-focus-heading="">{c.menu.day} {n}: {c.dayCards[n].title}</h2>
         <p>{c.noWebgl}</p>
         <div className="bw-actions">
@@ -435,10 +448,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         {paused && !outcome && (
           <Pause
             locale={locale}
-            onResume={() => {
-              live.current.setPause(false);
-              stageRef.current?.focus({ preventScroll: true });
-            }}
+            onResume={() => live.current.setPause(false)}
             onCampaign={toCampaign}
           />
         )}

@@ -1021,4 +1021,157 @@ describe('the island, mounted', () => {
     await key('Escape');
     expect(frame().drive.throttle).toBe(0);
   });
+
+  // ----- fix round 2 -----
+
+  /** A pad whose Start (button 9) the test presses; getGamepads and the frame requests are counted. */
+  function padRig() {
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 }));
+    const pad = { connected: true, axes: [0, 0, 0, 0], buttons };
+    const getGamepads = vi.fn(() => [pad]);
+    vi.stubGlobal('navigator', { getGamepads });
+    const raf = vi.spyOn(page.win as unknown as { requestAnimationFrame(f: () => void): number }, 'requestAnimationFrame');
+    const start = (down: boolean) => { buttons[9] = { pressed: down, value: down ? 1 : 0 }; };
+    return { getGamepads, raf, start };
+  }
+  const wait = (ms = 80) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+  const frameOf = (i: number) => runtimes[i].opts.readInput(VIEW, 0.016);
+
+  it('R1-1a: Pause then Campaign ends the pad poll; the next fight starts unpaused, and its pad still pauses and resumes', async () => {
+    const rig = padRig();
+    const host = await toBattle();
+    await act(async () => host.querySelector('button.bw-pausebtn')!.click());
+    await wait();
+    expect(rig.raf.mock.calls.length).toBeGreaterThan(0);
+    await press(host, WAR_COPY.en.pause.campaign);
+    const rafs = rig.raf.mock.calls.length;
+    const reads = rig.getGamepads.mock.calls.length;
+    await wait();
+    expect(rig.raf.mock.calls.length).toBe(rafs);
+    expect(rig.getGamepads.mock.calls.length).toBe(reads);
+    await pressDay(host, 10);
+    await press(host, WAR_COPY.en.menu.continue);
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    expect(host.querySelector('button.bw-pausebtn')).not.toBeNull();
+    const rt2 = runtimes[1].rt;
+    rig.start(true);
+    await act(async () => { frameOf(1); });
+    expect(rt2.pause.mock.calls).toEqual([[true]]);
+    rig.start(false);
+    await wait();
+    rig.start(true);
+    await wait();
+    expect(rt2.pause.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('R1-1b: a context lost while paused ends the pad poll', async () => {
+    const rig = padRig();
+    const host = await toBattle();
+    await act(async () => host.querySelector('button.bw-pausebtn')!.click());
+    await wait();
+    expect(rig.raf.mock.calls.length).toBeGreaterThan(0);
+    await act(async () => scenes[0].init.onLost());
+    await flush();
+    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+    const rafs = rig.raf.mock.calls.length;
+    const reads = rig.getGamepads.mock.calls.length;
+    await wait();
+    expect(rig.raf.mock.calls.length).toBe(rafs);
+    expect(rig.getGamepads.mock.calls.length).toBe(reads);
+  });
+
+  it('R1-2 / M6: a resume by Escape or by the pad lands on the stage, without a scroll', async () => {
+    const rig = padRig();
+    const host = await toBattle();
+    const stage = host.querySelector('.bw-stage')!;
+    await key('Escape');
+    await key('Escape');
+    expect(page.doc.activeElement === stage).toBe(true);
+    expect(stage.focusCalls.at(-1)).toEqual({ preventScroll: true });
+    page.doc.activeElement = page.doc.body;
+    rig.start(true);
+    await act(async () => { frameOf(0); });
+    expect(text(host)).toContain(WAR_COPY.en.pause.title);
+    rig.start(false);
+    await wait();
+    rig.start(true);
+    await wait();
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    expect(page.doc.activeElement === stage).toBe(true);
+  });
+
+  it('M3: the pad\'s Start on a result neither pauses the runtime nor opens the panel', async () => {
+    const rig = padRig();
+    const host = await toBattle();
+    warState = { ...warState, outcome: 'won' };
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'won', score: 1 }]));
+    rig.start(true);
+    await act(async () => { frameOf(0); });
+    expect(runtimes[0].rt.pause).not.toHaveBeenCalled();
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    expect(text(host)).toContain(WAR_COPY.en.results.won);
+  });
+
+  it('M4: in the touch mode the controls are not drawn over the pause panel', async () => {
+    const host = await toBattle();
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    expect(host.querySelector('.bw-touch')).not.toBeNull();
+    await act(async () => host.querySelector('button.bw-pausebtn')!.click());
+    expect(text(host)).toContain(WAR_COPY.en.pause.title);
+    expect(host.querySelector('.bw-touch')).toBeNull();
+  });
+
+  it('M5: the intro\'s hint follows the touch mode', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<BowobharataWar locale="en" />);
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    await pressDay(host, 10);
+    expect(text(host)).toContain(WAR_COPY.en.hints.touch);
+    expect(text(host)).not.toContain(WAR_COPY.en.hints.keys);
+    await pointer(page.doc.body, 'pointermove', 'mouse', 5, 5);
+    expect(text(host)).toContain(WAR_COPY.en.hints.keys);
+    expect(text(host)).not.toContain(WAR_COPY.en.hints.touch);
+  });
+
+  it('M6 / M8: a new screen\'s heading and a prologue card take the focus without a scroll', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    let host = await mount(<BowobharataWar locale="en" />);
+    await pressDay(host, 10);
+    const h2 = host.querySelector('h2[id="bw-intro-title"]')!;
+    expect(h2.focusCalls.at(-1)).toEqual({ preventScroll: true });
+    await act(async () => root!.unmount());
+    vi.unstubAllGlobals();
+    stubStorage();
+    host = await mount(<BowobharataWar locale="en" />);
+    await press(host, WAR_COPY.en.menu.prologue);
+    for (let r = 0; r < DICE_ROUNDS; r++) await press(host, WAR_COPY.en.menu.continue);
+    const card = page.doc.activeElement as FakeElement;
+    expect(card.textContent).toBe(WAR_COPY.en.diceLost);
+    expect(card.focusCalls.at(-1)).toEqual({ preventScroll: true });
+  });
+
+  it('R1-4: only a play key leaves the touch mode', async () => {
+    const host = await toBattle();
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    for (const k of ['Tab', 'ShiftLeft', 'MetaLeft', 'ControlLeft', 'AltLeft', 'MediaPlayPause']) {
+      await key(k);
+      await keyUp(k);
+      expect(host.querySelector('.bw-touch'), k).not.toBeNull();
+    }
+    await key('KeyW');
+    expect(host.querySelector('.bw-touch')).toBeNull();
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    expect(host.querySelector('.bw-touch')).not.toBeNull();
+    await key('ArrowUp');
+    expect(host.querySelector('.bw-touch')).toBeNull();
+  });
+
+  it('R1-5: the fallback panel is no alert; its heading takes the focus when a context is lost', async () => {
+    const host = await toBattle();
+    await act(async () => scenes[0].init.onLost());
+    await flush();
+    const panel = host.querySelector('section.bw-panel')!;
+    expect(panel.hasAttribute('role')).toBe(false);
+    expect(page.doc.activeElement === host.querySelector('h2[id="bw-fallback-title"]')).toBe(true);
+  });
 });
