@@ -22,7 +22,7 @@ import type { SceneGame } from '../src/lib/bowobharata-war/world/types';
 import { createUnits } from '../src/lib/bowobharata-war/world/units3d';
 import { GANDIVA_CAP, TELEGRAPH, createArrows } from '../src/lib/bowobharata-war/world/projectiles3d';
 import { WHEEL_SINK, createBosses } from '../src/lib/bowobharata-war/world/bosses3d';
-import { FAN, RING, RING_TURN, createUltimates } from '../src/lib/bowobharata-war/world/ultimates3d';
+import { FAN, LIGHT, RING, RING_TURN, createUltimates, shapeLight } from '../src/lib/bowobharata-war/world/ultimates3d';
 import { elephantGeometry } from '../src/lib/bowobharata/scene/creatures';
 import { WAR_DECK_ROUGHNESS, createChariot } from '../src/lib/bowobharata/scene/chariot';
 import { bannedIn } from './bowobharata-war-banned';
@@ -301,6 +301,30 @@ describe('units3d', () => {
     expect(KINDS.reduce((n, k) => n + shown(named<THREE.InstancedMesh>(game.root, `units-${k}`)), 0)).toBe(6);
     layer.dispose();
     expect(kit.disposed).toBe(1);
+  });
+
+  it('a ring unit standing at its post is idle, one walking back to it runs, and an advancing wave unit still runs', async () => {
+    const { game, models } = fakeGame();
+    const layer = createUnits(game, false);
+    baked.kit = fakeKit();
+    models.resolve(FAKE_MODELS);
+    await settle();
+    // The engine reports every unit not in reach 'advance', the ring's guards at their anchors among them (units.ts).
+    const units = [
+      unit(1, 'foot', 82, -10, { hold: { x: 82, z: -10 } }),
+      unit(2, 'foot', 84, -10.03, { hold: { x: 84, z: -10 } }),
+      unit(3, 'foot', 86.4, -10, { hold: { x: 86, z: -10 } }),
+      unit(4, 'foot', 88, -10),
+      unit(5, 'shield', 90, -10, { hold: { x: 90, z: -10 } }),
+      unit(6, 'shield', 92, -9, { hold: { x: 92, z: -10 } }),
+    ];
+    layer.sync(withUnits(units), 0);
+    const clip = (k: UnitKind) => named<THREE.InstancedMesh>(game.root, `units-${k}`).geometry.getAttribute('aClip');
+    const foot = clip('foot');
+    const shield = clip('shield');
+    expect([foot.getX(0), foot.getX(1), foot.getX(2), foot.getX(3)]).toEqual([CLIP.idle, CLIP.idle, CLIP.run, CLIP.run]);
+    expect([shield.getX(0), shield.getX(1)]).toEqual([CLIP.idle, CLIP.run]);
+    layer.dispose();
   });
 
   it('keeps the procedural soldier when there are no models, and makes nothing when disposed before they arrive', async () => {
@@ -1225,7 +1249,29 @@ const lit = (b: number, c: number, over: Partial<WarState['brahmastra']> = {}): 
 const turnOf = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 describe('ultimates3d', () => {
-  it('draws brahmastra-light, chakra-ring and chakra-glow at the state’s light values, and none of them while dark', () => {
+  it('shapes a light into what is seen: 0 at 0, rising with it, slow off dark, and LIGHT.peak (well under 1) at 1', () => {
+    // The peak keeps the additive glow from saturating to a flat white; the power keeps half the brightness off the first frames.
+    expect(LIGHT.peak).toBeGreaterThanOrEqual(0.35);
+    expect(LIGHT.peak).toBeLessThanOrEqual(0.5);
+    expect(LIGHT.power).toBeGreaterThanOrEqual(2);
+    expect(LIGHT.power).toBeLessThanOrEqual(3);
+    expect([shapeLight(0), shapeLight(1)]).toEqual([0, LIGHT.peak]);
+    expect([shapeLight(-1), shapeLight(Number.NaN), shapeLight(2)]).toEqual([0, 0, LIGHT.peak]);
+    let prev = 0;
+    for (let k = 1; k <= 1000; k++) {
+      const now = shapeLight(k / 1000);
+      expect(now, `light ${k / 1000}`).toBeGreaterThan(prev);
+      expect(now).toBeLessThanOrEqual(LIGHT.peak);
+      prev = now;
+    }
+    // A tenth of the light gives at most a fiftieth of the peak; half of it at most a quarter (a straight copy gives a tenth and a half).
+    expect(shapeLight(0.1)).toBeLessThanOrEqual(LIGHT.peak / 50);
+    expect(shapeLight(0.5)).toBeLessThanOrEqual(LIGHT.peak / 4);
+    // Its steepest step for the engine's fastest light step (1/36 per 1/60 s) stays inside the same bound on opacity.
+    for (let k = 0; k < 36; k++) expect(shapeLight((k + 1) / 36) - shapeLight(k / 36)).toBeLessThanOrEqual(1 / 36);
+  });
+
+  it('draws brahmastra-light, chakra-ring and chakra-glow at the state’s light values shaped, and none of them while dark', () => {
     const { game } = fakeGame();
     const { krishna } = withPrabha(game);
     const layer = createUltimates(game);
@@ -1235,9 +1281,15 @@ describe('ultimates3d', () => {
     const opacity = (o: THREE.Mesh | THREE.Sprite) => (o.material as THREE.Material).opacity;
     for (const [b, c] of [[0.37, 0.62], [1, 1], [0.013, 0.5]]) {
       layer.sync(lit(b, c), 0);
-      expect([opacity(fan), opacity(ring), opacity(glow)]).toEqual([b, c, c]);
+      expect([opacity(fan), opacity(ring), opacity(glow)]).toEqual([shapeLight(b), shapeLight(c), shapeLight(c)]);
       expect([fan.visible, ring.visible, glow.visible]).toEqual([true, true, true]);
     }
+    // Never above the peak, and below the light itself wherever it is lit.
+    layer.sync(lit(1, 1), 0);
+    for (const o of [fan, ring, glow]) expect(opacity(o), o.name).toBe(LIGHT.peak);
+    layer.sync(lit(0.37, 0.62), 0);
+    expect(opacity(fan)).toBeLessThan(0.37 * LIGHT.peak);
+    expect(opacity(ring)).toBeLessThan(0.62 * LIGHT.peak);
     layer.sync(lit(0, 0), DT);
     expect([fan.visible, ring.visible, glow.visible]).toEqual([false, false, false]);
     expect([opacity(fan), opacity(ring), opacity(glow)]).toEqual([0, 0, 0]);
@@ -1306,6 +1358,48 @@ describe('ultimates3d', () => {
     expect(rb.max.y - rb.min.y).toBeLessThan(1);
   });
 
+  it('the fan’s own colours are its light: brightest near its point in the middle, black at its far edge and both sides', () => {
+    const { game } = fakeGame();
+    createUltimates(game);
+    const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
+    expect((fan.material as THREE.MeshBasicMaterial).vertexColors).toBe(true);
+    const p = fan.geometry.getAttribute('position');
+    const col = fan.geometry.getAttribute('color');
+    expect(col?.count).toBe(p.count);
+    const half = (WAR.brahmastra.arcDeg / 2) * (Math.PI / 180);
+    let far = 0;
+    let sides = 0;
+    let lit = 0;
+    for (let i = 0; i < p.count; i++) {
+      const [r, g, b] = [col.getX(i), col.getY(i), col.getZ(i)];
+      expect(r, `vertex ${i} grey`).toBe(g);
+      expect(g, `vertex ${i} grey`).toBe(b);
+      expect(r).toBeGreaterThanOrEqual(0);
+      expect(r).toBeLessThanOrEqual(1);
+      const dist = Math.hypot(p.getX(i), p.getZ(i));
+      const angle = Math.abs(Math.atan2(p.getZ(i), p.getX(i)));
+      if (Math.abs(dist - WAR.brahmastra.range) < 1e-3) {
+        far++;
+        expect(r, `far vertex ${i}`).toBeLessThan(1e-6);
+      }
+      if (Math.abs(angle - half) < 1e-4) {
+        sides++;
+        expect(r, `side vertex ${i}`).toBeLessThan(1e-6);
+      }
+      if (r > 0.5) lit++;
+    }
+    expect(far).toBeGreaterThan(20);
+    expect(sides).toBeGreaterThan(4);
+    expect(lit).toBeGreaterThan(0);
+    // The middle of the arc near its point is the brightest of all.
+    let best = -1;
+    let bestAt = -1;
+    for (let i = 0; i < p.count; i++) if (col.getX(i) > best) { best = col.getX(i); bestAt = i; }
+    expect(best).toBeCloseTo(1, 6);
+    expect(Math.hypot(p.getX(bestAt), p.getZ(bestAt))).toBeCloseTo(FAN.inner, 3);
+    expect(Math.abs(p.getZ(bestAt))).toBeLessThan(1e-3);
+  });
+
   it('the ring’s teeth pass any point at most twice a second', () => {
     const { game } = fakeGame();
     const layer = createUltimates(game);
@@ -1363,7 +1457,7 @@ describe('ultimates3d', () => {
     expect(glow.position.toArray()).toEqual(prabha.position.toArray());
     expect(glow.material.map).toBe(game.textures.glow);
     for (let k = 0; k <= 30; k++) layer.sync(lit(0, k / 30), k * DT);
-    expect(glow.material.opacity).toBe(1);
+    expect(glow.material.opacity).toBe(LIGHT.peak);
     expect([prabhaMat.opacity, prabha.children.length]).toEqual([0.6, 1]);
     const freed: string[] = [];
     glow.material.addEventListener('dispose', () => freed.push('glow'));

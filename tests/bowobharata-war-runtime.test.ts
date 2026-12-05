@@ -18,6 +18,7 @@ import { aimFromScreen, type WarView } from '../src/lib/bowobharata-war/input';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
 import type { LoadedModels } from '../src/lib/bowobharata/scene/models';
 import { createWarRuntime, type WarHud } from '../src/lib/bowobharata-war/world/runtime';
+import { LIGHT, shapeLight } from '../src/lib/bowobharata-war/world/ultimates3d';
 
 /** What the layers, the engine's step and the camera's bump were asked, in order; and which layer's sync throws. */
 const spy = vi.hoisted(() => ({
@@ -565,13 +566,16 @@ describe('createWarRuntime', () => {
     h.frames(70);
     const ring = h.game.root.getObjectByName('chakra-ring') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
     let last = ring.material.opacity;
-    expect(last).toBeGreaterThan(0.9);
+    // Seen as the light shaped: near its peak, which is well under 1.
+    expect(last).toBe(shapeLight(h.rt.state()!.chakra.light));
+    expect(last).toBeGreaterThan(0.9 * LIGHT.peak);
     h.rt.retry();
     let frames = 0;
     while (ring.material.opacity > 0 && frames < 200) {
       h.frame();
       frames++;
       const now = ring.material.opacity;
+      expect(now).toBe(shapeLight(h.rt.state()!.chakra.light));
       expect(last - now).toBeLessThanOrEqual(H / 0.6 + 1e-9);
       last = now;
     }
@@ -856,7 +860,8 @@ describe('createWarRuntime: the order, the lifecycle and the scene (fix round 1)
     const fired = { ...h.rt.state()!.brahmastra };
     const fan = h.game.root.getObjectByName('brahmastra-light') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
     let last = fan.material.opacity;
-    expect(last).toBeGreaterThan(0.9);
+    expect(last).toBe(shapeLight(h.rt.state()!.brahmastra.light));
+    expect(last).toBeGreaterThan(0.9 * LIGHT.peak);
     h.rt.retry();
     // Documented: the new battle keeps the old light and where it was released (display only); the rest is a fresh day.
     const s = h.rt.state()!;
@@ -868,6 +873,7 @@ describe('createWarRuntime: the order, the lifecycle and the scene (fix round 1)
       h.frame();
       frames++;
       const now = fan.material.opacity;
+      expect(now).toBe(shapeLight(h.rt.state()!.brahmastra.light));
       expect(last - now).toBeLessThanOrEqual(H / 0.6 + 1e-9);
       last = now;
     }

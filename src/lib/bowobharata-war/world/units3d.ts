@@ -33,7 +33,12 @@ const smooth = (x: number) => {
   const t = x <= 0 ? 0 : x >= 1 ? 1 : x;
   return t * t * (3 - 2 * t);
 };
-const clipOf = (u: Unit) => (u.kind === 'archer' || u.state === 'fallen' ? CLIP.idle : u.state === 'engage' ? CLIP.punch : CLIP.run);
+/** How near its anchor a ring unit stands at its post (m): the engine reports it 'advance' there, but it does not move. */
+const AT_POST = 0.05;
+/** A ring unit in 'advance' at its anchor is standing at its post, not walking back to it. */
+const atPost = (u: Unit) => u.hold !== null && Math.hypot(u.x - u.hold.x, u.z - u.hold.z) <= AT_POST;
+const clipOf = (u: Unit) =>
+  u.kind === 'archer' || u.state === 'fallen' ? CLIP.idle : u.state === 'engage' ? CLIP.punch : atPost(u) ? CLIP.idle : CLIP.run;
 
 /** One kind's mesh and the per-instance attributes a frame writes. `clip` is the baked soldier's only. */
 interface Rank {
@@ -47,7 +52,7 @@ interface Rank {
 /**
  * Adds the units to the game's root, under a `war-units` group: `units-foot`, `units-archer` and `units-shield`, each of
  * as many instances as the device's cap (WAR.units.cap). The baked soldier runs while advancing and punches while
- * engaging; archers stand idle (their drawing is the amber telegraph ring of the arrows' layer).
+ * engaging; a ring unit at its post and archers stand idle (their drawing is the amber telegraph ring of the arrows' layer).
  */
 export function createUnits(game: SceneGame, mobile: boolean): WarLayer {
   const cap = mobile ? WAR.units.cap.mobile : WAR.units.cap.desktop;
