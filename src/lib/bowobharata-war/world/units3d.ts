@@ -36,7 +36,7 @@ const smooth = (x: number) => {
 /** How near its anchor a ring unit stands at its post (m): the engine reports it 'advance' there, but it does not move. */
 const AT_POST = 0.05;
 /** A ring unit in 'advance' at its anchor is standing at its post, not walking back to it. */
-const atPost = (u: Unit) => u.hold !== null && Math.hypot(u.x - u.hold.x, u.z - u.hold.z) <= AT_POST;
+const atPost = (u: Unit) => u.hold !== null && (u.x - u.hold.x) ** 2 + (u.z - u.hold.z) ** 2 <= AT_POST * AT_POST;
 const clipOf = (u: Unit) =>
   u.kind === 'archer' || u.state === 'fallen' ? CLIP.idle : u.state === 'engage' ? CLIP.punch : atPost(u) ? CLIP.idle : CLIP.run;
 

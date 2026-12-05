@@ -303,6 +303,12 @@ describe('units3d', () => {
     expect(kit.disposed).toBe(1);
   });
 
+  it('keeps Math.hypot out of the units layer: its per-frame post test allocates nothing', () => {
+    // Math.hypot makes garbage on every call (the final review measured it in the unit step); atPost runs for every unit every frame.
+    const code = readFileSync('src/lib/bowobharata-war/world/units3d.ts', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    expect(code).not.toMatch(/Math\.hypot/);
+  });
+
   it('a ring unit standing at its post is idle, one walking back to it runs, and an advancing wave unit still runs', async () => {
     const { game, models } = fakeGame();
     const layer = createUnits(game, false);
