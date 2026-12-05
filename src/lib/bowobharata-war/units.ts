@@ -56,7 +56,7 @@ const FRONT_TO_BACK: readonly UnitKind[] = ['shield', 'foot', 'archer'];
 
 /**
  * The spacing standing wave units keep, m: each steps out of an overlap (see `separate`), so a wave at the chariot reads
- * as many figures, not one. A crowd pressing in squeezes it by at most about a quarter.
+ * as many figures, not one. A crowd pressing in squeezes it by about a third at most.
  */
 export const SEPARATION = 1.0;
 /** The most a unit steps apart in one substep, m. */

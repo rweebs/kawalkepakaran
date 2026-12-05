@@ -456,6 +456,36 @@ describe('a new wave strikes nothing before it can be seen (a-engine-1)', () => 
   });
 });
 
+describe('the spawn wait belongs to wave units, and it runs out while the unit walks (r1-2)', () => {
+  it('held ring units start with no wait: they strike or loose the moment the chariot is in reach', () => {
+    for (const kind of ['foot', 'shield', 'archer'] as const) {
+      const { units } = spawnRing(12, { x: 0, z: 0 }, 9, kind, 1, 0);
+      expect(units, kind).toHaveLength(12);
+      for (const u of units) expect(u.cool, `${kind} ${u.id}`).toBe(0);
+    }
+  });
+
+  it('a wave unit that walks 5 s or more to the chariot strikes on the substep it arrives in reach, not SPAWN_COOL later', () => {
+    const car = parked();
+    const m = hullMid(car);
+    const { units } = spawnWave(1, { x: m.x + 22, z: m.z }, Math.PI, 3, 0, { foot: 1 }); // about 6 s of walking
+    expect(units).toHaveLength(1);
+    expect(units[0].cool).toBe(SPAWN_COOL);
+    const out = freshOut();
+    let arrived = -1;
+    let struck = -1;
+    for (let k = 1; k <= 20 * 60 && struck < 0; k++) {
+      stepUnits(units, car, H, out);
+      if (arrived < 0 && units[0].state === 'engage') arrived = k;
+      if (out.damage > 0) struck = k;
+    }
+    // It walked: far longer than the wait it started with.
+    expect(arrived * H).toBeGreaterThanOrEqual(5);
+    expect(struck).toBe(arrived);
+    expect(out.damage).toBe(WAR.units.foot.damage);
+  });
+});
+
 describe('stepUnits: a wave keeps apart (b-3d-3, e-1)', () => {
   const cases = [[0, 0, 0], [10, -5, 1.2], [-20, 30, 2.5]].flatMap((c) => [8, 12, 16].map((d) => [...c, d] as const));
   it.each(cases)(`chariot parked at (%d, %d) yaw %d, a wave formed %d m off: after 5 s no two of its units are within 0.75 × SEPARATION (${SEPARATION} m), and after 10 s at least 24 stand in reach`, (x, z, yaw, d) => {
@@ -502,6 +532,8 @@ describe('stepUnits: a wave keeps apart (b-3d-3, e-1)', () => {
     }
     // The wave did come within the spacing of a held unit, so the posts were tested.
     expect(closest).toBeLessThan(SEPARATION);
+    // And it steps out of them: after 10 s no wave unit stands within about 0.9 m of a guard (r1-2).
+    for (const r of ring) for (const w of wave) expect(dist(w, r), `unit ${w.id} and guard ${r.id}`).toBeGreaterThanOrEqual(0.9 * SEPARATION);
   });
 });
 

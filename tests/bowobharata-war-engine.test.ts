@@ -5,9 +5,9 @@ import { hullCircles, hullMid } from '../src/lib/bowobharata-game/collide';
 import { angleDiff, forward, nextRand, rightOf, yawOf } from '../src/lib/bowobharata-game/geom';
 import { PAVILION, groundHeight } from '../src/lib/bowobharata/stage-math';
 import { WAR } from '../src/lib/bowobharata-war/tuning';
-import { ENEMY_ARROW_CAP, hitUnit, type EnemyArrow, type Unit } from '../src/lib/bowobharata-war/units';
+import { ENEMY_ARROW_CAP, SEPARATION, hitUnit, type EnemyArrow, type Unit } from '../src/lib/bowobharata-war/units';
 import { bowPoint, brahmastraTargets, chakraTargets, fireGandiva, snapAim, type Aim, type Arrow } from '../src/lib/bowobharata-war/weapons';
-import { initWar, MELEE_CAP, scoreOf, stepWar, WAVE_CLEAR, type DayId, type WarEvent, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
+import { initWar, MELEE_CAP, pushOut, scoreOf, stepWar, WAVE_CLEAR, type DayId, type WarEvent, type WarInput, type WarState } from '../src/lib/bowobharata-war/engine';
 import { KARNA } from '../src/lib/bowobharata-war/days';
 import { botInput, type BotOpts } from '../src/lib/bowobharata-war/bot';
 
@@ -556,6 +556,51 @@ describe('a wave never forms on the chariot, and a crowd never takes the battle 
     }
   });
 
+  /**
+   * The first seed whose eight draws of the wave's spot all fall within WAVE_CLEAR of `m` (so the wave is pushed out), whose
+   * last draw is more than 10 m inside that circle (so a wave left on it would show), and whose push-out lands on the
+   * WAVE_CLEAR circle itself, not on the box's corner (r1-1).
+   */
+  function seedPushedOut(m: { x: number; z: number }): number {
+    for (let seed = 1; seed < 400_000; seed++) {
+      let rng = seed;
+      let last = { x: 0, z: 0 };
+      let allNear = true;
+      for (let k = 0; k < 8 && allNear; k++) {
+        const rx = nextRand(rng);
+        const rz = nextRand(rx.a);
+        rng = rz.a;
+        last = { x: 60 + rx.v * 60, z: -70 + rz.v * 120 };
+        allNear = Math.hypot(last.x - m.x, last.z - m.z) < WAVE_CLEAR;
+      }
+      if (!allNear || Math.hypot(last.x - m.x, last.z - m.z) > WAVE_CLEAR - 10) continue;
+      const out = pushOut(last, m);
+      if (Math.abs(Math.hypot(out.x - m.x, out.z - m.z) - WAVE_CLEAR) < 1e-6) return seed;
+    }
+    throw new Error('no seed found whose draws all fall near the chariot');
+  }
+
+  it('a spot that falls near the chariot on all eight draws is pushed out to WAVE_CLEAR: the wave forms there, the same on two runs (r1-1)', () => {
+    const car = initChariot(90, -20, 0);
+    const m = hullMid(car);
+    const seed = seedPushedOut(m);
+    const run = () => {
+      const s = parkedAt('day10', seed, 90, -20);
+      steps(s, 1);
+      return s;
+    };
+    const [a, b] = [run(), run()];
+    expect(a.units).toHaveLength(30);
+    const cx = a.units.reduce((t, u) => t + u.x, 0) / a.units.length;
+    const cz = a.units.reduce((t, u) => t + u.z, 0) / a.units.length;
+    // The block stands up to 4.8 m behind its spot, away from the chariot: its middle is at WAVE_CLEAR plus about 2.4 m.
+    expect(Math.hypot(cx - m.x, cz - m.z)).toBeGreaterThanOrEqual(WAVE_CLEAR);
+    expect(Math.hypot(cx - m.x, cz - m.z)).toBeLessThanOrEqual(WAVE_CLEAR + 6);
+    expect(nearest(a)).toBeGreaterThanOrEqual(WAVE_CLEAR - 6);
+    expect(b.units).toEqual(a.units);
+    expect(b.rng).toBe(a.rng);
+  });
+
   it(`one substep's melee takes at most MELEE_CAP (${MELEE_CAP}): thirty foot blows that fall together take ${MELEE_CAP}, not 120`, () => {
     const s = quiet('day10');
     s.units.length = 0;
@@ -570,6 +615,122 @@ describe('a wave never forms on the chariot, and a crowd never takes the battle 
     expect(hits.map((x) => x.e.dmg)).toEqual([MELEE_CAP]);
     expect(s.hp).toBe(WAR.player.hp - MELEE_CAP);
     expect(MELEE_CAP).toBeLessThan(WAR.player.hp / 4);
+  });
+});
+
+describe('pushOut: a wave spot that falls near the chariot is moved WAVE_CLEAR out, inside the wave box (r1-1)', () => {
+  const BOX = { x0: 60, x1: 120, z0: -70, z1: 50 };
+  const CORNERS = [{ x: 60, z: -70 }, { x: 60, z: 50 }, { x: 120, z: -70 }, { x: 120, z: 50 }];
+  const away = (p: { x: number; z: number }, m: { x: number; z: number }) => Math.hypot(p.x - m.x, p.z - m.z);
+  const inBox = (p: { x: number; z: number }) => p.x >= BOX.x0 && p.x <= BOX.x1 && p.z >= BOX.z0 && p.z <= BOX.z1;
+
+  it('a chariot mid-field: the spot lands exactly WAVE_CLEAR (30 m) from it, on the line through the chariot and the old spot', () => {
+    // A 3-4-5 line: 5 m off along (0.6, 0.8), so the new spot is 18 m and 24 m from the chariot, 30 m in all.
+    const m = { x: 80, z: -10 };
+    const out = pushOut({ x: 83, z: -6 }, m);
+    expect(out.x).toBeCloseTo(98, 9);
+    expect(out.z).toBeCloseTo(14, 9);
+    expect(away(out, m)).toBeCloseTo(30, 9);
+    // Straight along an axis, either way.
+    expect(pushOut({ x: 95, z: -10 }, { x: 100, z: -10 })).toEqual({ x: 70, z: -10 });
+    expect(pushOut({ x: 100, z: 0 }, { x: 100, z: 20 })).toEqual({ x: 100, z: -10 });
+    // On the spot itself the push goes east.
+    expect(pushOut({ x: 80, z: -10 }, { x: 80, z: -10 })).toEqual({ x: 110, z: -10 });
+  });
+
+  it('a push that would leave the box and fall short of WAVE_CLEAR goes to the box corner farthest from the chariot', () => {
+    // The chariot near a corner, the spot between it and that corner: the push runs out of the box.
+    expect(pushOut({ x: 118, z: 48 }, { x: 115, z: 45 })).toEqual({ x: 60, z: -70 });
+    expect(pushOut({ x: 62, z: -68 }, { x: 65, z: -65 })).toEqual({ x: 120, z: 50 });
+    expect(pushOut({ x: 62, z: 48 }, { x: 65, z: 45 })).toEqual({ x: 120, z: -70 });
+    expect(pushOut({ x: 118, z: -68 }, { x: 115, z: -65 })).toEqual({ x: 60, z: 50 });
+    // The chariot at an east corner, on the spot: east is outside the box, and the far corner is the opposite one.
+    expect(pushOut({ x: 120, z: 50 }, { x: 120, z: 50 })).toEqual({ x: 60, z: -70 });
+    expect(pushOut({ x: 120, z: -70 }, { x: 120, z: -70 })).toEqual({ x: 60, z: 50 });
+    // Beside the east edge, on the spot: the same.
+    expect(pushOut({ x: 110, z: 0 }, { x: 110, z: 0 })).toEqual({ x: 60, z: -70 });
+    // At a west corner, on the spot, east is inside the box: 30 m east of the chariot.
+    expect(pushOut({ x: 60, z: 50 }, { x: 60, z: 50 })).toEqual({ x: 90, z: 50 });
+    expect(pushOut({ x: 60, z: -70 }, { x: 60, z: -70 })).toEqual({ x: 90, z: -70 });
+  });
+
+  it('a chariot outside the box: a push that the box clamps but that is still WAVE_CLEAR away is kept clamped', () => {
+    const m = { x: 50, z: 80 };
+    const out = pushOut({ x: 61, z: 55 }, m);
+    expect(out.z).toBe(BOX.z1);
+    expect(inBox(out)).toBe(true);
+    expect(away(out, m)).toBeGreaterThanOrEqual(WAVE_CLEAR);
+    expect(CORNERS).not.toContainEqual(out);
+  });
+
+  it('over a grid of chariots (in the box and round it) and spots nearer than WAVE_CLEAR: always inside the box, always WAVE_CLEAR away; both ways are taken', () => {
+    let onCircle = 0;
+    let corner = 0;
+    let n = 0;
+    for (let x = 20; x <= 160; x += 10) {
+      for (let z = -100; z <= 80; z += 10) {
+        for (let i = 0; i <= 6; i++) {
+          for (let j = 0; j <= 6; j++) {
+            const p = { x: BOX.x0 + (i * (BOX.x1 - BOX.x0)) / 6, z: BOX.z0 + (j * (BOX.z1 - BOX.z0)) / 6 };
+            const m = { x, z };
+            if (away(p, m) >= WAVE_CLEAR) continue;
+            const out = pushOut(p, m);
+            n++;
+            expect(inBox(out), `${x},${z} from ${p.x},${p.z}`).toBe(true);
+            expect(away(out, m), `${x},${z} from ${p.x},${p.z}`).toBeGreaterThanOrEqual(WAVE_CLEAR - 1e-9);
+            if (CORNERS.some((c) => c.x === out.x && c.z === out.z)) corner++;
+            else onCircle++;
+          }
+        }
+      }
+    }
+    expect(n).toBeGreaterThan(1000);
+    expect(onCircle).toBeGreaterThan(100);
+    expect(corner).toBeGreaterThan(100);
+  });
+});
+
+describe('the war rules\' tuned numbers are pinned (r1-1)', () => {
+  // A deliberate tuning check: the other tests read these constants, so they move with a change. Change these on purpose,
+  // with the balance and the playtest the change needs (the owner's list: SEPARATION is the knob), and change them here.
+  it('WAVE_CLEAR is 30 m, MELEE_CAP is 12 hit points and SEPARATION is 1.0 m', () => {
+    expect(WAVE_CLEAR).toBe(30);
+    expect(MELEE_CAP).toBe(12);
+    expect(SEPARATION).toBe(1.0);
+  });
+});
+
+describe('a crowd of several waves presses on a parked chariot and keeps its spacing (r1-6)', () => {
+  const closest = (us: readonly Unit[]) => {
+    let best = Infinity;
+    for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) best = Math.min(best, Math.hypot(us[i].x - us[j].x, us[i].z - us[j].z));
+    return best;
+  };
+
+  it.each([1, 2, 3])('chariot parked 20 m west of the wave box, hp pinned, 110 s of day 14, seed %i: no two wave units come within 0.65 m', BOT_TIMEOUT, (seed) => {
+    const s = initWar('day14', seed, false);
+    s.car = initChariot(40, -10, 0);
+    s.boss.x = 500;
+    s.boss.z = 500;
+    s.hp = 1e9;
+    let sampled = 0;
+    let mostEngaged = 0;
+    for (let k = 1; k <= 110 * 60; k++) {
+      stepWar(s, IDLE, H);
+      // Every second from 30 s on: the units that stand in reach (a unit still walking may brush a slower one for a moment).
+      if (k % 60 === 0 && k >= 30 * 60) {
+        const engaged = s.units.filter((u) => !u.hold && u.state === 'engage');
+        expect(closest(engaged), `t ${k / 60} s`).toBeGreaterThanOrEqual(0.65);
+        mostEngaged = Math.max(mostEngaged, engaged.length);
+        sampled++;
+      }
+    }
+    expect(s.outcome).toBe('play');
+    expect(sampled).toBe(81);
+    expect(mostEngaged).toBeGreaterThanOrEqual(100);
+    const wave = s.units.filter((u) => !u.hold && u.state !== 'fallen');
+    expect(wave.length).toBeGreaterThanOrEqual(200);
+    expect(closest(wave)).toBeGreaterThanOrEqual(0.65);
   });
 });
 

@@ -303,8 +303,8 @@ function wave(s: WarState): void {
   s.nextId = made.nextId;
 }
 
-/** `p` moved to WAVE_CLEAR from `m` along the line from `m` (east when they coincide), kept in the wave box. */
-function pushOut(p: { x: number; z: number }, m: { x: number; z: number }): { x: number; z: number } {
+/** `p` moved to WAVE_CLEAR from `m` along the line from `m` (east when they coincide), kept in the wave box. Exported for its test. */
+export function pushOut(p: { x: number; z: number }, m: { x: number; z: number }): { x: number; z: number } {
   const dx = p.x - m.x;
   const dz = p.z - m.z;
   const d = Math.hypot(dx, dz);
