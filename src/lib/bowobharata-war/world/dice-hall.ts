@@ -2,7 +2,9 @@
 // stake tokens on the board's near edge and two long pasa dice per side. The player's seat is an unnamed figure in white;
 // the court's seat is a faceless hooded shape with no dice in hand: its two dice lie on the board. Nobody is named and
 // there is no text. The only clock is the timestamp requestAnimationFrame hands the frame, and the loop runs only while a
-// throw tumbles or a token dims: an idle hall renders once at creation and once per resize.
+// throw tumbles or a token dims: an idle hall renders once at creation and once per resize, and once more when a lost
+// context is restored (a phone sent to the background loses it; the browser gives it back), so the hall is drawn again
+// without waiting for a throw.
 import * as THREE from 'three';
 import { nextRand } from '../../bowobharata-game/geom';
 import type { Throw } from '../dice';
@@ -364,6 +366,13 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
 
   renderer.render(scene, camera);
 
+  // A lost context: its default prevented, so the browser restores it (three asks too). Once restored, three has rebuilt its
+  // state in its own listener, added first; one frame then draws the hall again as it stands.
+  const onLost = (e: Event) => e.preventDefault();
+  const onRestored = () => schedule();
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
+
   return {
     throw(t) {
       if (disposed) return Promise.resolve();
@@ -389,6 +398,8 @@ export function createDiceHall(canvas: HTMLCanvasElement, o: { mobile: boolean; 
     dispose() {
       if (disposed) return;
       disposed = true;
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       if (raf !== 0) cancelAnimationFrame(raf);
       raf = 0;
       finish();

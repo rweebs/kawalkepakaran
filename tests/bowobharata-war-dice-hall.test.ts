@@ -72,7 +72,10 @@ function frame(ts: number): void {
 /** Lets the promise callbacks run. */
 const settle = () => new Promise<void>((r) => setTimeout(r, 0));
 
-const canvas = { width: 800, height: 600, clientWidth: 800, clientHeight: 600 } as unknown as HTMLCanvasElement;
+/** A canvas the size the hall reads, and an event target: the hall listens on it for a lost and a restored context. */
+const fakeCanvas = (w: number, h: number) =>
+  Object.assign(new EventTarget(), { width: w, height: h, clientWidth: w, clientHeight: h }) as unknown as HTMLCanvasElement;
+const canvas = fakeCanvas(800, 600);
 const halls: DiceHall[] = [];
 function hall(o: { mobile?: boolean; reducedMotion?: boolean } = {}) {
   const h = createDiceHall(canvas, { mobile: o.mobile ?? false, reducedMotion: o.reducedMotion ?? false });
@@ -605,7 +608,7 @@ describe('the dice hall: framing', () => {
   });
 
   it('the constructor frames from the canvas it is given, before any resize: the same camera as a resize to that size', () => {
-    const portrait = { width: 390, height: 844, clientWidth: 390, clientHeight: 844 } as unknown as HTMLCanvasElement;
+    const portrait = fakeCanvas(390, 844);
     const built = createDiceHall(portrait, { mobile: true, reducedMotion: false });
     halls.push(built);
     const r = stub.made.at(-1)!;
@@ -625,5 +628,56 @@ describe('the dice hall: framing', () => {
     expect(camera.aspect).toBeCloseTo(other.aspect, 9);
     expect(camera.position.toArray()).toEqual(other.position.toArray());
     expect(camera.projectionMatrix.elements.map((e, i) => Math.abs(e - other.projectionMatrix.elements[i])).every((d) => d < 1e-9)).toBe(true);
+  });
+});
+
+describe('the dice hall: a lost context', () => {
+  const lose = (c: HTMLCanvasElement) => c.dispatchEvent(new Event('webglcontextlost', { cancelable: true }));
+  const restore = (c: HTMLCanvasElement) => c.dispatchEvent(new Event('webglcontextrestored'));
+
+  it('prevents the lost context’s default, so the browser restores it', () => {
+    const c = fakeCanvas(800, 600);
+    halls.push(createDiceHall(c, { mobile: false, reducedMotion: false }));
+    const e = new Event('webglcontextlost', { cancelable: true });
+    c.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(true);
+  });
+
+  it('once restored, asks for exactly one frame and draws the hall in it, with no throw', () => {
+    const c = fakeCanvas(800, 600);
+    halls.push(createDiceHall(c, { mobile: false, reducedMotion: false }));
+    const r = stub.made.at(-1)!;
+    const drawn = r.renders;
+    lose(c);
+    expect(raf.queue.size).toBe(0);
+    restore(c);
+    expect(raf.queue.size).toBe(1);
+    // A second restore before the frame runs asks for no other.
+    restore(c);
+    expect(raf.queue.size).toBe(1);
+    frame(1000);
+    expect(r.renders).toBe(drawn + 1);
+    expect((r.scene as THREE.Scene).getObjectByName('board')).toBeDefined();
+    // And then it rests: no frame after.
+    expect(raf.queue.size).toBe(0);
+  });
+
+  it('dispose removes both listeners: a later loss is not prevented and a later restore asks for no frame', () => {
+    const c = fakeCanvas(800, 600);
+    const added: string[] = [];
+    const removed: string[] = [];
+    const add = c.addEventListener.bind(c);
+    const remove = c.removeEventListener.bind(c);
+    c.addEventListener = ((type: string, ...a: [EventListenerOrEventListenerObject, never]) => { added.push(type); add(type, ...a); }) as typeof c.addEventListener;
+    c.removeEventListener = ((type: string, ...a: [EventListenerOrEventListenerObject, never]) => { removed.push(type); remove(type, ...a); }) as typeof c.removeEventListener;
+    const h = createDiceHall(c, { mobile: false, reducedMotion: false });
+    expect(added.sort()).toEqual(['webglcontextlost', 'webglcontextrestored']);
+    h.dispose();
+    expect(removed.sort()).toEqual(['webglcontextlost', 'webglcontextrestored']);
+    const e = new Event('webglcontextlost', { cancelable: true });
+    c.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    restore(c);
+    expect(raf.queue.size).toBe(0);
   });
 });
