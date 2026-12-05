@@ -30,8 +30,18 @@ export function parseSitemap(xml, origin = WATCH_ORIGIN) {
 export const sectionOf = (path) => path.replace(/^\/+/, '').split('/')[0] ?? '';
 
 /**
+ * The dated id that names an item whatever its slug: '/documents/doc-20230927-001' for both
+ * /documents/doc-20230927-001/ and /documents/doc-20230927-001-email-aws/. Null for pages that have no such id.
+ */
+export function itemKey(path) {
+  return path.match(/^(\/[a-z]+\/[a-z]+-\d{8}-\d+)(?:-|\/|$)/)?.[1] ?? null;
+}
+
+/**
  * Fold one snapshot into the store. A path keeps the date it was first recorded; lastSeen moves to this snapshot
  * while it is still listed, so a path whose lastSeen is older than the newest snapshot has left the sitemap.
+ * A path that left at this snapshot while exactly one new path with the same item id (`itemKey`) arrived is a rename:
+ * the old record gets `renamedTo`, and the new path inherits its firstSeen. Anything less certain stays removed and new.
  * A second snapshot on the same day replaces that day's summary instead of adding a point.
  * `provenance` ({ fetchedAt, status, finalUrl, bytes, sha256 } of the raw body) is kept on the snapshot when given.
  */
@@ -54,6 +64,24 @@ export function mergeSnapshot(store, entries, date, provenance) {
     const s = sectionOf(e.path) || '(root)';
     sections[s] = (sections[s] ?? 0) + 1;
     images += e.images;
+  }
+  const prevDate = next.snapshots.map((s) => s.date).filter((d) => d < date).sort().at(-1);
+  const listed = new Set(entries.map((e) => e.path));
+  const left = new Map();
+  const arrived = new Map();
+  const group = (map, path) => {
+    const k = itemKey(path);
+    if (k) map.set(k, [...(map.get(k) ?? []), path]);
+  };
+  for (const [path, u] of Object.entries(store?.urls ?? {})) {
+    if (u.lastSeen === prevDate && !u.renamedTo && !listed.has(path)) group(left, path);
+  }
+  for (const path of listed) if (!store?.urls?.[path]) group(arrived, path);
+  for (const [k, [from, ...more]] of left) {
+    const to = arrived.get(k);
+    if (more.length || to?.length !== 1) continue;
+    next.urls[from] = { ...store.urls[from], renamedTo: to[0] };
+    next.urls[to[0]].firstSeen = store.urls[from].firstSeen;
   }
   next.snapshots.push({
     date, total: entries.length, images, sections: Object.fromEntries(Object.entries(sections).sort()),

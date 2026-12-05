@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseSitemap, mergeSnapshot } from '../scripts/sitemap-watch-lib.mjs';
+import { parseSitemap, mergeSnapshot, itemKey } from '../scripts/sitemap-watch-lib.mjs';
 import { snapshot, jakartaDay, fetchSitemap, readCapped, waybackTargets, submitWayback, USER_AGENT } from '../scripts/snapshot-sitemap.mjs';
 import {
   toRows, idDateOf, jakartaDayOf, groupOf, filterRows, monthly, cumulative, daily, rowsOnDay, snapshotSeries, latestChange, toCsv,
@@ -52,6 +52,76 @@ describe('mergeSnapshot', () => {
     const b = mergeSnapshot(a, [e('/'), e('/faq/')], '2026-11-13');
     expect(b.snapshots).toHaveLength(1);
     expect(b.snapshots[0].total).toBe(2);
+  });
+
+  describe('renames', () => {
+    const A = '/documents/doc-20230927-001/';
+    const B = '/documents/doc-20230927-001-email-aws/';
+    const d1 = '2026-11-13';
+    const d2 = '2026-12-05';
+    const step = (prev: ReturnType<typeof mergeSnapshot> | null, paths: string[], date: string) => mergeSnapshot(prev, paths.map((p) => e(p)), date);
+
+    it('reads one dropped and one arriving path with the same item id as a rename', () => {
+      const b = step(step(null, ['/', A], d1), ['/', B], d2);
+      expect(b.urls[A]).toMatchObject({ lastSeen: d1, renamedTo: B });
+      expect(b.urls[B]).toMatchObject({ firstSeen: d1, lastSeen: d2 });
+      expect(b.urls[B]).not.toHaveProperty('renamedTo');
+    });
+    it('pairs nothing when two paths arrive for the one that left', () => {
+      const b = step(step(null, ['/', A], d1), ['/', B, '/documents/doc-20230927-001-other/'], d2);
+      expect(b.urls[A]).not.toHaveProperty('renamedTo');
+      expect(b.urls[B].firstSeen).toBe(d2);
+    });
+    it('pairs nothing when two paths leave and one arrives', () => {
+      const old = '/documents/doc-20230927-001-old/';
+      const b = step(step(null, ['/', A, old], d1), ['/', B], d2);
+      expect(b.urls[A]).not.toHaveProperty('renamedTo');
+      expect(b.urls[old]).not.toHaveProperty('renamedTo');
+      expect(b.urls[B].firstSeen).toBe(d2);
+    });
+    it('never pairs pages that have no dated id', () => {
+      const b = step(step(null, ['/', '/targets/x/'], d1), ['/', '/targets/x-y/'], d2);
+      expect(b.urls['/targets/x/']).not.toHaveProperty('renamedTo');
+      expect(b.urls['/targets/x-y/'].firstSeen).toBe(d2);
+    });
+    it('does not pair an item that left a snapshot ago with a later arrival', () => {
+      const b = step(step(step(null, ['/', A], d1), ['/'], '2026-11-20'), ['/', B], d2);
+      expect(b.urls[A]).not.toHaveProperty('renamedTo');
+      expect(b.urls[B].firstSeen).toBe(d2);
+    });
+    it('follows a chain of renames and keeps the earliest firstSeen', () => {
+      const C = '/documents/doc-20230927-001-final/';
+      const b = step(step(step(null, ['/', A], d1), ['/', B], '2026-11-20'), ['/', C], d2);
+      expect(b.urls[A].renamedTo).toBe(B);
+      expect(b.urls[B].renamedTo).toBe(C);
+      expect(b.urls[C].firstSeen).toBe(d1);
+      expect(b.urls[C]).not.toHaveProperty('renamedTo');
+    });
+    it('keeps a real removal beside a rename in the same snapshot', () => {
+      const X = '/evidence/ev-20260609-007-x/';
+      const b = step(step(null, ['/', A, X], d1), ['/', B], d2);
+      expect(b.urls[A].renamedTo).toBe(B);
+      expect(b.urls[X]).not.toHaveProperty('renamedTo');
+      expect(b.urls[X].lastSeen).toBe(d1);
+    });
+    it('is unchanged by merging the same snapshot again', () => {
+      const b = step(step(null, ['/', A], d1), ['/', B], d2);
+      expect(b.urls[A].renamedTo).toBe(B);
+      const again = step(b, ['/', B], d2);
+      expect(again.urls).toEqual(b.urls);
+      expect(again.snapshots).toEqual(b.snapshots);
+    });
+  });
+});
+
+describe('itemKey', () => {
+  it('is the section plus the dated id, whether or not a slug follows', () => {
+    expect(itemKey('/documents/doc-20230927-001/')).toBe('/documents/doc-20230927-001');
+    expect(itemKey('/documents/doc-20230927-001-email-aws/')).toBe('/documents/doc-20230927-001');
+    expect(itemKey('/documents/doc-20230927-0010/')).toBe('/documents/doc-20230927-0010');
+  });
+  it('is null for pages without a dated id', () => {
+    for (const p of ['/', '/targets/aria-ghora-pramono/', '/evidence/2026/08/', '/documents/', '/lapor-polisi/']) expect(itemKey(p)).toBeNull();
   });
 });
 
