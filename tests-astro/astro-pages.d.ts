@@ -6,3 +6,18 @@ declare module '*/src/pages/pantau/bowobharata.astro' {
   const Component: AstroComponentFactory;
   export default Component;
 }
+declare module '*/src/pages/en/monitor/bowobharata.astro' {
+  import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+  const Component: AstroComponentFactory;
+  export default Component;
+}
+declare module '*/src/pages/pantau/bowobharata/perang.astro' {
+  import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+  const Component: AstroComponentFactory;
+  export default Component;
+}
+declare module '*/src/pages/en/monitor/bowobharata/war.astro' {
+  import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+  const Component: AstroComponentFactory;
+  export default Component;
+}

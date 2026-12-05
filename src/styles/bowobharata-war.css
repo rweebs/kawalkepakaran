@@ -1,0 +1,147 @@
+/* BOWOBHARATA war mode island. Site tokens from global.css. Comfort: nothing changes brightness or position faster than
+   2 Hz; gauges ease over 0.6 s, cards fade in over 0.8 s, and reduced motion drops the fades. No red vignette, no flash. */
+.bw-war { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; color: var(--text-primary); }
+
+.bw-screen { display: grid; align-content: start; gap: 0.75rem; max-width: 46rem; width: 100%; margin: 0 auto; padding: 1.25rem; box-sizing: border-box;
+  border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); background: rgba(11, 16, 32, 0.88); overflow-wrap: anywhere; }
+.bw-screen h2, .bw-screen p { margin: 0; }
+.bw-title { font-family: var(--font-display); font-size: clamp(1.6rem, 5vw, 2.2rem); letter-spacing: 0.04em; }
+.bw-kicker { color: var(--accent-amber); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.bw-note { color: var(--text-secondary); }
+.bw-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
+.bw-war .btn { min-height: 44px; min-width: 44px; }
+/* A button that waits (the Throw while the dice tumble) keeps its focus: aria-disabled looks as disabled does. */
+.bw-war .btn:disabled, .bw-war .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+
+/* The campaign strip. */
+.bw-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 0.6rem; }
+.bw-strip__entry--prologue, .bw-strip__entry--coming { grid-column: 1 / -1; }
+.bw-strip__open { display: grid; gap: 0.15rem; width: 100%; height: 100%; text-align: left; }
+.bw-strip__entry--battle .bw-strip__open { border-color: var(--accent-amber); }
+.bw-strip__n { color: var(--accent-amber); font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.bw-strip__name { font-weight: 600; }
+.bw-strip__tag, .bw-strip__best { color: var(--text-secondary); font-size: 0.85rem; }
+.bw-strip__done { display: inline-block; width: 0.6rem; height: 0.6rem; margin-left: 0.5rem; border-radius: 50%; background: var(--accent-green); }
+.bw-strip__coming { display: grid; gap: 0.25rem; padding: 0.8rem 1rem; border: 1px dashed var(--bg-glass-border); border-radius: var(--radius-md); }
+.bw-strip__later { margin: 0.25rem 0 0; padding-left: 1.2rem; color: var(--text-secondary); display: grid; gap: 0.2rem; }
+
+/* A day's drawing: shapes only. */
+.bw-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-md); }
+.bw-art__sky { fill: #23284a; }
+.bw-art__sun { fill: #e9b44c; }
+.bw-art__far { fill: #3a3a52; }
+.bw-art__field { fill: #5a4a34; }
+.bw-art__banner { fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+.bw-art__banner--near { stroke: #e3b341; }
+.bw-art__banner--far { stroke: #b6c2d6; }
+.bw-card__title { font-family: var(--font-display); font-size: clamp(1.4rem, 4vw, 1.9rem); }
+.bw-boss-lines { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--accent-amber); display: grid; gap: 0.35rem; color: var(--text-accent); }
+.bw-hints { margin: 0; padding-left: 1.2rem; color: var(--text-secondary); font-size: 0.9rem; display: grid; gap: 0.3rem; }
+
+/* The prologue's hall and its eight stakes. */
+.bw-hall { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #1b1626; transition: opacity 0.8s ease; }
+.bw-prologue:not([data-phase='rounds']) .bw-hall { opacity: 0.4; }
+.bw-canvas { display: block; width: 100%; height: 100%; }
+.bw-stakes { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.4rem; }
+.bw-stakes__step { flex: 1; height: 0.35rem; border-radius: var(--radius-full); background: rgba(148, 163, 184, 0.25); transition: background-color 0.8s ease; }
+.bw-stakes__step[data-now] { background: var(--accent-amber); }
+.bw-stakes__step[data-lost] { background: rgba(148, 163, 184, 0.55); }
+.bw-stake { font-size: 1.1rem; min-height: 3em; }
+.bw-still { display: grid; gap: 0.75rem; padding: 1rem; border-radius: var(--radius-md); background: rgba(18, 26, 51, 0.7); font-size: 1.1rem;
+  animation: bw-fade 0.8s ease both; }
+@keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* The battle: the stage, the field the canvas sits in, and what floats over it. */
+/* --bw-nav-h is the site nav's measured height (stageLanding.ts): a battle's start or retry scrolls the stage to just under it. */
+.bw-stage { position: relative; height: min(calc(100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 2rem), 48rem); min-height: 22rem; border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--gradient-hero); scroll-margin-top: var(--bw-nav-h, var(--nav-h, 59px)); }
+.bw-field { position: absolute; inset: 0; touch-action: none; }
+/* width: auto, so the panel fills the inset box (at most 46rem, centred): width: 100% with the insets ran it past the stage's right edge.
+   Opaque, so no word of the HUD under it reads through its text. Its buttons stay at its bottom edge while the rest scrolls
+   (a landscape phone's won panel is taller than the stage), on the panel's own background. */
+.bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4;
+  background: rgb(11, 16, 32); padding-bottom: 0; }
+/* The pause panel only keeps the 1.25rem under its buttons: the song pill returns on it at the stage's bottom left, and without them
+   the buttons ride down onto it in portrait. */
+.bw-stage[data-paused] > .bw-screen { padding-bottom: 1.25rem; }
+.bw-stage > .bw-screen .bw-actions { position: sticky; bottom: 0; margin-top: 0; padding-block: 0.5rem; background: rgb(11, 16, 32); }
+/* The won panel's score and best: one line each, the number after its name. */
+.bw-score { display: grid; gap: 0.2rem; margin: 0; }
+.bw-score > div { display: flex; gap: 0.5rem; } .bw-score dt { color: var(--text-secondary); } .bw-score dd { margin: 0; font-weight: 600; }
+.bw-panel { animation: bw-fade 0.8s ease both; }
+
+.bw-hud { position: absolute; inset: 0.75rem 0.75rem auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 1rem; pointer-events: none; z-index: 2;
+  font-size: 0.85rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.bw-hud__hp, .bw-hud__boss { display: grid; gap: 0.2rem; width: min(14rem, 40%); }
+.bw-hud__boss { margin-left: auto; }
+.bw-hud__brahmastra, .bw-hud__chakra, .bw-hud__sun { display: flex; align-items: center; gap: 0.4rem; }
+.bw-hud__chakra { flex-direction: column; align-items: flex-start; gap: 0; }
+.bw-hud__state { font-weight: 600; }
+.bw-hud__chakra[data-chakra='ready'] .bw-hud__state { color: var(--accent-amber); }
+.bw-hud__chakra:is([data-chakra='used'], [data-chakra='off']) .bw-hud__state { color: var(--text-secondary); }
+.bw-hud__bar { display: block; width: 100%; height: 0.5rem; overflow: visible; }
+.bw-hud__ring { width: 2.4rem; height: 2.4rem; transform: rotate(-90deg); }
+.bw-hud__arc { width: 2.75rem; height: 1.5rem; }
+.bw-hud__track { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 4; }
+.bw-hud__fill { fill: none; stroke: #f1f5f9; stroke-width: 4; stroke-linecap: butt; transition: stroke-dashoffset 0.6s ease-out; }
+.bw-hud__ring .bw-hud__track, .bw-hud__ring .bw-hud__fill, .bw-hud__arc .bw-hud__track, .bw-hud__arc .bw-hud__fill { stroke-width: 3; }
+.bw-hud__brahmastra[data-ready] .bw-hud__fill { stroke: var(--accent-amber); }
+.bw-hud__boss .bw-hud__fill { stroke: #c9b8e8; }
+.bw-hud__sun .bw-hud__fill { stroke: #e9b44c; }
+.bw-hud__open { justify-self: start; padding: 0 0.5rem; border: 1px solid #c9b8e8; border-radius: var(--radius-full); color: #e6dcf7; animation: bw-fade 0.8s ease both; }
+
+.bw-reticle { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.bw-reticle[hidden] { display: none; }
+.bw-reticle__mark { position: absolute; left: 50%; top: 50%; width: 1.6rem; height: 1.6rem; margin: -0.8rem 0 0 -0.8rem; border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%; box-sizing: border-box; }
+.bw-reticle__mark::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #fff; }
+
+/* Touch: the left thumb's steer zone with Laju and Dodge, the right half's aim, the two great weapons top right of it. */
+.bw-touch { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.bw-touch__steer { position: absolute; left: 0; bottom: 0; width: 46%; height: 55%; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bw-touch__steer[data-held] { background: radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.08), transparent 60%); }
+.bw-touch__aim { position: absolute; right: 0; top: 0; width: 54%; height: 100%; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bw-touch__btn { position: absolute; display: grid; place-items: center; min-width: 56px; min-height: 56px; padding: 0 0.4rem; border-radius: var(--radius-full);
+  border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(11, 16, 32, 0.6); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: 600;
+  pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color 0.3s ease; }
+.bw-touch__btn[data-held] { background: rgba(255, 255, 255, 0.24); border-color: var(--accent-amber); }
+.bw-touch__btn--laju { left: 16px; bottom: calc(55% + 12px); }
+.bw-touch__btn--dodge { left: 88px; bottom: calc(55% + 12px); }
+.bw-touch__btn--brahmastra { right: 16px; top: 33%; }
+.bw-touch__btn--chakra { right: 16px; top: calc(33% + 72px); }
+
+/* The battle's pause, in mouse and touch play alike: bottom right, under the HUD's top row and the Chakra button,
+   right of the steer zone; above the aim zone, which it covers only in its own box. */
+.bw-pausebtn { position: absolute; right: 16px; bottom: 16px; z-index: 4; min-width: 44px; min-height: 44px; padding: 0 0.9rem; border-radius: var(--radius-full);
+  border: 2px solid rgba(255, 255, 255, 0.45); background: rgba(11, 16, 32, 0.6); color: var(--text-primary); font: inherit; font-size: 0.85rem; font-weight: 600; }
+.bw-stage[data-input='touch'] .bw-pausebtn { min-width: 56px; min-height: 56px; }
+.bw-stage:focus { outline: none; }
+
+/* A landscape phone: the stage fills the height under the nav (22rem would run past the screen's bottom), the controls
+   keep clear of the safe-area insets, the great weapons move up so Chakra stays above Pause on the shorter stage, and the
+   dice hall keeps its 16:9 by a narrower width, so it and the Throw button below it fit on the screen together (9rem is
+   the stakes bar, the stake's line and the Throw button with their gaps). */
+@media (orientation: landscape) and (pointer: coarse) {
+  .bw-stage { min-height: 0; height: calc(100svh - var(--bw-nav-h, var(--nav-h, 59px))); }
+  .bw-touch__steer { left: env(safe-area-inset-left, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+  .bw-touch__aim { right: env(safe-area-inset-right, 0px); }
+  .bw-touch__btn--laju { left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(55% + 12px + env(safe-area-inset-bottom, 0px)); }
+  .bw-touch__btn--dodge { left: calc(88px + env(safe-area-inset-left, 0px)); bottom: calc(55% + 12px + env(safe-area-inset-bottom, 0px)); }
+  .bw-touch__btn--brahmastra { right: calc(16px + env(safe-area-inset-right, 0px)); top: 22%; }
+  .bw-touch__btn--chakra { right: calc(16px + env(safe-area-inset-right, 0px)); top: calc(22% + 64px); }
+  .bw-pausebtn { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .bw-hall { width: min(100%, calc((100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 9rem) * 16 / 9)); margin-inline: auto; }
+  /* The song pill comes back on the pause panel, at the stage's bottom left: its buttons sit to the right, clear of it. */
+  .bw-stage[data-paused] > .bw-screen .bw-actions { justify-content: flex-end; }
+}
+
+/* While a battle plays or shows its result, and while the dice are thrown, the site's song control is hidden, never removed
+   (an iframe already playing keeps playing): it lay on the steer zone, the Pause and Throw buttons and a result's Retry.
+   It returns on the pause panel (so a song can be stopped there), the campaign, the cards, the intro and the exile. */
+html:has(.bw-war[data-screen='battle'] .bw-stage:not([data-paused])) :is(.theme-song, .theme-song__toggle, .theme-song__panel),
+html:has(.bw-war[data-screen='prologue'] .bw-prologue[data-phase='rounds']) :is(.theme-song, .theme-song__toggle, .theme-song__panel) { visibility: hidden; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-still, .bw-panel, .bw-hud__open { animation: none; }
+  .bw-hall, .bw-stakes__step, .bw-touch__btn { transition: none; }
+}

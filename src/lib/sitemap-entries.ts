@@ -23,6 +23,7 @@ const EXTRA_SOURCES: Partial<Record<StaticPage, string[]>> = {
   '/buku': ['src/lib/buku.ts', 'src/content/buku'],
   '/pantau': ['src/components/FomoDashboard.tsx', 'src/lib/fomo.ts', 'src/data/fomo.json', 'src/components/PerkaraDashboard.tsx', 'src/lib/perkara.ts', 'src/data/perkara.json', 'src/components/SitemapDashboard.tsx', 'src/lib/sitemap-watch.ts', 'src/data/sitemap-watch.json'],
   '/pantau/bowobharata': ['src/components/BowobharataGame.tsx', 'src/components/bowobharata-game', 'src/lib/bowobharata-game', 'src/lib/bowobharata.ts', 'src/lib/bowobharata-en.ts', 'src/lib/perkara.ts', 'src/lib/linimasa.ts', 'src/lib/linimasa-en.ts', 'src/data/perkara.json', 'src/lib/bowobharata/model-credits.ts'],
+  '/pantau/bowobharata/perang': ['src/components/BowobharataWar.tsx', 'src/components/bowobharata-war', 'src/lib/bowobharata-war', 'src/lib/bowobharata/model-credits.ts'],
   '/tentang': ['src/lib/tentang.ts', 'src/lib/tentang-en.ts'],
   '/kasus/abil-sudarman/linimasa': ['src/lib/linimasa.ts', 'src/lib/linimasa-en.ts'],
   '/kasus/abil-sudarman/linimasa-abil': ['src/lib/abil-timeline.ts'],
@@ -102,6 +103,7 @@ async function collect(): Promise<SitemapEntry[]> {
     { path: ROUTES.suggest.id, lastmod: pageLastmod('/usulkan') },
     { path: ROUTES.monitor.id, lastmod: pageLastmod('/pantau') },
     { path: ROUTES.bowobharataGame.id, lastmod: pageLastmod('/pantau/bowobharata') },
+    { path: ROUTES.bowobharataWar.id, lastmod: pageLastmod('/pantau/bowobharata/perang') },
     { path: '/disclaimer', lastmod: pageLastmod('/disclaimer') },
     { path: '/kebijakan', lastmod: pageLastmod('/kebijakan') },
     ...posts.map((p) => {

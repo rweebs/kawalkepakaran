@@ -38,6 +38,7 @@ export const ROUTES = {
   suggest: { id: '/usulkan', en: '/en/suggest' },
   monitor: { id: '/pantau', en: '/en/monitor' },
   bowobharataGame: { id: '/pantau/bowobharata', en: '/en/monitor/bowobharata' },
+  bowobharataWar: { id: '/pantau/bowobharata/perang', en: '/en/monitor/bowobharata/war' },
 } as const;
 export type RouteKey = keyof typeof ROUTES;
 

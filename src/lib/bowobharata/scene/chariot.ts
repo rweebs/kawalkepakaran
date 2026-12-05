@@ -31,7 +31,7 @@ function frozenArms<T extends Record<string, ArmPose>>(table: T): Readonly<T> {
   return Object.freeze(table);
 }
 
-/** Arjuna's arms: drawing the bow on the page; lowered, hands at his sides, when the chariot is driven. */
+/** Arjuna's arms: drawing the bow on the page and in the war; lowered, hands at his sides, when the case game's chariot is driven. */
 export const ARJUNA_ARMS = frozenArms({
   aim: {
     left: [[0, 1.42, 0.22], [0.25, 1.32, 0.28], [0.48, 1.35, 0.26]],
@@ -57,8 +57,12 @@ export const KRISHNA_ARMS = frozenArms({
 
 /** What the game reports each frame: forward speed (m/s, negative backing up), yaw rate (rad/s, positive turning left) and Laju. */
 export interface ChariotMotion { speed: number; yawRate: number; boost: boolean }
-/** The drivable chariot's handle: the root to place and turn, the motion that rolls its wheels and paces its team, the halo's pulse. */
-export interface ChariotRig { root: THREE.Group; setMotion(m: ChariotMotion): void; pulse(): void }
+/**
+ * The drivable chariot's handle: the root to place and turn, the motion that rolls its wheels and paces its team, the halo's pulse.
+ * The war's chariot alone has setAim: Arjuna turns on the deck to `yaw` (rad about y, relative to the chariot), within ±AIM_MAX,
+ * at most AIM_RATE rad/s; a yaw that is not a finite number counts as 0.
+ */
+export interface ChariotRig { root: THREE.Group; setMotion(m: ChariotMotion): void; pulse(): void; setAim?(yaw: number): void }
 export interface ChariotPart extends Part { rig?: ChariotRig }
 
 // The drivable chariot's prabha turns this fast (rad/s), and never faster; after pulse() the halo falls back over this many seconds.
@@ -73,8 +77,16 @@ function prabhaLight(facing: number): number {
   const k = Math.min(1, Math.max(0, (facing - 0.2) / 0.45));
   return PRABHA_EDGE + (1 - PRABHA_EDGE) * k * k * (3 - 2 * k);
 }
+// The war's Arjuna turns on the deck at most AIM_MAX rad either way from ahead, and at most AIM_RATE rad/s.
+const AIM_MAX = 1.75;
+const AIM_RATE = 6;
 // The wheels stand this far either side of the centre line (m), so in a turn the outer one rolls |yawRate| × WHEEL_Z m/s faster.
 const WHEEL_Z = 1.08;
+// The war's deck plate keeps the hammered gold but at this roughness. The war's chase camera looks down on the deck, and on the
+// headings that face the scene's bluish fill light (and on many more on the pavilion mound, whose slopes tilt the deck) the
+// plate sits at that light's mirror angle: at the gold's own 0.28 each hammered dent glints, and the deck reads as grey-white
+// noise. At 0.7 the glints spread into a dim sheen and the deck keeps its orange-brown. The rails, shield and wheels keep 0.28.
+export const WAR_DECK_ROUGHNESS = 0.7;
 // Seconds per stride of the horse model's Walk and Gallop clips: the procedural legs keep time with the real ones.
 const WALK_STRIDE = 1.167;
 const GALLOP_STRIDE = 0.583;
@@ -313,12 +325,38 @@ function arjuna(M: Palette): { group: THREE.Group; gear: THREE.Object3D[] } {
 }
 
 /**
+ * The war's bow in Arjuna's left hand (the game's rider, riders.ts), drawn as the page's: the stave arcs forward of the hand,
+ * the string runs back to the right hand. Built in the hand's own coordinates, so it is held at the wrist as the hand moves.
+ */
+function heldBow(M: Palette): THREE.Group {
+  const r = 0.8;
+  const span = Math.PI * 0.4;
+  const [lx, ly] = ARJUNA_ARMS.aim.left[2];
+  const [rx, ry] = ARJUNA_ARMS.aim.right[2];
+  const g = new THREE.Group();
+  g.name = 'arjuna-bow';
+  const stave = mesh(new THREE.TorusGeometry(r, 0.02, 6, 40, span * 2), M.wood, -r, 0, 0);
+  stave.rotation.z = -span;
+  const top = new THREE.Vector3(-r + r * Math.cos(span), r * Math.sin(span), 0);
+  const bottom = new THREE.Vector3(top.x, -top.y, 0);
+  const nock = new THREE.Vector3(rx - lx, ry - ly, 0);
+  const string = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([top, nock, nock, bottom]), new THREE.LineBasicMaterial({ color: '#efe6cf' }));
+  string.name = 'arjuna-string';
+  g.add(stave, string);
+  return g;
+}
+
+/**
  * Krishna's chariot between the two armies: four white horses, Krishna as charioteer with the chakra raised, Arjuna with his bow.
  * `drivable` makes it the game's chariot (see the riders above): it gets a rig, its wheels roll and its team walks and gallops
- * with the speed set on the rig, and its banner is folded.
+ * with the speed set on the rig, and its banner is folded. `war`, only with `drivable`, makes it the war's: Arjuna aims with his
+ * bow in his left hand and turns on the deck to the rig's setAim.
  */
-export function createChariot(ctx: SceneContext, opts: { drivable?: boolean } = {}): ChariotPart {
+export function createChariot(ctx: SceneContext, opts: { drivable?: boolean; war?: boolean } = {}): ChariotPart {
   const drivable = !!opts.drivable;
+  // A chariot that is not drivable has no rig to aim with, so it quietly ignores `war`; createScene refuses `war` without
+  // `game` outright, because a scene asked for war with no game is a mistake in its caller, not a case to serve.
+  const war = drivable && !!opts.war;
   const M = palette(ctx.detail);
   const root = new THREE.Group();
   root.position.set(CHARIOT.x, groundHeight(CHARIOT.x, CHARIOT.z), CHARIOT.z);
@@ -329,7 +367,14 @@ export function createChariot(ctx: SceneContext, opts: { drivable?: boolean } = 
   // Car: platform, gold rails and a front shield, the axle and two great wheels.
   const deck = 1.3;
   root.add(mesh(new THREE.BoxGeometry(2.2, 0.3, 1.6), M.wood, 0, deck - 0.15, 0));
-  root.add(mesh(new THREE.BoxGeometry(2.24, 0.06, 1.64), M.gold, 0, deck, 0));
+  let plateGold = M.gold;
+  if (war) {
+    plateGold = M.gold.clone();
+    plateGold.roughness = WAR_DECK_ROUGHNESS;
+  }
+  const plate = mesh(new THREE.BoxGeometry(2.24, 0.06, 1.64), plateGold, 0, deck, 0);
+  plate.name = 'deck-plate';
+  root.add(plate);
   for (const z of [-0.8, 0.8]) root.add(mesh(new THREE.BoxGeometry(2.2, 0.06, 0.06), M.gold, 0, deck + 0.55, z));
   root.add(mesh(new THREE.BoxGeometry(0.08, 0.7, 1.6), M.gold, 1.08, deck + 0.3, 0));
   root.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 8).rotateX(Math.PI / 2), M.wood, -0.2, 0.92, 0));
@@ -352,14 +397,16 @@ export function createChariot(ctx: SceneContext, opts: { drivable?: boolean } = 
     return h;
   });
 
-  // Driven, the riders are the game's own (riders.ts): Krishna with both hands on the reins, Arjuna's lowered and no bow.
-  const riders = drivable ? createRiders(ctx, { krishna: KRISHNA_ARMS.reins, arjuna: ARJUNA_ARMS.lowered }) : undefined;
+  // Driven, the riders are the game's own (riders.ts): Krishna with both hands on the reins, Arjuna's lowered and no bow; in
+  // the war Arjuna aims, his bow in his left hand.
+  const riders = drivable ? createRiders(ctx, { krishna: KRISHNA_ARMS.reins, arjuna: war ? ARJUNA_ARMS.aim : ARJUNA_ARMS.lowered }) : undefined;
   const k = krishna(M, ctx, riders?.krishna);
   k.group.position.set(0.55, deck, 0);
   root.add(k.group);
   const a = riders ? { group: riders.arjuna, gear: [] } : arjuna(M);
   a.group.position.set(-0.55, deck, 0.1);
   root.add(a.group);
+  if (war) a.group.getObjectByName('arjuna-hand-left')!.add(heldBow(M));
 
   // Reins from Krishna's hand to each horse's bit. Driven, he holds them in both hands, each hand the pair on its own side.
   const hand = k.reinHand.clone().add(k.group.position);
@@ -409,11 +456,14 @@ export function createChariot(ctx: SceneContext, opts: { drivable?: boolean } = 
   const prabhaAt = new THREE.Vector3();
   const prabhaAxis = new THREE.Vector3();
   const viewFrom = new THREE.Vector3();
+  // The war's aim: where Arjuna is to face, clamped (setAim); his group's rotation.y eases there in update.
+  let aimTarget = 0;
   const handle: ChariotRig | undefined = drivable
     ? {
         root,
         setMotion(m) { motion = { speed: finite(m.speed), yawRate: finite(m.yawRate), boost: m.boost }; },
         pulse() { pulseQueued = true; },
+        ...(war ? { setAim(yaw: number) { aimTarget = Math.min(AIM_MAX, Math.max(-AIM_MAX, finite(yaw))); } } : {}),
       }
     : undefined;
 
@@ -482,6 +532,10 @@ export function createChariot(ctx: SceneContext, opts: { drivable?: boolean } = 
         (k.halo.material as THREE.SpriteMaterial).opacity = 0.12 + 0.2 * mix + 0.48 * pulseK;
         rollWheels(dt);
         riders?.update(time, dt, motion, wind);
+        if (war) {
+          const turn = aimTarget - a.group.rotation.y;
+          a.group.rotation.y += Math.min(AIM_RATE * dt, Math.max(-AIM_RATE * dt, turn));
+        }
         // The prabha dims as the camera comes round to its edge (prabhaLight), easing; face-on it keeps its full light.
         k.wheelOfLight.getWorldPosition(prabhaAt);
         k.wheelOfLight.getWorldDirection(prabhaAxis);

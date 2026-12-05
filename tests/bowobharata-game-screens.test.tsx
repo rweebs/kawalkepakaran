@@ -273,6 +273,21 @@ describe('Paused', () => {
 
 describe('Gate', () => {
   for (const l of LOCALES) {
+    for (const fallback of [false, true]) {
+      it(`${l}, fallback ${fallback}: one link to the war mode, the second child of the start button's row, labelled warLink`, () => {
+        const c = GAME_COPY[l];
+        const html = renderToString(<Gate locale={l} fallback={fallback} onStart={noop} />);
+        const href = `href="${routePath('bowobharataWar', l)}"`;
+        expect(count(html, href)).toBe(1);
+        expect(html.match(/<a [^>]*href="\/(?:en\/monitor\/bowobharata\/war|pantau\/bowobharata\/perang)"/g)).toHaveLength(1);
+        // The row holds exactly the start button, then the link, and nothing else.
+        expect(html).toContain(`<div class="bg-actions"><button type="button" class="btn">${esc(c.gateStart)}</button><a ${href}>${esc(c.warLink)}</a></div>`);
+        expect(html.match(/<div class="bg-actions">/g)).toHaveLength(1);
+        expect(html.indexOf(href)).toBeGreaterThan(html.indexOf(esc(c.gateStart)));
+      });
+    }
+  }
+  for (const l of LOCALES) {
     it(`${l}: armyNote and pelaporNote sit after FRAMING[0] and before the start button; the controls are two titled lists`, () => {
       const c = GAME_COPY[l];
       const html = renderToString(<Gate locale={l} fallback={false} onStart={noop} />);

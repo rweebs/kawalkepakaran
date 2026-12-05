@@ -132,7 +132,7 @@ export function Gate({ locale, fallback, onStart, posters }: { locale: Locale; f
       </div>
       <Controls locale={locale} />
       {fallback && <p className="bg-note">{c.fallbackNote}</p>}
-      <div className="bg-actions"><button type="button" className="btn" onClick={onStart}>{c.gateStart}</button></div>
+      <div className="bg-actions"><button type="button" className="btn" onClick={onStart}>{c.gateStart}</button><a href={routePath('bowobharataWar', locale)}>{c.warLink}</a></div>
     </section>
   );
 }
