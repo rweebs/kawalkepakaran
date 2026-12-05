@@ -14,8 +14,8 @@ const FIELD = { laju: 'boost', dodge: 'drift', brahmastra: 'brahmastra', chakra:
 
 /**
  * The fingers on the controls, one per control, written into `t`. The steer finger's travel is in px from where it landed;
- * the aim finger's point is in ndc. When the aim finger lifts, `fire` is set (the island clears it once read) and the aim
- * stays where the finger was, so the shot and the reticle stay there too.
+ * the aim finger's point is in ndc. When the aim finger lifts, `fire` is set (the island holds it until the engine reports
+ * the shot) and the aim stays where the finger was, so the shot and the reticle stay there too.
  */
 export function warPointers(t: WarTouch) {
   const held = new Map<number, WarControl>();
@@ -39,13 +39,16 @@ export function warPointers(t: WarTouch) {
       if (c === 'steer') t.steerDx = at.x - steerFrom;
       else if (c === 'aim') t.aimNdc = { x: at.x, y: at.y };
     },
-    /** A finger lifts or is lost; false when it held nothing. */
-    up(id: number): boolean {
+    /**
+     * A finger lifts (`fire` true) or is taken away (`fire` false: a pointercancel or a lost capture, the system took the
+     * finger), so only a real lift looses the aim finger's arrow; false when it held nothing.
+     */
+    up(id: number, fire = true): boolean {
       const c = held.get(id);
       if (c === undefined) return false;
       held.delete(id);
       if (c === 'steer') t.steerDx = null;
-      else if (c === 'aim') t.fire = true;
+      else if (c === 'aim') t.fire ||= fire;
       else t[FIELD[c]] = false;
       return true;
     },
@@ -94,10 +97,12 @@ export function TouchControls({ locale, touch, area }: Props) {
   const pointOf = (k: WarControl, e: ReactPointerEvent<HTMLElement>) => (k === 'aim' ? ndc(e) : { x: e.clientX, y: e.clientY });
 
   const hold = (k: WarControl) => {
-    const letGo = (e: ReactPointerEvent<HTMLElement>) => {
-      if (!table.up(e.pointerId)) return;
+    const release = (fire: boolean) => (e: ReactPointerEvent<HTMLElement>) => {
+      if (!table.up(e.pointerId, fire)) return;
       setLit(({ [k]: _gone, ...rest }) => rest);
     };
+    const letGo = release(true);
+    const takenAway = release(false);
     return {
       onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
         // A mouse on a zone is the player leaving the touch mode (the island's call), never a finger.
@@ -113,8 +118,8 @@ export function TouchControls({ locale, touch, area }: Props) {
         if (at) table.move(e.pointerId, at);
       },
       onPointerUp: letGo,
-      onPointerCancel: letGo,
-      onLostPointerCapture: letGo,
+      onPointerCancel: takenAway,
+      onLostPointerCapture: takenAway,
       onContextMenu: (e: { preventDefault(): void }) => e.preventDefault(),
     };
   };

@@ -62,6 +62,8 @@ export interface WarCopy {
   battleIntros: Record<10 | 14 | 17 | 18, [string, string]>;
   bosses: { bhishma: BossLines; jayadratha: BossLines; karna: BossLines };
   noWebgl: string;
+  /** The battle's panel after its 3D view was lost (the browser can show it: entering the day again makes a new one). */
+  lostContext: string;
   noscript: string;
   credits: string;
   creditsLabel: string;
@@ -156,6 +158,7 @@ const id: WarCopy = {
     },
   },
   noWebgl: 'Peramban ini tidak dapat menampilkan medan perang 3D. Kartu tiap hari dan kisahnya tetap bisa dibaca.',
+  lostContext: 'Tampilan pertempuran terputus. Kembali ke daftar hari, lalu masuki hari ini lagi.',
   noscript: 'Memuat permainan… Jika tidak muncul, aktifkan JavaScript.',
   credits: 'Kredit model 3D',
   creditsLabel: 'Kredit model 3D',
@@ -250,6 +253,7 @@ const en: WarCopy = {
     },
   },
   noWebgl: 'This browser cannot show the 3D battlefield. The day cards and their story can still be read.',
+  lostContext: 'The battle view was interrupted. Go back to the day list and enter the day again.',
   noscript: 'Loading the game… If it does not appear, enable JavaScript.',
   credits: '3D model credits',
   creditsLabel: '3D model credits',

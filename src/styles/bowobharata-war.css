@@ -53,11 +53,18 @@
 
 /* The battle: the stage, the field the canvas sits in, and what floats over it. */
 /* --bw-nav-h is the site nav's measured height (stageLanding.ts): a battle's start or retry scrolls the stage to just under it. */
-.bw-stage { position: relative; height: min(calc(100svh - var(--nav-h, 59px) - 2rem), 48rem); min-height: 22rem; border-radius: var(--radius-lg); overflow: hidden;
+.bw-stage { position: relative; height: min(calc(100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 2rem), 48rem); min-height: 22rem; border-radius: var(--radius-lg); overflow: hidden;
   background: var(--gradient-hero); scroll-margin-top: var(--bw-nav-h, var(--nav-h, 59px)); }
 .bw-field { position: absolute; inset: 0; touch-action: none; }
-/* width: auto, so the panel fills the inset box (at most 46rem, centred): width: 100% with the insets ran it past the stage's right edge. */
-.bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4; }
+/* width: auto, so the panel fills the inset box (at most 46rem, centred): width: 100% with the insets ran it past the stage's right edge.
+   Opaque, so no word of the HUD under it reads through its text. Its buttons stay at its bottom edge while the rest scrolls
+   (a landscape phone's won panel is taller than the stage), on the panel's own background. */
+.bw-stage > .bw-screen { position: absolute; inset: auto 0.75rem 0.75rem; width: auto; margin: 0 auto; max-height: calc(100% - 1.5rem); overflow-y: auto; z-index: 4;
+  background: rgb(11, 16, 32); }
+.bw-stage > .bw-screen .bw-actions { position: sticky; bottom: 0; margin-top: 0; padding-block: 0.5rem; background: rgb(11, 16, 32); }
+/* The won panel's score and best: one line each, the number after its name. */
+.bw-score { display: grid; gap: 0.2rem; margin: 0; }
+.bw-score > div { display: flex; gap: 0.5rem; } .bw-score dt { color: var(--text-secondary); } .bw-score dd { margin: 0; font-weight: 600; }
 .bw-panel { animation: bw-fade 0.8s ease both; }
 
 .bw-hud { position: absolute; inset: 0.75rem 0.75rem auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem 1rem; pointer-events: none; z-index: 2;
@@ -122,6 +129,12 @@
   .bw-pausebtn { right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
   .bw-hall { width: min(100%, calc((100svh - var(--bw-nav-h, var(--nav-h, 59px)) - 9rem) * 16 / 9)); margin-inline: auto; }
 }
+
+/* While a battle plays or shows its result, and while the dice are thrown, the site's song control is hidden, never removed
+   (an iframe already playing keeps playing): it lay on the steer zone, the Pause and Throw buttons and a result's Retry.
+   It returns on the pause panel (so a song can be stopped there), the campaign, the cards, the intro and the exile. */
+html:has(.bw-war[data-screen='battle'] .bw-stage:not([data-paused])) :is(.theme-song, .theme-song__toggle, .theme-song__panel),
+html:has(.bw-war[data-screen='prologue'] .bw-prologue[data-phase='rounds']) :is(.theme-song, .theme-song__toggle, .theme-song__panel) { visibility: hidden; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .bw-still, .bw-panel, .bw-hud__open { animation: none; }

@@ -8,10 +8,11 @@ import type { Locale } from '../i18n';
 import type { KurukshetraScene } from '../lib/bowobharata/KurukshetraScene';
 import { speedOf } from '../lib/bowobharata-game/drive';
 import { KEYMAP } from '../lib/bowobharata-game/input';
-import { DAYS, SAVE_KEY, clear, freshSave, parseSave, type WarSave } from '../lib/bowobharata-war/campaign';
+import { DAYS, SAVE_KEY, clear, freshSave, isOpen, parseSave, type WarSave } from '../lib/bowobharata-war/campaign';
 import { WAR_COPY } from '../lib/bowobharata-war/copy';
 import { scoreOf, type DayId, type WarEvent, type WarInput } from '../lib/bowobharata-war/engine';
 import { WAR_KEYS, padReticle, warInput, type WarTouch, type WarView } from '../lib/bowobharata-war/input';
+import { WAR } from '../lib/bowobharata-war/tuning';
 import type { WarHud, WarRuntime } from '../lib/bowobharata-war/world/runtime';
 import { Campaign } from './bowobharata-war/Campaign';
 import { BOSS_OF, BattleIntro, DayCard, type BattleDay } from './bowobharata-war/DayCard';
@@ -43,6 +44,12 @@ const PLAY_KEYS: ReadonlySet<string> = new Set([
   ...WAR_KEYS.fire.filter((k) => k !== 'Mouse0'), ...WAR_KEYS.brahmastra, ...WAR_KEYS.chakra,
 ]);
 const CENTRE = { x: 0, y: 0 } as const;
+/**
+ * How long a tap's or a click's shot waits for the bow, in battle seconds: the reload and a margin. The engine steps in
+ * whole 1/60 s substeps and keeps no input of a frame that runs none (any display faster than 60 Hz), and it refuses a shot
+ * inside the reload, so a lifted finger or a press is held (latched) until the engine reports the shot, never longer.
+ */
+const LATCH_S = WAR.gandiva.reload + 0.1;
 const DEFAULT_ASPECT = 16 / 9;
 
 function readEnv(): Env {
@@ -63,6 +70,15 @@ function readSave(): WarSave {
   } catch {
     return freshSave();
   }
+}
+/**
+ * This visit's save over the stored one: the larger `cleared` and each larger best. Another tab (the ID and EN pages share
+ * the key) may have gone further since this one read it; storage that refuses leaves this visit's own progress.
+ */
+function latest(mine: WarSave): WarSave {
+  let s = clear(readSave(), mine.cleared);
+  for (const [day, score] of Object.entries(mine.best)) s = clear(s, mine.cleared, score, day as DayId);
+  return s;
 }
 function writeSave(s: WarSave): void {
   try {
@@ -132,6 +148,10 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   const steer = useRef(0);
   const plays = useRef(0);
   const padHeld = useRef(false);
+  /** The left mouse button's press, latched until the engine reports the shot (a click inside one frame is held only here). */
+  const pressed = useRef(false);
+  /** How long the shot latch (the finger's lift or the mouse's press) has waited, in battle seconds. */
+  const latchAge = useRef(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   /** A battle's start and a retry bring the stage up under the nav. */
@@ -145,9 +165,18 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     setTouchMode(on);
   };
 
-  const commit = (next: WarSave) => {
+  /** Clears day `n` over the freshest save (see latest) and writes it; returns the save written. */
+  const commit = (n: number, score?: number, day?: DayId): WarSave => {
+    const next = clear(latest(save), n, score, day);
     writeSave(next);
     setSave(next);
+    return next;
+  };
+  /** Lets go of a pending shot: the finger's lift and the mouse's press. */
+  const unlatch = () => {
+    touch.fire = false;
+    pressed.current = false;
+    latchAge.current = 0;
   };
   /** Every way out of a battle (and between the still screens) comes here: the pause belongs to the battle that is gone. */
   const leave = (v: View) => {
@@ -155,9 +184,11 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     setView(v);
   };
   const toCampaign = () => leave({ s: 'campaign' });
-  const toDay = (n: number) => {
+  /** To day `n`'s screen; a day that `s` (the save just written, else this render's) has not opened goes nowhere. */
+  const toDay = (n: number, s: WarSave = save) => {
     const d = DAYS[n - 1];
     if (!d || d.kind === 'coming') leave({ s: 'campaign' });
+    else if (!isOpen(s, n)) return;
     else if (d.kind === 'card') leave({ s: 'card', n });
     else leave({ s: 'intro', n: n as BattleDay });
   };
@@ -168,6 +199,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     aim.current = null;
     touch.aimNdc = null;
     steer.current = 0;
+    unlatch();
     land();
     setView({ s: 'battle', n, key: plays.current, lost: false });
   };
@@ -181,6 +213,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
       if (!runtime) return;
       runtime.pause(p);
       keys.current.clear();
+      unlatch();
       setPaused(p);
       // A resume by the button, Escape or the pad's Start lands on the stage, not on the page's body.
       if (!p) stageRef.current?.focus({ preventScroll: true });
@@ -208,7 +241,12 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         st ? speedOf(st.car) : 0,
       );
       steer.current = input.drive.steer;
-      touch.fire = false;
+      // The latch holds until onEvents sees the shot; one that waits past the reload is dropped, so no shot comes late.
+      const fire = input.fire || pressed.current;
+      if (touch.fire || pressed.current) {
+        latchAge.current += dt;
+        if (latchAge.current > LATCH_S) unlatch();
+      }
       // The reticle at the point the aim was cast through, every frame, straight on the element.
       const at = (touchOn.current ? touch.aimNdc : null) ?? aim.current;
       const el = reticleRef.current;
@@ -216,9 +254,10 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         el.hidden = at === null;
         if (at) el.style.transform = `translate(${at.x * 50}%, ${-at.y * 50}%)`;
       }
-      return input;
+      return fire === input.fire ? input : { ...input, fire };
     },
     onEvents: (events, rt) => {
+      if (events.some((e) => e.type === 'shot')) unlatch();
       if (view.s !== 'battle' || outcome !== null) return;
       for (const e of events) {
         if (e.type === 'lost') {
@@ -229,8 +268,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         const day = battleOf(view.n);
         const st = rt?.state();
         const score = st ? scoreOf(st) : e.score;
-        const next = clear(save, view.n, score, day);
-        commit(next);
+        const next = commit(view.n, score, day);
         setOutcome({ kind: 'won', score, best: (day && next.best[day]) ?? score, boss: BOSS_OF[view.n] });
         return;
       }
@@ -241,7 +279,8 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const l = live.current;
-      if (!l.playing || typing(e.target)) return;
+      // A key with Meta, Ctrl or Alt is the browser's or the system's (Meta+A, Alt+ArrowLeft): it neither plays nor is held back.
+      if (!l.playing || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code === 'Escape') {
         e.preventDefault();
         if (!e.repeat) l.setPause(!l.paused);
@@ -259,7 +298,10 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     };
     const onKeyUp = (e: KeyboardEvent) => keys.current.delete(e.code);
     const onPointerUp = (e: PointerEvent) => { if (e.button === 0) keys.current.delete('Mouse0'); };
-    const release = () => keys.current.clear();
+    const release = () => {
+      keys.current.clear();
+      pressed.current = false;
+    };
     const onVisibility = () => {
       release();
       const l = live.current;
@@ -388,6 +430,8 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     if (e.pointerType !== 'mouse' || e.button !== 0 || !live.current.playing || paused) return;
     onFieldMove(e);
     keys.current.add('Mouse0');
+    pressed.current = true;
+    latchAge.current = 0;
   };
 
   let screen;
@@ -401,7 +445,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         reducedMotion={env.reduced}
         mobile={env.mobile}
         onDone={() => {
-          commit(clear(save, 0));
+          commit(0);
           toCampaign();
         }}
         onCampaign={toCampaign}
@@ -415,8 +459,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
         locale={locale}
         n={n}
         onNext={() => {
-          commit(clear(save, n));
-          toDay(n + 1);
+          toDay(n + 1, commit(n));
         }}
         onCampaign={toCampaign}
       />
@@ -428,11 +471,12 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
     screen = (
       <section className="bw-screen bw-panel" aria-labelledby="bw-fallback-title">
         <h2 id="bw-fallback-title" tabIndex={-1} data-focus-heading="">{c.menu.day} {n}: {c.dayCards[n].title}</h2>
-        <p>{c.noWebgl}</p>
+        {/* A lost context is no browser that cannot: entering the day again makes a new scene. */}
+        <p>{webgl ? c.lostContext : c.noWebgl}</p>
         <div className="bw-actions">
           {/* Without WebGL the day cannot be played, so its story moves on as a card's does (no score); a lost context can be tried again. */}
           {!webgl && (
-            <button type="button" className="btn btn-primary" onClick={() => { commit(clear(save, n)); toDay(n + 1); }}>{c.menu.nextDay}</button>
+            <button type="button" className="btn btn-primary" onClick={() => toDay(n + 1, commit(n))}>{c.menu.nextDay}</button>
           )}
           <button type="button" className="btn" onClick={toCampaign}>{c.pause.campaign}</button>
         </div>
@@ -441,7 +485,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
   } else {
     const n = view.n;
     screen = (
-      <div className="bw-stage" key={view.key} ref={stageRef} tabIndex={-1} data-input={touchMode ? 'touch' : 'mouse'}>
+      <div className="bw-stage" key={view.key} ref={stageRef} tabIndex={-1} data-input={touchMode ? 'touch' : 'mouse'} {...(paused ? { 'data-paused': '' } : {})}>
         <div className="bw-field" ref={fieldRef} onPointerMove={onFieldMove} onPointerDown={onFieldDown} onContextMenu={(e) => e.preventDefault()} />
         {hud && <Hud locale={locale} hud={hud} />}
         <Reticle ref={reticleRef} />
@@ -462,6 +506,7 @@ export default function BowobharataWar({ locale }: { locale: Locale }) {
             outcome={outcome}
             onRetry={() => {
               runtimeRef.current?.retry();
+              unlatch();
               land();
               setPaused(false);
               setOutcome(null);

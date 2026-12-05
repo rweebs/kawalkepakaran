@@ -29,7 +29,7 @@ import BowobharataWar from '../src/components/BowobharataWar';
 import { Campaign } from '../src/components/bowobharata-war/Campaign';
 import { BattleIntro, DayCard } from '../src/components/bowobharata-war/DayCard';
 import { DicePrologue, PROLOGUE_SEED, throwRound } from '../src/components/bowobharata-war/DicePrologue';
-import { Hud } from '../src/components/bowobharata-war/Hud';
+import { Hud, Reticle } from '../src/components/bowobharata-war/Hud';
 import { Pause } from '../src/components/bowobharata-war/Pause';
 import { Results } from '../src/components/bowobharata-war/Results';
 import { TouchControls, warPointers } from '../src/components/bowobharata-war/TouchControls';
@@ -149,6 +149,13 @@ describe('the campaign screen', () => {
     const nine = renderToString(<Campaign locale="id" save={{ v: 1, cleared: 9, best: {} }} webgl onPrologue={noop} onDay={noop} />);
     expect(dayTag(nine, 10)).not.toContain('data-locked');
     expect(dayTag(nine, 11)).toContain('data-locked');
+    // The lock itself is the button's disabled attribute: data-locked only styles the entry.
+    const dayButton = (html: string, n: number) => html.match(new RegExp(`<li[^>]*data-day="${n}"[^>]*>\\s*<button[^>]*>`))?.[0] ?? '';
+    expect(dayButton(fresh, 10)).toMatch(/\sdisabled=""/);
+    expect(dayButton(prologue, 2)).toMatch(/\sdisabled=""/);
+    expect(dayButton(nine, 11)).toMatch(/\sdisabled=""/);
+    expect(dayButton(nine, 10)).not.toContain('disabled');
+    expect(dayButton(prologue, 1)).not.toContain('disabled');
   });
 
   for (const locale of LOCALES) {
@@ -248,6 +255,18 @@ describe('the HUD', () => {
     expect(noBoss).not.toContain('data-bar="boss"');
   });
 
+  it('c-island-6: no live region in the HUD; its gauge drawings and the reticle are hidden from assistive tech', () => {
+    for (const locale of LOCALES) {
+      const html = renderToString(<Hud locale={locale} hud={{ ...HUD, vulnerable: true, sun: 0.4 }} />);
+      expect(html).not.toMatch(/aria-live|role="(alert|status|log)"/);
+      const svgs = html.match(/<svg[^>]*>/g) ?? [];
+      expect(svgs.length).toBeGreaterThanOrEqual(3);
+      for (const svg of svgs) expect(svg).toContain('aria-hidden="true"');
+    }
+    expect(renderToString(<Reticle ref={null} />)).toMatch(/^<div class="bw-reticle"[^>]*aria-hidden="true"/);
+    expect(renderToString(<TouchControls locale="en" touch={noTouch()} area={() => null} />)).toMatch(/<div class="bw-touch__aim" aria-hidden="true"/);
+  });
+
   it('eases the bars over at least 0.4 s', () => {
     const bar = CSS.match(/\.bw-hud__fill\s*\{([^}]*)\}/)?.[1] ?? '';
     const t = bar.match(/transition:\s*stroke-dashoffset\s+([\d.]+)s/);
@@ -300,6 +319,21 @@ describe('the touch controls', () => {
     expect(t.boost).toBe(true);
     p.up(99);
     expect(t.boost).toBe(true);
+  });
+
+  it('e-8: a finger taken away (pointercancel, lost capture) lets go of the aim without firing; a real lift fires', () => {
+    const t: WarTouch = { steerDx: null, aimNdc: null, fire: false, brahmastra: false, chakra: false, boost: false, drift: false };
+    const p = warPointers(t);
+    p.down('aim', 1, { x: 0.1, y: 0.1 });
+    expect(p.up(1, false)).toBe(true);
+    expect(t.fire).toBe(false);
+    expect(p.down('aim', 2, { x: 0.2, y: 0.2 })).toBe(true);
+    p.up(2);
+    expect(t.fire).toBe(true);
+    // A cancel after a lift does not take back the lift's pending shot.
+    p.down('aim', 3, { x: 0.3, y: 0.3 });
+    p.up(3, false);
+    expect(t.fire).toBe(true);
   });
 });
 
@@ -375,7 +409,11 @@ describe('the island source', () => {
   });
 
   it('reads no clock and imports from i18n only its Locale type, and nothing of the case screens', () => {
-    const files = [ISLAND, ...['Campaign', 'DayCard', 'DicePrologue', 'Hud', 'Pause', 'Results', 'TouchControls'].map((n) => `src/components/bowobharata-war/${n}.tsx`)];
+    const files = [
+      ISLAND,
+      ...['Campaign', 'DayCard', 'DicePrologue', 'Hud', 'Pause', 'Results', 'TouchControls'].map((n) => `src/components/bowobharata-war/${n}.tsx`),
+      ...['panelKeys', 'stageLanding'].map((n) => `src/components/bowobharata-war/${n}.ts`),
+    ];
     for (const f of files) {
       const src = code(f);
       expect(src.match(/Date\.now|performance\.now|new Date|setInterval|setTimeout|Math\.random/g) ?? [], f).toEqual([]);
@@ -396,6 +434,8 @@ let createRoot: typeof import('react-dom/client').createRoot;
 let root: Root | null = null;
 
 type Opts = {
+  mobile: boolean;
+  reducedMotion: boolean;
   readInput(view: unknown, dt: number): { aim: unknown };
   onHud(h: WarHud): void;
   onEvents(e: unknown[]): void;
@@ -520,6 +560,8 @@ describe('the island, mounted', () => {
     await press(host, WAR_COPY.en.menu.continue);
     expect(scenes).toHaveLength(2);
     expect(scenes[1].init.canvas).not.toBe(scenes[0].init.canvas);
+    // Each battle has a seed of its own.
+    expect(runtimes[1].rt.start.mock.calls[0][1]).not.toBe(runtimes[0].rt.start.mock.calls[0][1]);
     expect(host.querySelectorAll('canvas')).toHaveLength(1);
   });
 
@@ -566,23 +608,27 @@ describe('the island, mounted', () => {
     expect(text(host)).toContain(WAR_COPY.en.results.sunset);
   });
 
-  it('a lost context disposes the runtime and shows the fallback with the way back', async () => {
-    const host = await toBattle();
-    await act(async () => scenes[0].init.onLost());
-    await flush();
-    expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
-    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
-    expect(host.querySelectorAll('canvas')).toHaveLength(0);
-    expect(buttonOf(host, WAR_COPY.en.menu.nextDay)).toBeNull();
-    await press(host, WAR_COPY.en.pause.campaign);
-    expect(host.querySelector('li[data-day="10"]')).not.toBeNull();
-  });
+  for (const locale of LOCALES) {
+    it(`U8 ${locale}: a lost context disposes the runtime and shows its own line (not the no-WebGL one) with the way back`, async () => {
+      const c = WAR_COPY[locale];
+      const host = await toBattle(locale);
+      await act(async () => scenes[0].init.onLost());
+      await flush();
+      expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
+      expect(text(host)).toContain(c.lostContext);
+      expect(text(host)).not.toContain(c.noWebgl);
+      expect(host.querySelectorAll('canvas')).toHaveLength(0);
+      expect(buttonOf(host, c.menu.nextDay)).toBeNull();
+      await press(host, c.pause.campaign);
+      expect(host.querySelector('li[data-day="10"]')).not.toBeNull();
+    });
+  }
 
   it('a runtime that throws still frees its scene, once', async () => {
     fx.createWarRuntime = () => { throw new Error('no'); };
     const host = await toBattle();
     expect(scenes[0].dispose).toHaveBeenCalledTimes(1);
-    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+    expect(text(host)).toContain(WAR_COPY.en.lostContext);
   });
 
   it('a scene that throws, or no WebGL at all, shows the fallback copy', async () => {
@@ -1000,14 +1046,17 @@ describe('the island, mounted', () => {
     expect(host.querySelector('li[data-day="1"]')).not.toBeNull();
   });
 
-  it('g1-2 / g2-3: a finger\'s shot is read once; keyup, blur and the pause let go of held keys', async () => {
+  it('g1-2 / g2-3 / a-engine-2: a finger\'s shot is held until the engine reports it, then let go; keyup, blur and the pause let go of held keys', async () => {
     const host = await toBattle();
     sizeField(host);
     await pointer(page.doc.body, 'pointerdown', 'touch');
     const aim = host.querySelector('.bw-touch__aim')!;
     await pointer(aim, 'pointerdown', 'touch', 150, 25);
     await pointer(aim, 'pointerup', 'touch', 150, 25);
+    // A frame with no substep (or one inside the reload) fires nothing in the engine: the lift stays latched.
     expect(frame().fire).toBe(true);
+    expect(frame().fire).toBe(true);
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'shot' }]));
     expect(frame().fire).toBe(false);
     await key('KeyW');
     expect(frame().drive.throttle).toBeGreaterThan(0);
@@ -1072,7 +1121,7 @@ describe('the island, mounted', () => {
     expect(rig.raf.mock.calls.length).toBeGreaterThan(0);
     await act(async () => scenes[0].init.onLost());
     await flush();
-    expect(text(host)).toContain(WAR_COPY.en.noWebgl);
+    expect(text(host)).toContain(WAR_COPY.en.lostContext);
     const rafs = rig.raf.mock.calls.length;
     const reads = rig.getGamepads.mock.calls.length;
     await wait();
@@ -1356,7 +1405,7 @@ describe('the island, mounted', () => {
     // Outside that block (portrait phones, desktops) the stage keeps its height and its 22rem floor, and the hall its full width.
     const outside = CSS.replace(`${LANDSCAPE} {${media}}`, '');
     expect(outside).not.toContain(LANDSCAPE);
-    expect(block(outside, '.bw-stage')).toMatch(/height: min\(calc\(100svh - var\(--nav-h, 59px\) - 2rem\), 48rem\); min-height: 22rem;/);
+    expect(block(outside, '.bw-stage')).toContain(`height: min(calc(100svh - ${NAV} - 2rem), 48rem); min-height: 22rem;`);
     expect(block(outside, '.bw-hall')).toMatch(/width: 100%; aspect-ratio: 16 \/ 9;/);
   });
 
@@ -1369,5 +1418,359 @@ describe('the island, mounted', () => {
     expect(panel).toMatch(/inset: auto 0\.75rem 0\.75rem; width: auto; margin: 0 auto;/);
     // .bw-screen's own width: 100% would, with the two insets, run the box 0.75rem past the stage's right edge.
     expect(block(CSS, '.bw-screen')).toMatch(/max-width: 46rem; width: 100%;/);
+  });
+
+  // ----- final fix "UI" -----
+
+  /** The island's React props on a rendered element: what a click that the disabled attribute did not stop would call. */
+  const propsOf = (el: FakeElement) => (el as unknown as Record<string, { onClick?(): void }>)[Object.keys(el).find((k) => k.startsWith('__reactProps'))!];
+  /** A keydown on the window, with its modifiers and target; returns whether its default was prevented. */
+  const keyDown = (code: string, extra: Record<string, unknown> = {}) => {
+    let prevented = false;
+    act(() => { prevented = page.doc.dispatch(page.win as unknown as FakeElement, 'keydown', { code, key: code, repeat: false, ...extra }).defaultPrevented; });
+    return prevented;
+  };
+
+  it('e-2: a locked day cannot be entered, even by a click that its disabled attribute did not stop', async () => {
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 9, best: {} }));
+    const host = await mount(<BowobharataWar locale="en" />);
+    const locked = host.querySelector('li[data-day="11"] button')!;
+    expect(locked.hasAttribute('disabled')).toBe(true);
+    await act(async () => propsOf(locked).onClick!());
+    await flush();
+    expect(host.querySelector('li[data-day="11"]')).not.toBeNull();
+    expect(text(host)).not.toContain(WAR_COPY.en.dayCards[11].title + WAR_COPY.en.dayCards[11].lines[0]);
+    expect(host.querySelector('.bw-war')!.getAttribute('data-screen')).toBe('campaign');
+    // An open day still goes in.
+    await pressDay(host, 10);
+    expect(host.querySelector('.bw-war')!.getAttribute('data-screen')).toBe('intro');
+  });
+
+  it('e-3: the runtime gets the reduced-motion and phone answers of their own queries, and its onError shows the fallback', async () => {
+    const win = page.win as unknown as { matchMedia(q: string): unknown };
+    const real = win.matchMedia;
+    const answers = (yes: (q: string) => boolean) => (q: string) => ({ matches: yes(q), media: q, addEventListener() {}, removeEventListener() {} });
+    try {
+      win.matchMedia = answers((q) => q === '(prefers-reduced-motion: reduce)');
+      await toBattle();
+      expect(runtimes[0].opts).toMatchObject({ reducedMotion: true, mobile: false });
+      await act(async () => root!.unmount());
+      root = null;
+      installFakes();
+      win.matchMedia = answers((q) => q === '(max-width: 700px), (pointer: coarse)');
+      let host = await toBattle();
+      expect(runtimes[0].opts).toMatchObject({ reducedMotion: false, mobile: true });
+      // The touch mode starts from the coarse pointer alone, not from the phone's query.
+      expect(host.querySelector('.bw-touch')).toBeNull();
+      await act(async () => root!.unmount());
+      root = null;
+      installFakes();
+      win.matchMedia = answers((q) => q === '(pointer: coarse)' || q === '(prefers-reduced-motion: no-preference)');
+      host = await toBattle();
+      expect(runtimes[0].opts).toMatchObject({ reducedMotion: false });
+      expect(host.querySelector('.bw-touch')).not.toBeNull();
+      await act(async () => runtimes[0].opts.onError());
+      await flush();
+      expect(runtimes[0].rt.dispose).toHaveBeenCalledTimes(1);
+      expect(text(host)).toContain(WAR_COPY.en.lostContext);
+      expect(buttonOf(host, WAR_COPY.en.pause.campaign)).not.toBeNull();
+    } finally {
+      win.matchMedia = real;
+    }
+  });
+
+  it('c-island-6: Escape on a key repeat does not toggle the pause; Space and the arrows in play are kept from the page', async () => {
+    const host = await toBattle();
+    expect(keyDown('Escape', { repeat: true })).toBe(true);
+    expect(runtimes[0].rt.pause).not.toHaveBeenCalled();
+    expect(text(host)).not.toContain(WAR_COPY.en.pause.title);
+    for (const k of ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) expect(keyDown(k), k).toBe(true);
+    expect(keyDown('KeyW')).toBe(false);
+  });
+
+  it('c-island-6: a key typed into a text field of the page does not play', async () => {
+    await toBattle();
+    for (const tag of ['input', 'textarea', 'select']) {
+      const field = page.doc.createElement(tag);
+      expect(keyDown('KeyW', { target: field }), tag).toBe(false);
+      expect(keyDown('Space', { target: field }), tag).toBe(false);
+      expect(frame().drive.throttle, tag).toBe(0);
+    }
+    keyDown('KeyW');
+    expect(frame().drive.throttle).toBeGreaterThan(0);
+  });
+
+  it('U9: a key with Meta, Ctrl or Alt neither plays nor is kept from the page; Shift still plays', async () => {
+    const host = await toBattle();
+    for (const mod of ['metaKey', 'ctrlKey', 'altKey']) {
+      expect(keyDown('ArrowLeft', { [mod]: true }), mod).toBe(false);
+      expect(keyDown('KeyA', { [mod]: true }), mod).toBe(false);
+      expect(keyDown('KeyW', { [mod]: true }), mod).toBe(false);
+      expect(frame().drive.throttle, mod).toBe(0);
+      expect(keyDown('Escape', { [mod]: true }), mod).toBe(false);
+      expect(runtimes[0].rt.pause, mod).not.toHaveBeenCalled();
+    }
+    // Nor does it take the player out of the touch mode.
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    for (const mod of ['metaKey', 'ctrlKey', 'altKey']) keyDown('KeyW', { [mod]: true });
+    expect(host.querySelector('.bw-touch')).not.toBeNull();
+    await pointer(page.doc.body, 'pointermove', 'mouse', 1, 1);
+    expect(keyDown('KeyW', { shiftKey: true })).toBe(false);
+    expect(frame().drive.throttle).toBeGreaterThan(0);
+    expect(keyDown('Space', { shiftKey: true })).toBe(true);
+  });
+
+  it('U1: a one-frame mouse press is latched until the shot; a cancelled aim touch fires nothing; no touch controls over a result', async () => {
+    const host = await toBattle();
+    sizeField(host);
+    const field = host.querySelector('.bw-field')!;
+    await act(async () => {
+      page.doc.dispatch(field, 'pointerdown', { pointerType: 'mouse', pointerId: 1, clientX: 150, clientY: 25, button: 0 });
+      page.doc.dispatch(page.win as unknown as FakeElement, 'pointerup', { pointerType: 'mouse', pointerId: 1, button: 0 });
+    });
+    expect(frame().fire).toBe(true);
+    expect(frame().fire).toBe(true);
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'shot' }]));
+    expect(frame().fire).toBe(false);
+    // A finger: a cancel lets go of the aim and fires nothing; the lost capture after a cancel neither.
+    await pointer(page.doc.body, 'pointerdown', 'touch');
+    const aim = host.querySelector('.bw-touch__aim')!;
+    await pointer(aim, 'pointerdown', 'touch', 150, 25);
+    await pointer(aim, 'pointercancel', 'touch', 150, 25);
+    await pointer(aim, 'lostpointercapture', 'touch', 150, 25);
+    expect(frame().fire).toBe(false);
+    // The cancelled finger let go of the aim: another finger takes it, and its lift fires.
+    await act(async () => {
+      page.doc.dispatch(aim, 'pointerdown', { pointerType: 'touch', pointerId: 8, clientX: 150, clientY: 25, button: 0 });
+      page.doc.dispatch(aim, 'pointerup', { pointerType: 'touch', pointerId: 8, clientX: 150, clientY: 25, button: 0 });
+    });
+    expect(frame().fire).toBe(true);
+    // A result: the controls go, and the latch with them.
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    expect(host.querySelector('.bw-touch')).toBeNull();
+    expect(host.querySelector('.bw-results')).not.toBeNull();
+  });
+
+  it('U1: a pending shot is let go by the pause, by a retry, and after the reload when nothing fired it', async () => {
+    const host = await toBattle();
+    const latch = async () => {
+      await act(async () => {
+        page.doc.dispatch(host.querySelector('.bw-field')!, 'pointerdown', { pointerType: 'mouse', pointerId: 1, button: 0 });
+        page.doc.dispatch(page.win as unknown as FakeElement, 'pointerup', { pointerType: 'mouse', pointerId: 1, button: 0 });
+      });
+      expect(frame().fire).toBe(true);
+    };
+    sizeField(host);
+    await latch();
+    await key('Escape');
+    await press(host, WAR_COPY.en.pause.resume);
+    expect(frame().fire).toBe(false);
+    await latch();
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    await press(host, WAR_COPY.en.menu.retry);
+    expect(frame().fire).toBe(false);
+    // 0.45 s of frames with no shot reported: the latch is dropped (frame() is 0.016 s).
+    await latch();
+    for (let i = 0; i < 27; i++) expect(frame().fire, `frame ${i}`).toBe(true);
+    for (let i = 0; i < 3; i++) frame();
+    expect(frame().fire).toBe(false);
+  });
+
+  it('U5: a commit merges with a fresh read of the save, so a newer tab\'s progress and bests are kept', async () => {
+    const host = await toBattle();
+    // Another tab went on to day 17 after this one read the save.
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 17, best: { day10: 900, day14: 800, day17: 700 } }));
+    warState = { ...warState, outcome: 'won', hp: 10, defeated: 1 };
+    const score = scoreOf(warState as WarState);
+    expect(score).toBeLessThan(900);
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'won', score }]));
+    expect(saved()).toEqual({ v: 1, cleared: 17, best: { day10: 900, day14: 800, day17: 700 } });
+    expect(text(host)).toContain(`${WAR_COPY.en.results.best}900`);
+    // A card's Next day as well; and this visit's own progress stays when storage then refuses.
+    await press(host, WAR_COPY.en.menu.continue);
+    store.set(SAVE_KEY, JSON.stringify({ v: 1, cleared: 12, best: { day14: 50 } }));
+    await press(host, WAR_COPY.en.menu.nextDay);
+    expect(saved()).toEqual({ v: 1, cleared: 17, best: { day10: 900, day14: 800, day17: 700 } });
+    stubStorage({ throws: true });
+    await press(host, WAR_COPY.en.menu.nextDay);
+    expect(host.querySelector('.bw-war')!.getAttribute('data-screen')).toBe('card');
+  });
+
+  it('U10: the stage takes the focus without a scroll when a battle starts and when it is retried; the landing stays the one scroll', async () => {
+    const host = await toBattle();
+    const stage = host.querySelector('.bw-stage')!;
+    expect(page.doc.activeElement === stage).toBe(true);
+    expect(stage.focusCalls).toEqual([{ preventScroll: true }]);
+    expect(stage.scrolls).toEqual([LANDING]);
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    expect(page.doc.activeElement === stage).toBe(false);
+    await press(host, WAR_COPY.en.menu.retry);
+    expect(page.doc.activeElement === stage).toBe(true);
+    expect(stage.focusCalls).toEqual([{ preventScroll: true }, { preventScroll: true }]);
+    expect(scrolled()).toEqual([stage]);
+    expect(stage.scrolls).toEqual([LANDING, LANDING]);
+  });
+
+  it('U3: a ResizeObserver on the nav keeps --bw-nav-h, also when the nav grows after the resize; it is let go on unmount', async () => {
+    const observers: { cb: () => void; on: unknown[]; off: boolean }[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      o: { cb: () => void; on: unknown[]; off: boolean };
+      constructor(cb: () => void) { this.o = { cb, on: [], off: false }; observers.push(this.o); }
+      observe(el: unknown) { this.o.on.push(el); }
+      unobserve() {}
+      disconnect() { this.o.off = true; }
+    });
+    const nav = page.doc.createElement('header');
+    nav.setAttribute('class', 'nav');
+    nav.rect = { top: 0, left: 0, width: 390, height: 68.6 };
+    page.doc.body.appendChild(nav);
+    const host = await mount(<BowobharataWar locale="en" />);
+    const war = host.querySelector('.bw-war')!;
+    expect(war.style.getPropertyValue('--bw-nav-h')).toBe('69px');
+    const navObserver = observers.find((o) => o.on.includes(nav));
+    expect(navObserver).toBeDefined();
+    // The rotation: the resize comes first, with the old height; the nav opens its menu after it.
+    nav.rect = { top: 0, left: 0, width: 844, height: 58.6 };
+    act(() => { page.doc.dispatch(page.win as unknown as FakeElement, 'resize'); });
+    expect(war.style.getPropertyValue('--bw-nav-h')).toBe('59px');
+    nav.rect = { top: 0, left: 0, width: 844, height: 104.6 };
+    act(() => navObserver!.cb());
+    expect(war.style.getPropertyValue('--bw-nav-h')).toBe('105px');
+    await act(async () => root!.unmount());
+    root = null;
+    expect(navObserver!.off).toBe(true);
+  });
+
+  // ----- final fix "UI": the stylesheet -----
+
+  const SONG = ':is(.theme-song, .theme-song__toggle, .theme-song__panel)';
+  /** A selector list split at its top-level commas (not those inside :is() or :has()). */
+  const selectors = (list: string) => {
+    const out: string[] = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] === '(') depth++;
+      else if (list[i] === ')') depth--;
+      else if (list[i] === ',' && depth === 0) { out.push(list.slice(from, i).trim()); from = i + 1; }
+    }
+    out.push(list.slice(from).trim());
+    return out;
+  };
+  /** The selectors of every rule that hides the site's song control. */
+  const songHidden = () => [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((m) => /visibility:\s*hidden/.test(m[2]) && /pointer-events:\s*none/.test(m[2]))
+    .flatMap((m) => selectors(m[1]))
+    .filter((x) => x.includes('theme-song'));
+
+  it('U2: the song control is hidden (visibility, never display) while a battle plays or shows its result and during the dice rounds', () => {
+    const sels = songHidden();
+    expect(sels).toContain(`html:has(.bw-war[data-screen='battle'] .bw-stage:not([data-paused])) ${SONG}`);
+    expect(sels).toContain(`html:has(.bw-war[data-screen='prologue'] .bw-prologue[data-phase='rounds']) ${SONG}`);
+    expect(sels).toHaveLength(2);
+    expect(CSS).not.toMatch(/theme-song[^{}]*\{[^}]*display:\s*none/);
+  });
+
+  it('U2: the pause panel, the campaign, the cards, the intro and the exile leave the song control alone', () => {
+    // The pause exemption is the stage's data-paused, which the island sets exactly while the pause panel shows.
+    for (const sel of songHidden()) {
+      expect(sel).not.toMatch(/data-screen='(campaign|card|intro)'/);
+      if (sel.includes('.bw-stage')) expect(sel).toContain(':not([data-paused])');
+      if (sel.includes('.bw-prologue')) expect(sel).toContain("[data-phase='rounds']");
+    }
+    expect(code(ISLAND)).toContain("{...(paused ? { 'data-paused': '' } : {})}");
+  });
+
+  it('U2 mounted: the stage carries data-paused only while the pause panel shows', async () => {
+    const host = await toBattle();
+    const stage = host.querySelector('.bw-stage')!;
+    expect(stage.hasAttribute('data-paused')).toBe(false);
+    await key('Escape');
+    expect(stage.hasAttribute('data-paused')).toBe(true);
+    await key('Escape');
+    expect(stage.hasAttribute('data-paused')).toBe(false);
+    await act(async () => runtimes[0].opts.onEvents([{ type: 'lost', reason: 'fallen' }]));
+    expect(stage.hasAttribute('data-paused')).toBe(false);
+  });
+
+  it('U4 / U11: a panel over the stage is opaque, its buttons stay at its bottom on its own background, and the score has its rule', () => {
+    const panel = block(CSS, '.bw-stage > .bw-screen') ?? '';
+    expect(panel).toMatch(/background: rgb\(11, 16, 32\);/);
+    const bar = block(CSS, '.bw-stage > .bw-screen .bw-actions') ?? '';
+    expect(bar).toMatch(/position: sticky; bottom: 0;/);
+    expect(bar).toMatch(/background: rgb\(11, 16, 32\);/);
+    const score = block(CSS, '.bw-score') ?? '';
+    expect(score).toMatch(/margin: 0;/);
+    expect(block(CSS, '.bw-score dd')).toMatch(/margin: 0;/);
+  });
+
+  /** Every selector a rule names (split on commas), with its body; at-rules' own blocks are walked into. */
+  const rules = (css: string) => [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].map((m) => ({ sels: selectors(m[1]), body: m[2] }));
+  const ruleOf = (css: string, sel: string) => rules(css).filter((r) => r.sels.includes(sel)).map((r) => r.body).join(';');
+  const px = (body: string, prop: string) => Number(body.match(new RegExp(`(^|[;\\s])${prop}:\\s*(\\d+)px`))?.[2] ?? 0);
+
+  it('U6 (1): every animation and transition lasts at least 0.25 s, and none runs forever', () => {
+    expect(CSS).not.toMatch(/infinite/);
+    const decls = [...CSS.matchAll(/(animation|transition)(-duration)?:\s*([^;}]+)/g)];
+    expect(decls.length).toBeGreaterThan(5);
+    for (const d of decls) {
+      if (/^none$/.test(d[3].trim())) continue;
+      const times = [...d[3].matchAll(/(\d*\.?\d+)(ms|s)\b/g)].map((t) => Number(t[1]) / (t[2] === 'ms' ? 1000 : 1));
+      expect(times.length, d[0]).toBeGreaterThan(0);
+      // The first time is the duration (a second one is a delay).
+      expect(times[0], d[0]).toBeGreaterThanOrEqual(0.25);
+    }
+  });
+
+  it('U6 (2, 3): the layers over the field take no pointer; the field, the zones and the touch buttons take every touch', () => {
+    for (const sel of ['.bw-hud', '.bw-reticle', '.bw-touch']) expect(ruleOf(CSS, sel), sel).toMatch(/pointer-events: none;/);
+    for (const sel of ['.bw-field', '.bw-touch__steer', '.bw-touch__aim', '.bw-touch__btn']) expect(ruleOf(CSS, sel), sel).toMatch(/touch-action: none;/);
+  });
+
+  it('U6 (4): the war buttons are at least 44 px both ways, the Pause button 56 px in the touch mode', () => {
+    for (const sel of ['.bw-war .btn', '.bw-pausebtn']) {
+      expect(px(ruleOf(CSS, sel), 'min-width'), sel).toBeGreaterThanOrEqual(44);
+      expect(px(ruleOf(CSS, sel), 'min-height'), sel).toBeGreaterThanOrEqual(44);
+    }
+    const touch = ruleOf(CSS, ".bw-stage[data-input='touch'] .bw-pausebtn");
+    expect(px(touch, 'min-width')).toBeGreaterThanOrEqual(56);
+    expect(px(touch, 'min-height')).toBeGreaterThanOrEqual(56);
+  });
+
+  it('U6 (5): reduced motion drops the fades of the still cards, the panels and the boss\'s open marker', () => {
+    const reduced = block(CSS, '@media (prefers-reduced-motion: reduce)') ?? '';
+    const off = rules(reduced).filter((r) => /animation: none;/.test(r.body)).flatMap((r) => r.sels);
+    for (const sel of ['.bw-still', '.bw-panel', '.bw-hud__open']) expect(off, sel).toContain(sel);
+  });
+
+  it('U6 (6): on a landscape phone the Chakra button stays above the Pause button', () => {
+    const media = block(CSS, LANDSCAPE)!;
+    const chakra = block(media, '.bw-touch__btn--chakra') ?? '';
+    const pause = block(media, '.bw-pausebtn') ?? '';
+    // Chakra from the top (a share of the stage plus px), Pause from the bottom.
+    const top = chakra.match(/top: calc\((\d+)% \+ (\d+)px\);/);
+    expect(top).not.toBeNull();
+    expect(pause).toMatch(/bottom: calc\(16px \+ env\(safe-area-inset-bottom, 0px\)\);/);
+    // On the shortest landscape stage (about 285 px under a two-row nav) Chakra's 56 px end above Pause's top.
+    const stage = 285;
+    const chakraBottom = (Number(top![1]) / 100) * stage + Number(top![2]) + 56;
+    const pauseTop = stage - 16 - 56;
+    expect(chakraBottom).toBeLessThanOrEqual(pauseTop);
+  });
+
+  it('U6: no rule of the war stylesheet colours anything red (no damage flash or blood tint)', () => {
+    const colours = [...CSS.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(([^)]*)\)|\b(red|crimson|darkred|firebrick|maroon|tomato)\b/gi)];
+    for (const m of colours) {
+      expect(m[3], m[0]).toBeUndefined();
+      let r: number, g: number, b: number;
+      if (m[1]) {
+        const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+        [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      } else {
+        [r, g, b] = m[2].split(',').map((v) => Number(v.trim()));
+      }
+      // A red: its red channel well above both others.
+      expect(r > 150 && r > g * 1.8 && r > b * 1.8, m[0]).toBe(false);
+    }
   });
 });
