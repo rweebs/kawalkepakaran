@@ -6,7 +6,7 @@ import { Card, EmptyState, HBars, LineChart, Legend, Sparkline, StackedBars, fmt
 import { useDebounced, useHashState } from './viz/url-state';
 import {
   GROUPS, WATCH_ORIGIN, DEFAULT_FILTERS, filterRows, countByGroup, monthly, cumulative, daily, rowsOnDay, snapshotSeries,
-  latestChange, toCsv, sum, type Row, type Group, type Filters, type Basis, type WatchSnapshot, type Counts,
+  latestChange, firstSeenGap, toCsv, sum, type Row, type Group, type Filters, type Basis, type WatchSnapshot, type Counts,
 } from '../lib/sitemap-watch';
 import SitemapInsights from './SitemapInsights';
 import type { WatchEvent } from '../lib/sitemap-insights';
@@ -23,7 +23,7 @@ const T = {
     other: 'lainnya',
     kTotal: 'URL cocok', kOf: (n: number) => `dari ${n} tercatat`, kChange: 'Perubahan snapshot terakhir',
     kChangeNone: (d: string) => `Snapshot pertama ${d}; perubahan muncul mulai snapshot kedua.`,
-    kChangeVal: (a: number, r: number) => `+${a} baru · −${r} hilang`, kSpan: 'Rentang tanggal di slug', kImg: 'Gambar di sitemap',
+    kChangeVal: (a: number, r: number, n: number) => `+${a} baru · −${r} hilang${n ? ` · ${n} ganti nama` : ''}`, kSpan: 'Rentang tanggal di slug', kImg: 'Gambar di sitemap',
     kSpanNone: 'Tidak ada item bertanggal', kImgSub: 'gambar pada URL yang cocok',
     cSnap: 'Pertumbuhan tercatat (jumlah URL per snapshot)',
     cSnapNote: 'Satu-satunya ukuran pertumbuhan yang sebenarnya: berapa URL yang tercantum di sitemap pada tiap snapshot.',
@@ -39,6 +39,7 @@ const T = {
       lastmod: 'Halaman per hari menurut lastmod. Lonjakan besar biasanya pembangunan ulang massal, bukan halaman baru.',
       firstSeen: 'URL yang tercantum di sitemap untuk pertama kali pada snapshot hari itu. Snapshot pertama adalah titik awal, jadi tidak dihitung.',
     },
+    gapNote: (from: string, to: string, days: number) => `Dua snapshot terakhir (${from} dan ${to}) berjarak ${days} hari: URL yang baru tercatat di snapshot terakhir bisa muncul kapan saja di antaranya.`,
     dailyPick: 'Tekan sebuah batang untuk melihat posting hari itu.', dailyOn: (d: string, n: number) => `${d}: ${n} posting`,
     dailyNone: 'Tidak ada perubahan pada hari ini.', dailyEmpty: 'Belum ada perubahan untuk tampilan ini.', view: 'Tampilan',
     empty: 'Tidak ada data untuk saringan ini.', emptyNone: 'Belum ada data.', clear: 'Hapus saringan', spark: 'Item per bulan menurut tanggal di slug, 12 bulan terakhir', items: 'item', urls: 'URL', total: 'Total',
@@ -55,7 +56,7 @@ const T = {
     other: 'other',
     kTotal: 'Matching URLs', kOf: (n: number) => `of ${n} recorded`, kChange: 'Change at last snapshot',
     kChangeNone: (d: string) => `First snapshot ${d}; changes appear from the second snapshot.`,
-    kChangeVal: (a: number, r: number) => `+${a} new · −${r} gone`, kSpan: 'Slug date range', kImg: 'Images in sitemap',
+    kChangeVal: (a: number, r: number, n: number) => `+${a} new · −${r} gone${n ? ` · ${n} renamed` : ''}`, kSpan: 'Slug date range', kImg: 'Images in sitemap',
     kSpanNone: 'No dated items', kImgSub: 'images on matching URLs',
     cSnap: 'Recorded growth (URLs per snapshot)',
     cSnapNote: 'The only true growth measure: how many URLs the sitemap listed at each snapshot.',
@@ -71,6 +72,7 @@ const T = {
       lastmod: 'Pages per day by lastmod. Large spikes are usually bulk rebuilds, not new pages.',
       firstSeen: 'URLs a snapshot listed for the first time that day. The first snapshot is the baseline, so it is not counted.',
     },
+    gapNote: (from: string, to: string, days: number) => `The two newest snapshots (${from} and ${to}) are ${days} days apart: URLs first listed at the newest one could have appeared on any day in between.`,
     dailyPick: 'Press a bar to see that day\'s posts.', dailyOn: (d: string, n: number) => `${d}: ${n} posts`,
     dailyNone: 'No changes on this day.', dailyEmpty: 'No changes yet for this view.', view: 'View',
     empty: 'No data for this filter.', emptyNone: 'No data yet.', clear: 'Clear filters', spark: 'Items per month by slug date, last 12 months', items: 'items', urls: 'URLs', total: 'Total',
@@ -89,6 +91,11 @@ const seriesFill = (g: Group) => `viz-fill--${g}`;
 const seriesStroke = (g: Group) => `viz-stroke--${g}`;
 
 // ---------- the dashboard ----------
+/** The change tile's text: new, gone and renamed URLs at the newest snapshot. */
+export const changeText = (locale: Locale, c: { added: number; removed: number; renamed: number }): string => T[locale].kChangeVal(c.added, c.removed, c.renamed);
+/** The sentence under the first-seen chart when the newest two snapshots are far apart. */
+export const gapText = (locale: Locale, g: { from: string; to: string; days: number }): string => T[locale].gapNote(fmtDay(g.from, locale), fmtDay(g.to, locale), g.days);
+
 type SortKey = 'path' | 'section' | 'idDate' | 'lastmod' | 'firstSeen' | 'images';
 
 export interface DashboardProps {
@@ -138,6 +145,7 @@ export default function SitemapDashboard({ rows, snapshots, locale = 'id', event
     .filter((r) => dayMode !== 'firstSeen' || r.firstSeen !== snapshots[0]?.date);
   const snaps = useMemo(() => snapshotSeries(snapshots, f.groups), [snapshots, f.groups]);
   const change = useMemo(() => latestChange(shown, snapshots), [shown, snapshots]);
+  const gap = useMemo(() => firstSeenGap(snapshots), [snapshots]);
   const dated = useMemo(() => shown.map((r) => r.idDate).filter((d): d is string => !!d).sort(), [shown]);
   const images = shown.reduce((n, r) => n + r.images, 0);
 
@@ -234,7 +242,7 @@ export default function SitemapDashboard({ rows, snapshots, locale = 'id', event
       <div className="viz-tiles" aria-live="polite">
         <div className="viz-tile"><p className="viz-tile__k">{t.kTotal}</p><p className="viz-tile__v">{fmtN(shown.length, locale)}</p><p className="viz-tile__s">{t.kOf(rows.length)}</p><Sparkline values={spark} label={t.spark} /></div>
         <div className="viz-tile"><p className="viz-tile__k">{t.kChange}</p>
-          {change ? <p className="viz-tile__v viz-tile__v--sm">{t.kChangeVal(change.added, change.removed)}</p> : <p className="viz-tile__s">{t.kChangeNone(fmtDay(latest, locale))}</p>}
+          {change ? <p className="viz-tile__v viz-tile__v--sm">{changeText(locale, change)}</p> : <p className="viz-tile__s">{t.kChangeNone(fmtDay(latest, locale))}</p>}
         </div>
         <div className="viz-tile"><p className="viz-tile__k">{t.kSpan}</p>
           {dated.length ? <p className="viz-tile__v viz-tile__v--sm">{fmtDay(dated[0], locale)} – {fmtDay(dated.at(-1)!, locale)}</p> : <p className="viz-tile__s">{t.kSpanNone}</p>}
@@ -272,7 +280,7 @@ export default function SitemapDashboard({ rows, snapshots, locale = 'id', event
           {shown.length ? <HBars locale={locale} unit={t.urls} labelWidth={110}
             rows={[...f.groups].sort((a, b) => counts[b] - counts[a]).map((g) => ({ key: g, label: groupLabel(g, locale), n: counts[g], cls: seriesFill(g), sub: pct(counts[g]) }))} /> : empty}
         </Card>
-        <Card title={t.cDaily} note={t.dailyNote[dayMode]} wide locale={locale}>
+        <Card title={t.cDaily} note={dayMode === 'firstSeen' && gap ? `${t.dailyNote.firstSeen} ${gapText(locale, gap)}` : t.dailyNote[dayMode]} wide locale={locale}>
           <div className="viz-seg" role="group" aria-label={t.view}>
             {(Object.keys(t.dailyMode) as Basis[]).map((m) => (
               <button key={m} type="button" className="viz-chip" aria-pressed={dayMode === m} onClick={() => { setDayMode(m); setPickedDay(null); }}>{t.dailyMode[m]}</button>

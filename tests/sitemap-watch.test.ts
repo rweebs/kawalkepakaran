@@ -10,6 +10,10 @@ import {
   toRows, idDateOf, jakartaDayOf, groupOf, filterRows, monthly, cumulative, daily, rowsOnDay, snapshotSeries, latestChange, toCsv,
   countByGroup, DEFAULT_FILTERS, snapshotAgeDays, listedPaths, firstSeenGap, type WatchStore,
 } from '../src/lib/sitemap-watch';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import SitemapDashboard, { changeText, gapText } from '../src/components/SitemapDashboard';
+import { fmtDay } from '../src/components/viz/charts';
 import { NAV } from '../src/lib/site';
 import { ROUTES } from '../src/i18n';
 
@@ -337,6 +341,30 @@ describe('renamed pages in the store readers', () => {
       expect(c).toContain('listedPaths(');
       expect(c).not.toMatch(/Object\.keys\((site|watch)\.urls\)/);
     }
+  });
+});
+
+describe('dashboard text for renames and snapshot gaps', () => {
+  it('writes the change tile with the renamed count, in both languages', () => {
+    expect(changeText('id', { added: 702, removed: 10, renamed: 61 })).toBe('+702 baru · −10 hilang · 61 ganti nama');
+    expect(changeText('en', { added: 702, removed: 10, renamed: 61 })).toBe('+702 new · −10 gone · 61 renamed');
+    expect(changeText('id', { added: 3, removed: 0, renamed: 0 })).toBe('+3 baru · −0 hilang');
+  });
+  it('says how far apart the two newest snapshots are, with both dates', () => {
+    const g = { from: '2026-11-13', to: '2026-12-05', days: 22 };
+    expect(gapText('id', g)).toContain('22 hari');
+    expect(gapText('id', g)).toContain(fmtDay('2026-11-13', 'id'));
+    expect(gapText('id', g)).toContain(fmtDay('2026-12-05', 'id'));
+    expect(gapText('en', g)).toContain('22 days');
+  });
+  it('renders the renamed count in the change tile', () => {
+    const html = renderToString(createElement(SitemapDashboard, { rows: toRows(RENAMED), snapshots: RENAMED.snapshots, locale: 'id' }));
+    expect(html).toContain('+1 baru · −1 hilang · 1 ganti nama');
+  });
+  it('shows the gap note under the first-seen chart', () => {
+    const c = readFileSync('src/components/SitemapDashboard.tsx', 'utf8');
+    expect(c).toContain('firstSeenGap(snapshots)');
+    expect(c).toContain('gapText(');
   });
 });
 
