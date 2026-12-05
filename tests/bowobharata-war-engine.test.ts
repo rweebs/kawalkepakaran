@@ -638,6 +638,23 @@ describe('pushOut: a wave spot that falls near the chariot is moved WAVE_CLEAR o
     expect(pushOut({ x: 80, z: -10 }, { x: 80, z: -10 })).toEqual({ x: 110, z: -10 });
   });
 
+  it('a spot WAVE_CLEAR away that lies inside the box is kept, not swapped for a corner by rounding (the last re-review)', () => {
+    // Without a tolerance a spot built exactly 30 m away tests as 29.999999999999996 in about a third of the pushes and goes to the far corner.
+    let checked = 0;
+    for (let mx = 66; mx <= 114; mx += 3) for (let mz = -60; mz <= 40; mz += 5) for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8 + 0.1;
+      const m = { x: mx, z: mz };
+      const p = { x: mx + 4 * Math.cos(a), z: mz + 4 * Math.sin(a) };
+      const want = { x: mx + WAVE_CLEAR * Math.cos(a), z: mz + WAVE_CLEAR * Math.sin(a) };
+      if (!inBox(want)) continue;
+      const out = pushOut(p, m);
+      expect(out.x, `${mx},${mz},${k}`).toBeCloseTo(want.x, 9);
+      expect(out.z, `${mx},${mz},${k}`).toBeCloseTo(want.z, 9);
+      checked++;
+    }
+    expect(checked, 'the sweep reaches a good number of in-box pushes').toBeGreaterThan(300);
+  });
+
   it('a push that would leave the box and fall short of WAVE_CLEAR goes to the box corner farthest from the chariot', () => {
     // The chariot near a corner, the spot between it and that corner: the push runs out of the box.
     expect(pushOut({ x: 118, z: 48 }, { x: 115, z: 45 })).toEqual({ x: 60, z: -70 });

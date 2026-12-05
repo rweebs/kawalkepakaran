@@ -315,7 +315,8 @@ export function pushOut(p: { x: number; z: number }, m: { x: number; z: number }
     z: Math.min(WAVE_FROM.z1, Math.max(WAVE_FROM.z0, z)),
   });
   const out = keep(m.x + ux * WAVE_CLEAR, m.z + uz * WAVE_CLEAR);
-  if (Math.hypot(out.x - m.x, out.z - m.z) >= WAVE_CLEAR) return out;
+  // Rounding can leave a spot built exactly WAVE_CLEAR away a hair short of it (29.999999999999996): the tolerance keeps it.
+  if (Math.hypot(out.x - m.x, out.z - m.z) >= WAVE_CLEAR - EPS) return out;
   // The box's half-diagonal is over 67 m, so its farthest corner is always clear.
   return { x: m.x < (WAVE_FROM.x0 + WAVE_FROM.x1) / 2 ? WAVE_FROM.x1 : WAVE_FROM.x0, z: m.z < (WAVE_FROM.z0 + WAVE_FROM.z1) / 2 ? WAVE_FROM.z1 : WAVE_FROM.z0 };
 }
