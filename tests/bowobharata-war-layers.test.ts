@@ -24,6 +24,7 @@ import { GANDIVA_CAP, TELEGRAPH, createArrows } from '../src/lib/bowobharata-war
 import { WHEEL_SINK, createBosses } from '../src/lib/bowobharata-war/world/bosses3d';
 import { FAN, RING, RING_TURN, createUltimates } from '../src/lib/bowobharata-war/world/ultimates3d';
 import { elephantGeometry } from '../src/lib/bowobharata/scene/creatures';
+import { WAR_DECK_ROUGHNESS, createChariot } from '../src/lib/bowobharata/scene/chariot';
 import { bannedIn } from './bowobharata-war-banned';
 
 // Every Matrix4 and Vector3 made through three's module is counted: a frame of a layer must make none.
@@ -1535,5 +1536,30 @@ describe('the war’s three allow-list', () => {
     expect(stray).toEqual([]);
     expect([...used].filter((s) => !WAR_JSM.has(s))).toEqual([]);
     expect([...WAR_JSM].filter((s) => !used.has(s))).toEqual([]);
+  });
+});
+
+describe('the war chariot’s deck plate', () => {
+  /** The gold plate on the deck of a chariot made as the scene makes it. */
+  function plateOf(opts: { drivable?: boolean; war?: boolean }): THREE.Mesh {
+    const ctx = createContext(gameQuality(qualityFor(false, 1)), new THREE.PerspectiveCamera(), createDetail(8));
+    return named<THREE.Mesh>(createChariot(ctx, opts).object, 'deck-plate');
+  }
+  const std = (m: THREE.Mesh) => m.material as THREE.MeshStandardMaterial;
+
+  it('is the hammered gold made rough (0.7) on its own material in the war, so the fill light’s mirror angle does not glint it into noise', () => {
+    const war = plateOf({ drivable: true, war: true });
+    const rail = (war.parent!.children as THREE.Mesh[]).find((o) => o !== war && o.isMesh && std(o).metalness === std(war).metalness && std(o).color.equals(std(war).color))!;
+    expect(WAR_DECK_ROUGHNESS).toBe(0.7);
+    expect(std(war).roughness).toBe(0.7);
+    // Its own material: the rails, shield and wheels keep the gold's 0.28, its colour, metal and hammered normal map are the gold's.
+    expect(std(war)).not.toBe(std(rail));
+    expect(std(rail).roughness).toBe(0.28);
+    expect([std(war).color.getHex(), std(war).metalness, std(war).normalMap]).toEqual([std(rail).color.getHex(), std(rail).metalness, std(rail).normalMap]);
+    expect(std(war).normalMap).not.toBeNull();
+  });
+
+  it('is unchanged on the case game’s chariot and the page’s: the shared gold at 0.28', () => {
+    for (const opts of [{ drivable: true }, {}]) expect(std(plateOf(opts)).roughness, JSON.stringify(opts)).toBe(0.28);
   });
 });

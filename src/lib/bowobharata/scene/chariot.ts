@@ -82,6 +82,11 @@ const AIM_MAX = 1.75;
 const AIM_RATE = 6;
 // The wheels stand this far either side of the centre line (m), so in a turn the outer one rolls |yawRate| × WHEEL_Z m/s faster.
 const WHEEL_Z = 1.08;
+// The war's deck plate keeps the hammered gold but at this roughness. The war's chase camera looks down on the deck, and on the
+// headings that face the scene's bluish fill light (and on many more on the pavilion mound, whose slopes tilt the deck) the
+// plate sits at that light's mirror angle: at the gold's own 0.28 each hammered dent glints, and the deck reads as grey-white
+// noise. At 0.7 the glints spread into a dim sheen and the deck keeps its orange-brown. The rails, shield and wheels keep 0.28.
+export const WAR_DECK_ROUGHNESS = 0.7;
 // Seconds per stride of the horse model's Walk and Gallop clips: the procedural legs keep time with the real ones.
 const WALK_STRIDE = 1.167;
 const GALLOP_STRIDE = 0.583;
@@ -362,7 +367,14 @@ export function createChariot(ctx: SceneContext, opts: { drivable?: boolean; war
   // Car: platform, gold rails and a front shield, the axle and two great wheels.
   const deck = 1.3;
   root.add(mesh(new THREE.BoxGeometry(2.2, 0.3, 1.6), M.wood, 0, deck - 0.15, 0));
-  root.add(mesh(new THREE.BoxGeometry(2.24, 0.06, 1.64), M.gold, 0, deck, 0));
+  let plateGold = M.gold;
+  if (war) {
+    plateGold = M.gold.clone();
+    plateGold.roughness = WAR_DECK_ROUGHNESS;
+  }
+  const plate = mesh(new THREE.BoxGeometry(2.24, 0.06, 1.64), plateGold, 0, deck, 0);
+  plate.name = 'deck-plate';
+  root.add(plate);
   for (const z of [-0.8, 0.8]) root.add(mesh(new THREE.BoxGeometry(2.2, 0.06, 0.06), M.gold, 0, deck + 0.55, z));
   root.add(mesh(new THREE.BoxGeometry(0.08, 0.7, 1.6), M.gold, 1.08, deck + 0.3, 0));
   root.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.3, 8).rotateX(Math.PI / 2), M.wood, -0.2, 0.92, 0));
