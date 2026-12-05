@@ -1,9 +1,12 @@
-// The ultimates' light in the scene: the Brahmastra's fan over its arc and the Chakra's ring round the chariot, and while the
+// The ultimates' light in the scene: the Brahmastra's fan ahead of the chariot and the Chakra's ring round it, and while the
 // Chakra winds up a glow of the layer's own beside Krishna's prabha. Each one's opacity is its light in the engine's state
 // (eased over at least 0.6 s) shaped by `shapeLight`: held well under 1 and slow off dark, so the additive light neither
 // saturates under the tone mapping nor leaps to half its brightness in the first frames. The fan's own colours fall to black
-// at its far edge and sides, so it reads as light and what it clears shows through it. The ring turns slowly. The prabha's
-// own materials are never written: the chariot's update rewrites them after the frame listeners run.
+// at its point, its far edge and its sides, so it reads as light and what it clears shows through it. The fan keeps the yaw
+// it was fired along and its point stays on the chariot: left where it fired, a chariot that drives on (on touch it always
+// does) carries the camera inside the wedge within half a second, and the sheet seen from above washes the lower half of
+// the frame whatever its colours are. The ring turns slowly. The prabha's own materials are never written: the chariot's
+// update rewrites them after the frame listeners run.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { groundHeight } from '../../bowobharata/stage-math';
@@ -15,7 +18,7 @@ import type { SceneGame, WarLayer } from './types';
 
 /** How fast the Chakra's ring turns (rev/s): well under the 0.5 rev/s it may never pass. */
 export const RING_TURN = 0.25;
-/** The fan rises from `lift` m over the ground where the Brahmastra fired to `rise` m more at its far edge. */
+/** The fan rises from `lift` m over the ground under the chariot to `rise` m more at its far edge. */
 export const FAN = { lift: 1.2, rise: 6, inner: 0.6, color: '#ffd98a' } as const;
 /**
  * The ring: a tube round the chariot `lift` m over the ground, with `teeth` points `tooth` m long outward so its turn shows.
@@ -41,8 +44,9 @@ const MAX_STEP = 0.1;
 
 /**
  * A fan along +x with its point at the origin: the Brahmastra's arc (WAR's arcDeg and range), sloping up as it widens. Its
- * vertex colours are its brightness: full near its point in the middle of the arc, falling smoothly to black at the far
- * edge and at both sides (additive, so black adds no light and no sort is needed).
+ * vertex colours are its brightness: full in its middle row in the middle of the arc, falling smoothly to black at its
+ * point (where the chariot stands), at the far edge and at both sides (additive, so black adds no light and no sort is
+ * needed).
  */
 function fanGeo(): THREE.BufferGeometry {
   const arc = (WAR.brahmastra.arcDeg * Math.PI) / 180;
@@ -56,7 +60,7 @@ function fanGeo(): THREE.BufferGeometry {
     const col = i % (FAN_COLS + 1);
     const near = row / FAN_ROWS;
     const across = Math.sin((Math.PI * col) / FAN_COLS);
-    const v = near * near * across;
+    const v = Math.sin(Math.PI * near) * across;
     rgb[i * 3] = rgb[i * 3 + 1] = rgb[i * 3 + 2] = v;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(rgb, 3));
@@ -118,7 +122,7 @@ export function createUltimates(game: SceneGame): WarLayer {
       const b = s.brahmastra;
       fanMat.opacity = shapeLight(b.light);
       fan.visible = b.light > 0;
-      fan.position.set(b.x, groundHeight(b.x, b.z) + FAN.lift, b.z);
+      fan.position.set(s.car.x, groundHeight(s.car.x, s.car.z) + FAN.lift, s.car.z);
       fan.rotation.y = b.yaw;
 
       const c = s.chakra;

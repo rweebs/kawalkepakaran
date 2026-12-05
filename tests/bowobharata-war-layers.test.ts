@@ -333,6 +333,32 @@ describe('units3d', () => {
     layer.dispose();
   });
 
+  it('a held unit at its anchor that engages punches, and the post is a 0.05 m radius: 0.04 m off stands, 0.06 m and 0.1 m off run', async () => {
+    const { game, models } = fakeGame();
+    const layer = createUnits(game, false);
+    baked.kit = fakeKit();
+    models.resolve(FAKE_MODELS);
+    await settle();
+    const post = (id: number, x: number, dx: number, dz: number, more: Partial<Unit> = {}) => unit(id, 'foot', x + dx, -10 + dz, { hold: { x, z: -10 }, ...more });
+    const units = [
+      // Exactly on its anchor and in reach of the chariot: the engage wins over the post.
+      post(1, 82, 0, 0, { state: 'engage' }),
+      post(2, 84, 0, 0),
+      post(3, 86, 0.04, 0),
+      post(4, 88, 0.06, 0),
+      post(5, 90, 0.1, 0),
+      // The radius is a distance, not a per-axis bound: 0.04 m along each axis is 0.057 m off.
+      post(6, 92, 0.04, -0.04),
+      post(7, 94, 0, -0.04),
+      post(8, 96, 0, 0.06),
+      post(9, 98, 0.04, 0, { state: 'engage' }),
+    ];
+    layer.sync(withUnits(units), 0);
+    const clip = named<THREE.InstancedMesh>(game.root, 'units-foot').geometry.getAttribute('aClip');
+    expect(units.map((_, k) => clip.getX(k))).toEqual([CLIP.punch, CLIP.idle, CLIP.idle, CLIP.run, CLIP.run, CLIP.run, CLIP.idle, CLIP.run, CLIP.punch]);
+    layer.dispose();
+  });
+
   it('keeps the procedural soldier when there are no models, and makes nothing when disposed before they arrive', async () => {
     const none = fakeGame();
     createUnits(none.game, false);
@@ -1324,7 +1350,7 @@ describe('ultimates3d', () => {
     }
   });
 
-  it('spreads the Brahmastra’s fan from where it fired toward its yaw, and rings the chariot’s middle at radius 22', () => {
+  it('spreads the Brahmastra’s fan from the chariot toward the yaw it fired along, and rings the chariot’s middle at radius 22', () => {
     const { game } = fakeGame();
     const layer = createUltimates(game);
     const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
@@ -1333,8 +1359,10 @@ describe('ultimates3d', () => {
     // The car placed so its hull's middle is on the pavilion too.
     s.car = { ...s.car, x: PAVILION.x - Math.cos(2.1) * HULL.offsets[1], z: PAVILION.z + Math.sin(2.1) * HULL.offsets[1], yaw: 2.1 };
     layer.sync(s, 0);
-    expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(PAVILION.x, 6), expect.closeTo(PAVILION.z, 6)]);
-    expect(fan.position.y).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z) + FAN.lift, 6);
+    // The fan's point is on the chariot, not where the Brahmastra fired (the pavilion here, 3.7 m from the car).
+    expect(Math.hypot(s.car.x - PAVILION.x, s.car.z - PAVILION.z)).toBeGreaterThan(1);
+    expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(s.car.x, 6), expect.closeTo(s.car.z, 6)]);
+    expect(fan.position.y).toBeCloseTo(groundHeight(s.car.x, s.car.z) + FAN.lift, 6);
     expect(ring.position.y).toBeCloseTo(groundHeight(PAVILION.x, PAVILION.z) + RING.lift, 6);
     // The fan's middle lies along the yaw: the far middle of its box, turned by the mesh, is ahead.
     fan.geometry.computeBoundingBox();
@@ -1346,6 +1374,13 @@ describe('ultimates3d', () => {
     const ahead = new THREE.Vector3(1, 0, 0).applyQuaternion(world(fan).turn);
     const f = forward(0.9);
     expect(Math.hypot(ahead.x - f.x, ahead.y, ahead.z - f.z)).toBeLessThan(1e-6);
+    // The chariot drives on and turns while the light is up: the fan's point goes with it, its yaw stays the fired one.
+    const on = { ...s, car: { ...s.car, x: s.car.x + 12, z: s.car.z - 5, yaw: 0.2 } };
+    layer.sync(on, 0.75);
+    expect([fan.position.x, fan.position.z]).toEqual([expect.closeTo(on.car.x, 6), expect.closeTo(on.car.z, 6)]);
+    expect(fan.position.y).toBeCloseTo(groundHeight(on.car.x, on.car.z) + FAN.lift, 6);
+    expect(fan.rotation.y).toBe(0.9);
+    layer.sync(s, 0.75);
     // The ring: round the hull's middle, at the Chakra's radius.
     expect([ring.position.x, ring.position.z]).toEqual([expect.closeTo(PAVILION.x, 6), expect.closeTo(PAVILION.z, 6)]);
     // From the ring's own vertices: the torus's inner edge is the radius less its tube, the teeth's tips the radius plus a tooth.
@@ -1364,7 +1399,7 @@ describe('ultimates3d', () => {
     expect(rb.max.y - rb.min.y).toBeLessThan(1);
   });
 
-  it('the fan’s own colours are its light: brightest near its point in the middle, black at its far edge and both sides', () => {
+  it('the fan’s own colours are its light: brightest in its middle row, black at its point, its far edge and both sides', () => {
     const { game } = fakeGame();
     createUltimates(game);
     const fan = named<THREE.Mesh>(game.root, 'brahmastra-light');
@@ -1374,8 +1409,10 @@ describe('ultimates3d', () => {
     expect(col?.count).toBe(p.count);
     const half = (WAR.brahmastra.arcDeg / 2) * (Math.PI / 180);
     let far = 0;
+    let point = 0;
     let sides = 0;
-    let lit = 0;
+    // The brightness along the middle of the arc, keyed by the distance from the point (m, rounded to 0.1).
+    const middle = new Map<number, number>();
     for (let i = 0; i < p.count; i++) {
       const [r, g, b] = [col.getX(i), col.getY(i), col.getZ(i)];
       expect(r, `vertex ${i} grey`).toBe(g);
@@ -1388,21 +1425,32 @@ describe('ultimates3d', () => {
         far++;
         expect(r, `far vertex ${i}`).toBeLessThan(1e-6);
       }
+      // The point end: where the chariot stands, and what a camera that has caught the fan up looks through.
+      if (Math.abs(dist - FAN.inner) < 1e-3) {
+        point++;
+        expect(r, `point vertex ${i}`).toBeLessThan(1e-6);
+      }
       if (Math.abs(angle - half) < 1e-4) {
         sides++;
         expect(r, `side vertex ${i}`).toBeLessThan(1e-6);
       }
-      if (r > 0.5) lit++;
+      if (Math.abs(p.getZ(i)) < 1e-3) middle.set(Math.round(dist * 10) / 10, r);
     }
     expect(far).toBeGreaterThan(20);
+    expect(point).toBeGreaterThan(20);
     expect(sides).toBeGreaterThan(4);
-    expect(lit).toBeGreaterThan(0);
-    // The middle of the arc near its point is the brightest of all.
+    // Seven rows from the point to the far edge: a half sine, its top in the fourth, halfway out.
+    const rows = [...middle.entries()].sort((x, y) => x[0] - y[0]);
+    const mid = (FAN.inner + WAR.brahmastra.range) / 2;
+    expect(rows.map(([d]) => d)).toEqual([0, 1, 2, 3, 4, 5, 6].map((k) => Math.round((FAN.inner + ((WAR.brahmastra.range - FAN.inner) * k) / 6) * 10) / 10));
+    const want = [0, 0.5, Math.sqrt(3) / 2, 1, Math.sqrt(3) / 2, 0.5, 0];
+    rows.forEach(([d, v], k) => expect(v, `row at ${d} m`).toBeCloseTo(want[k], 6));
+    // The brightest vertex of all is that middle row's, in the middle of the arc.
     let best = -1;
     let bestAt = -1;
     for (let i = 0; i < p.count; i++) if (col.getX(i) > best) { best = col.getX(i); bestAt = i; }
     expect(best).toBeCloseTo(1, 6);
-    expect(Math.hypot(p.getX(bestAt), p.getZ(bestAt))).toBeCloseTo(FAN.inner, 3);
+    expect(Math.hypot(p.getX(bestAt), p.getZ(bestAt))).toBeCloseTo(mid, 3);
     expect(Math.abs(p.getZ(bestAt))).toBeLessThan(1e-3);
   });
 

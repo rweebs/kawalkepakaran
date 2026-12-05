@@ -881,6 +881,35 @@ describe('createWarRuntime: the order, the lifecycle and the scene (fix round 1)
     expect(fan.material.opacity).toBe(0);
   });
 
+  it('fired from a chariot that drives on, the fan’s point stays on the chariot and its yaw stays the fired one', () => {
+    let press = false;
+    const h = harness({ input: () => () => ({ ...IDLE, drive: { ...NO_INPUT, throttle: 1 }, brahmastra: press }) });
+    h.rt.start('day10', 1);
+    h.frames(120);
+    h.rt.state()!.brahmastra.charge = WAR.brahmastra.full;
+    press = true;
+    h.frame();
+    press = false;
+    const fired = { ...h.rt.state()!.brahmastra };
+    expect(fired.used).toBe(true);
+    const fan = h.game.root.getObjectByName('brahmastra-light') as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    let lit = 0;
+    for (let k = 0; k < 120; k++) {
+      h.frame();
+      const s = h.rt.state()!;
+      if (!fan.visible) continue;
+      lit++;
+      expect(fan.position.x).toBeCloseTo(s.car.x, 9);
+      expect(fan.position.z).toBeCloseTo(s.car.z, 9);
+      expect(fan.rotation.y).toBe(fired.yaw);
+    }
+    expect(lit).toBeGreaterThanOrEqual(0.6 * 2 * 60);
+    // It did drive on: by the end of the light the chariot is well inside where the fan would lie had it stayed.
+    const s = h.rt.state()!;
+    expect(Math.hypot(s.car.x - fired.x, s.car.z - fired.z)).toBeGreaterThan(10);
+    expect({ x: s.brahmastra.x, z: s.brahmastra.z }).toEqual({ x: fired.x, z: fired.z });
+  });
+
   it('places the chariot rig from the state and sets its motion', () => {
     const h = harness({ input: () => () => ({ ...IDLE, drive: { ...NO_INPUT, throttle: 1 } }) });
     h.rt.start('day10', 1);
