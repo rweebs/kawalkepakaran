@@ -18,6 +18,7 @@ const credits = locale === 'en' ? CREDITS_EN : CREDITS;
 <BaseLayout title={W.title} description={W.description} path={path} locale={locale} jsonLd={ld} author={SITE.name} fiction={W.fictionNote} breadcrumbs={[{ name: W.title, path }]}>
   <div class="container pad-block">
     <h1>{W.title}</h1>
+    <p class="lead">{W.description}</p>
     <BowobharataWar client:only="react" locale={locale}>
       <p slot="fallback">{W.noscript}</p>
     </BowobharataWar>

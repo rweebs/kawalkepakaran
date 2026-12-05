@@ -122,6 +122,17 @@ describe('the war pages (source)', () => {
     expect(id).toContain("const W = WAR_COPY[locale];");
   });
 
+  it('says what the game is in one lead paragraph, under the h1 and before the island, outside it', () => {
+    expect(count(id, />\{W\.description\}</g)).toBe(1);
+    expect(id).toContain('<h1>{W.title}</h1>\n    <p class="lead">{W.description}</p>\n    <BowobharataWar client:only="react"');
+    const lead = id.indexOf('<p class="lead">');
+    expect(lead).toBeGreaterThan(id.indexOf('</h1>'));
+    expect(lead).toBeLessThan(id.indexOf('<BowobharataWar'));
+    const island = id.slice(id.indexOf('<BowobharataWar'), id.indexOf('</BowobharataWar>'));
+    expect(island).not.toContain('W.description');
+    expect(count(en, /<p/g)).toBe(0);
+  });
+
   it('mounts the island client:only with its noscript fallback', () => {
     expect(id).toMatch(/<BowobharataWar client:only="react" locale=\{locale\}>\s*<p slot="fallback">\{W\.noscript\}<\/p>\s*<\/BowobharataWar>/);
   });

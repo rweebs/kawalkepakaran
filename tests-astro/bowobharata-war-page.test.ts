@@ -12,6 +12,8 @@ import { UI } from '../src/i18n/ui';
 import { SITE } from '../src/lib/site';
 import { WAR_COPY } from '../src/lib/bowobharata-war/copy';
 import { CREDITS, CREDITS_EN, MODELS } from '../src/lib/bowobharata/model-credits';
+import { siteOg } from '../src/lib/og';
+import { bannedIn } from '../tests/bowobharata-war-banned';
 
 /** Text as Astro escapes it into the page. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -63,6 +65,33 @@ function jsonLdProblems(v: unknown, at = '$'): string[] {
   }
   return [];
 }
+
+/** The page's head, from <html> to </head>. */
+const headOf = (html: string) => html.slice(0, html.indexOf('</head>'));
+/** The content of each meta tag with the given property or name. */
+const metaOf = (html: string, key: string) =>
+  [...html.matchAll(/<meta\s+(?:property|name)="([^"]+)"\s+content="([^"]*)"/g)].filter((m) => m[1] === key).map((m) => m[2]);
+/** A way into the case written anywhere in a head: its slug, its OG card, or a path into the case, the archive or Monitor
+ * (the two war pages aside). */
+const caseInHead = (head: string) => [
+  ...(head.match(/abil-sudarman|\/og\/kasus-|kasus-\d{3}/gi) ?? []),
+  ...[...head.matchAll(/(?:href|content)="(?:https?:\/\/[^/"]+)?(\/[^"]*)"/g)]
+    .map((m) => m[1].replace(/[?#].*$/, ''))
+    .filter((p) => FORBIDDEN_PATH.test(p) && !WAR_PATHS.has(p)),
+];
+
+describe('the head checks read what they are meant to', () => {
+  it('the case check names a case slug, OG card and path, and lets the war pages and the site card through', () => {
+    expect(caseInHead('<meta property="og:image" content="https://kawalkepakaran.org/og/kasus-001-id.jpg" />')).not.toEqual([]);
+    expect(caseInHead('<link rel="alternate" href="https://kawalkepakaran.org/kasus/abil-sudarman/bowobharata" />')).not.toEqual([]);
+    expect(caseInHead('<link rel="alternate" href="/pantau/bowobharata" />')).toEqual(['/pantau/bowobharata']);
+    expect(caseInHead('<link rel="canonical" href="https://kawalkepakaran.org/pantau/bowobharata/perang" /><meta property="og:image" content="https://kawalkepakaran.org/og/site-id.jpg" />')).toEqual([]);
+  });
+  it('the metas are read by property and by name', () => {
+    expect(metaOf('<meta property="og:image" content="a" /><meta name="twitter:image" content="b" />', 'og:image')).toEqual(['a']);
+    expect(metaOf('<meta property="og:image" content="a" /><meta name="twitter:image" content="b" />', 'twitter:image')).toEqual(['b']);
+  });
+});
 
 describe('the privacy checks read what they are meant to', () => {
   it('the dev-path stripping empties any attribute holding a dev path, and nothing else', () => {
@@ -137,6 +166,22 @@ describe('the war pages, rendered', () => {
       expect(block).toContain(`<a href="${MODELS.base.source}" rel="noopener noreferrer">${esc(W.creditSource)}</a>`);
       // The noscript line sits in the island's fallback.
       expect(html).toContain(esc(W.noscript));
+      // One lead paragraph says what the game is, under the h1 and outside the island, so a reader without JavaScript or
+      // a crawler learns it too; it holds no banned word or name.
+      const lead = `<p class="lead">${esc(W.description)}</p>`;
+      expect(count(html, lead)).toBe(1);
+      expect(html.indexOf(lead)).toBeGreaterThan(html.indexOf('</h1>'));
+      expect(html.indexOf(lead)).toBeLessThan(html.indexOf('<astro-island'));
+      expect(bannedIn(W.description)).toEqual([]);
+      // The head: the site's own card (the plan's site default, no case art), no case name, slug, card or path.
+      const ogSrc = new URL(siteOg(locale).src, SITE.url).toString();
+      expect(ogSrc).toMatch(new RegExp(`/og/site-${locale}\\.jpg$`));
+      expect(metaOf(html, 'og:image')).toEqual([ogSrc]);
+      expect(metaOf(html, 'twitter:image')).toEqual([ogSrc]);
+      const head = headOf(withoutDevPaths(html));
+      expect(head.length).toBeGreaterThan(0);
+      expect(bannedIn(head)).toEqual([]);
+      expect(caseInHead(head)).toEqual([]);
       // No person, no mail address, no line about rahmatwibowo.net, no link into the case, the archive or Monitor.
       // First the dev paths go, and nothing of them may be left, so the stripping hides nothing else.
       const shown = withoutDevPaths(html);

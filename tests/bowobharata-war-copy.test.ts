@@ -70,6 +70,30 @@ describe('war copy', () => {
   }
 });
 
+describe('war copy: the strings both languages state alike', () => {
+  it('the locked entries say "later" in both languages, not "soon" in one', () => {
+    expect(WAR_COPY.id.menu.coming).toBe('Menyusul');
+    expect(WAR_COPY.en.menu.coming).toBe('Coming later');
+    expect(WAR_COPY.id.battleIntros[18][1]).toBe('Ketiganya menyusul.');
+    expect(WAR_COPY.en.battleIntros[18][1]).toBe('All three are coming later.');
+    for (const l of LOCALES) expect(JSON.stringify(WAR_COPY[l]), l).not.toMatch(/segera hadir|coming soon/i);
+  });
+
+  it('the pad hint names the pause button, as the keys hint names Esc', () => {
+    expect(WAR_COPY.id.hints.pad).toMatch(/ Start: jeda\.$/);
+    expect(WAR_COPY.en.hints.pad).toMatch(/ Start: pause\.$/);
+    expect(WAR_COPY.id.hints.keys).toMatch(/Esc: jeda/);
+    expect(WAR_COPY.en.hints.keys).toMatch(/Esc: pause/);
+  });
+
+  it("day 17's intro tells the player to keep the Brahmastra for the sunk wheel, in both languages", () => {
+    expect(WAR_COPY.id.battleIntros[17][1]).toBe('Hujani dia dengan panah sampai roda keretanya terbenam, lalu tuntaskan selagi roda itu tertahan. Simpan Brahmastra untuk saat roda itu terbenam.');
+    expect(WAR_COPY.en.battleIntros[17][1]).toBe('Wear him down with your arrows until his wheel sinks, then strike while it is held. Keep the Brahmastra for the moment the wheel sinks.');
+    // No number of seconds: the window's length is the engine's to tune.
+    for (const l of LOCALES) expect(WAR_COPY[l].battleIntros[17].join(' '), l).not.toMatch(/\d/);
+  });
+});
+
 describe('the banned-word matcher', () => {
   it('every pelapor in the dossier is a name form, or carries the banned Rahmat or Wibowo', () => {
     expect(PELAPORS.length).toBeGreaterThan(0);
@@ -90,6 +114,24 @@ describe('the banned-word matcher', () => {
   it('the GTA phrasing check catches each phrase as a whole word only', () => {
     for (const s of ['Mission Passed', 'WASTED', 'you are busted']) expect(s).toMatch(GTA_PHRASES);
     for (const s of ['wastedness', 'unbusted', 'the mission passes']) expect(s).not.toMatch(GTA_PHRASES);
+  });
+
+  it('folds diacritics and invisible splitters before matching, so a marked or split Shakuni is still caught', () => {
+    for (const s of ['Śakuni', 'Çakuni', 'Çengkuni', 'Šakuni', 'Śakuni', 'Shakoeni', 'Sakoeni', 'Cakuni', 'Sha­kuni', 'Sha​kuni', 'S​e​n​g​k​u​n​i', 'Sudar­man', 'Rahmåt'])
+      expect(bannedIn(`a ${s} b`), JSON.stringify(s)).not.toEqual([]);
+    expect(bannedIn('Śakuni')).toEqual(['sakuni']);
+    expect(bannedIn('Çakuni')).toEqual(['cakuni']);
+    // Folding keeps clean text clean: accented words that hold no banned word stay unmatched.
+    for (const s of ['café', 'Kurukshetra', 'naïve', 'Pāṇḍava', 'Yudhiṣṭhira']) expect(bannedIn(s), s).toEqual([]);
+  });
+
+  it('matches the single name tokens Abil and Kodyat as whole words only', () => {
+    for (const s of ['Abil', 'ABIL', 'abil-sudarman', '(Abil)', 'Kodyat', 'kodyat.', 'Steven Kodyat', 'Ábil'])
+      expect(bannedIn(`x ${s} y`), s).not.toEqual([]);
+    expect(bannedIn('Abil')).toEqual(['abil']);
+    expect(bannedIn('Kodyat')).toEqual(['kodyat']);
+    for (const s of ['stabil', 'stability', 'probability', 'kestabilan', 'Abilene', 'abil2', 'kodyatx', 'xkodyat', 'capability'])
+      expect(bannedIn(`x ${s} y`), s).toEqual([]);
   });
 
   it('matches kill at the start of a word only', () => {

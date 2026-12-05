@@ -16,9 +16,18 @@ const WAR_LIB = 'src/lib/bowobharata-war';
 const WAR_WORLD = `${WAR_LIB}/world`;
 const ISLAND = 'src/components/BowobharataWar.tsx';
 const WAR_ROOTS = [WAR_LIB, ISLAND, 'src/components/bowobharata-war', 'src/pages/pantau/bowobharata/perang.astro', 'src/pages/en/monitor/bowobharata/war.astro'];
+/** The case side: the case game, the shared scene and its stage, the allegory's copy, and every page that imports any of
+ * them (the game pages, the allegory pages, Pantau) with its EN twin. The last case test derives the page list from the
+ * imports, so a page dropped from here fails it. */
+const CASE_PAGES = [
+  'src/pages/pantau/bowobharata.astro', 'src/pages/en/monitor/bowobharata.astro',
+  'src/pages/kasus/abil-sudarman/bowobharata.astro', 'src/pages/en/cases/abil-sudarman/bowobharata.astro',
+  'src/pages/pantau.astro', 'src/pages/en/monitor.astro',
+];
 const CASE_ROOTS = [
   'src/lib/bowobharata-game', 'src/components/BowobharataGame.tsx', 'src/components/bowobharata-game', 'src/lib/bowobharata',
-  'src/pages/pantau/bowobharata.astro', 'src/pages/en/monitor/bowobharata.astro',
+  'src/lib/bowobharata.ts', 'src/lib/bowobharata-en.ts', 'src/components/BowobharataStage.astro', 'src/scripts/bowobharata-stage.ts',
+  ...CASE_PAGES,
 ];
 
 /** The case-game modules that hold no case copy, data or text (Separation allow-list). */
@@ -94,6 +103,25 @@ function violations(file: string, src: string): string[] {
     const chain = reaches(to);
     return chain ? [`${spec} reaches ${chain.at(-1)} through ${[to, ...chain.slice(0, -1)].join(' > ')}, ${outOfBounds(chain.at(-1)!)}`] : [];
   });
+}
+
+/** A specifier into the war mode: its library and component folders, or the island by its file name. */
+const WAR_IMPORT = /bowobharata-war|BowobharataWar/;
+
+/** What makes a page a case page: it imports the case game, the shared scene or its stage, the allegory's copy, or
+ * another case page (an EN twin wraps its ID page). */
+const CASE_TARGET = /^src\/(?:lib\/bowobharata-game(?:\/|\.)|components\/bowobharata-game\/|components\/BowobharataGame\.tsx$|lib\/bowobharata\/|lib\/bowobharata(?:-en)?\.ts$|components\/BowobharataStage\.astro$)/;
+function casePagesOf(pages: readonly string[]): string[] {
+  const found = new Set<string>();
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const p of pages) {
+      if (found.has(p)) continue;
+      const targets = specifiers(readFileSync(p, 'utf8')).map((s) => resolve(p, s)).filter((t): t is string => !!t);
+      if (targets.some((t) => CASE_TARGET.test(t) || found.has(t))) { found.add(p); grew = true; }
+    }
+  }
+  return [...found];
 }
 
 /** Comments out, so a note about a rule does not trip it. */
@@ -183,7 +211,30 @@ describe('case isolation (source)', () => {
       expect(CASE_FILES).toContain(f);
   });
 
+  it('the war-import pattern names the war library and the war island however they are imported', () => {
+    for (const s of ['../lib/bowobharata-war/copy', '../../components/bowobharata-war/Hud', '../components/BowobharataWar', './BowobharataWar.tsx'])
+      expect(WAR_IMPORT.test(s), s).toBe(true);
+    for (const s of ['../lib/bowobharata-game/copy', '../components/BowobharataGame', '../lib/bowobharata/KurukshetraScene', '../components/BowobharataStage.astro'])
+      expect(WAR_IMPORT.test(s), s).toBe(false);
+  });
+
   it('no case file imports from the war mode', () => {
-    for (const f of CASE_FILES) expect(specifiers(readFileSync(f, 'utf8')).filter((s) => s.includes('bowobharata-war')), f).toEqual([]);
+    for (const f of CASE_FILES) expect(specifiers(readFileSync(f, 'utf8')).filter((s) => WAR_IMPORT.test(s)), f).toEqual([]);
+  });
+
+  it('walks every page that imports the case game, the shared scene or a case page: the list is the one the imports give', () => {
+    const PAGES = walk('src/pages').filter((f) => /\.(ts|tsx|astro)$/.test(f));
+    const warPages = new Set(WAR_ROOTS.filter((r) => r.startsWith('src/pages/')));
+    const derived = casePagesOf(PAGES).filter((f) => !warPages.has(f)).sort();
+    expect(derived).toEqual([...CASE_PAGES].sort());
+    expect(derived.filter((f) => !CASE_FILES.includes(f))).toEqual([]);
+    // The derivation is real: it finds the allegory page through its imports, and its EN twin through the page it wraps.
+    expect(casePagesOf(['src/pages/kasus/abil-sudarman/bowobharata.astro'])).toEqual(['src/pages/kasus/abil-sudarman/bowobharata.astro']);
+    expect(casePagesOf(['src/pages/en/cases/abil-sudarman/bowobharata.astro'])).toEqual([]);
+    expect(casePagesOf(['src/pages/en/cases/abil-sudarman/bowobharata.astro', 'src/pages/kasus/abil-sudarman/bowobharata.astro'])).toHaveLength(2);
+    // A page that only links to the allegory is not a case page. The war page reads the shared scene's model credits,
+    // so the derivation finds it too: the war pages are taken out above, and walked by the war tests instead.
+    expect(casePagesOf(['src/pages/kasus/abil-sudarman/index.astro'])).toEqual([]);
+    expect(casePagesOf(['src/pages/pantau/bowobharata/perang.astro'])).toEqual(['src/pages/pantau/bowobharata/perang.astro']);
   });
 });

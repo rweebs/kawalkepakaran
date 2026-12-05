@@ -54,7 +54,7 @@ export interface WarCopy {
   results: { won: string; fallen: string; sunset: string; score: string; best: string };
   /** The eight stakes of the dice game, in order; the last is the hall's insult. */
   diceStakes: [string, string, string, string, string, string, string, string];
-  /** Shown after each lost throw. */
+  /** Shown once, after the last lost throw. */
   diceLost: string;
   exile: string;
   dayCards: Record<number, DayCard>;
@@ -78,7 +78,7 @@ const id: WarCopy = {
     day: 'Hari',
     continue: 'Lanjutkan',
     settings: 'Pengaturan',
-    coming: 'Segera hadir',
+    coming: 'Menyusul',
     locked: 'Terkunci',
     throw: 'Lempar dadu',
     nextDay: 'Hari berikutnya',
@@ -93,7 +93,7 @@ const id: WarCopy = {
   hints: {
     keys: 'WASD atau tombol panah: kemudi. Tetikus: bidik. Klik kiri atau J: lepaskan panah. Shift: Laju. Spasi: elak. Q: Brahmastra. R: Cakra. Esc: jeda.',
     touch: 'Ibu jari kiri: kemudi, dengan tombol Laju dan Elak. Ketuk atau seret di separuh kanan layar: bidik dan lepaskan panah; bidikan mencari sasaran terdekat.',
-    pad: 'Stik kiri: kemudi. Stik kanan: bidik. RT: lepaskan panah. A: maju. LT: rem. X: Laju. Y: elak. LB: Brahmastra. RB: Cakra.',
+    pad: 'Stik kiri: kemudi. Stik kanan: bidik. RT: lepaskan panah. A: maju. LT: rem. X: Laju. Y: elak. LB: Brahmastra. RB: Cakra. Start: jeda.',
   },
   pause: { title: 'Jeda', resume: 'Kembali ke medan', campaign: 'Kembali ke daftar hari' },
   results: {
@@ -138,8 +138,8 @@ const id: WarCopy = {
   battleIntros: {
     10: ['Tembus barisan pelindung Bhishma dan dekati sang kakek.', 'Saat pertahanannya terbuka, hujani dia dengan panah.'],
     14: ['Matahari sudah condong, dan Jayadratha berlindung di belakang barisan Kurawa.', 'Capai dan kalahkan dia sebelum matahari terbenam.'],
-    17: ['Karna menunggu dengan Vijaya. Hari ini Krishna tidak memakai Cakra: duel ini milik Arjuna seorang.', 'Hujani dia dengan panah sampai roda keretanya terbenam, lalu tuntaskan selagi roda itu tertahan.'],
-    18: ['Hari terakhir perang. Tiga pertempuran menanti para Pandawa.', 'Ketiganya segera hadir.'],
+    17: ['Karna menunggu dengan Vijaya. Hari ini Krishna tidak memakai Cakra: duel ini milik Arjuna seorang.', 'Hujani dia dengan panah sampai roda keretanya terbenam, lalu tuntaskan selagi roda itu tertahan. Simpan Brahmastra untuk saat roda itu terbenam.'],
+    18: ['Hari terakhir perang. Tiga pertempuran menanti para Pandawa.', 'Ketiganya menyusul.'],
   },
   bosses: {
     bhishma: {
@@ -187,7 +187,7 @@ const en: WarCopy = {
   hints: {
     keys: 'WASD or the arrow keys: drive. Mouse: aim. Left click or J: loose an arrow. Shift: Surge. Space: dodge. Q: Brahmastra. R: Chakra. Esc: pause.',
     touch: 'Left thumb: steer, with the Surge and Dodge buttons. Tap or drag on the right half of the screen: aim and loose an arrow; the aim finds the nearest target.',
-    pad: 'Left stick: steer. Right stick: aim. RT: loose an arrow. A: drive. LT: brake. X: Surge. Y: dodge. LB: Brahmastra. RB: Chakra.',
+    pad: 'Left stick: steer. Right stick: aim. RT: loose an arrow. A: drive. LT: brake. X: Surge. Y: dodge. LB: Brahmastra. RB: Chakra. Start: pause.',
   },
   pause: { title: 'Paused', resume: 'Back to the field', campaign: 'Back to the day list' },
   results: {
@@ -232,7 +232,7 @@ const en: WarCopy = {
   battleIntros: {
     10: ["Break through Bhishma's shield-bearers and close in on the grandsire.", 'When his guard opens, bring down a rain of arrows.'],
     14: ['The sun is already low, and Jayadratha shelters behind the Kaurava ranks.', 'Reach him and defeat him before sunset.'],
-    17: ["Karna waits with Vijaya. Today Krishna holds back the Chakra: this duel is Arjuna's alone.", 'Wear him down with your arrows until his wheel sinks, then strike while it is held.'],
+    17: ["Karna waits with Vijaya. Today Krishna holds back the Chakra: this duel is Arjuna's alone.", 'Wear him down with your arrows until his wheel sinks, then strike while it is held. Keep the Brahmastra for the moment the wheel sinks.'],
     18: ['The last day of the war. Three battles await the Pandavas.', 'All three are coming later.'],
   },
   bosses: {
