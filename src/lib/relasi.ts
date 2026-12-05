@@ -8,7 +8,7 @@
 // - against:        police reports filed by others against him. Kept visible on purpose.
 // - cross-fact / cross-inference: the same person or organisation found in two sources, with how it was matched.
 // A cross-source match never asserts identity beyond its rule; anonymous Fomo accounts are never matched to names.
-import type { WatchStore } from './sitemap-watch';
+import { listedPaths, type WatchStore } from './sitemap-watch';
 import type { Perkara, Terlapor } from './perkara';
 import type { Fomo } from './fomo';
 
@@ -46,7 +46,7 @@ const textOf = (t: Terlapor) => [t.nama, Array.isArray(t.dugaan) ? t.dugaan.join
 
 /** Every cross-source match, each with the rule that produced it and whether that rule is a fact or an inference. */
 export function computeMatches(site: WatchStore, perkara: Perkara, fomo: Fomo): Match[] {
-  const paths = Object.keys(site.urls);
+  const paths = listedPaths(site);
   const targets = paths.filter((p) => /^\/targets\/[^/]+\/$/.test(p)).map((p) => p.split('/')[2]);
   const evidence = paths.filter((p) => p.startsWith('/evidence/')).map((p) => p.split('/')[2]);
   const accounts = new Map(fomo.accounts.filter((a) => !isPlaceholder(a.akun)).map((a) => [a.akun.toLowerCase(), a.akun]));
@@ -102,7 +102,7 @@ export function buildGraph(site: WatchStore, perkara: Perkara, fomo: Fomo, match
   add({ id: 'rw', kind: 'center', source: 'rw', label: 'Rahmat Wibowo', count: 1 });
 
   // rahmatwibowo.net: one cluster per section group.
-  const paths = Object.keys(site.urls);
+  const paths = listedPaths(site);
   const sec = (p: string) => p.split('/')[1] ?? '';
   const groups: [string, string, (p: string) => boolean][] = [
     ['evidence', 'evidence/', (p) => sec(p) === 'evidence'],

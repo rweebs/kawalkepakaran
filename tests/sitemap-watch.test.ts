@@ -8,7 +8,7 @@ import { parseSitemap, mergeSnapshot, itemKey } from '../scripts/sitemap-watch-l
 import { snapshot, jakartaDay, fetchSitemap, readCapped, waybackTargets, submitWayback, USER_AGENT } from '../scripts/snapshot-sitemap.mjs';
 import {
   toRows, idDateOf, jakartaDayOf, groupOf, filterRows, monthly, cumulative, daily, rowsOnDay, snapshotSeries, latestChange, toCsv,
-  countByGroup, DEFAULT_FILTERS, snapshotAgeDays, type WatchStore,
+  countByGroup, DEFAULT_FILTERS, snapshotAgeDays, listedPaths, firstSeenGap, type WatchStore,
 } from '../src/lib/sitemap-watch';
 import { NAV } from '../src/lib/site';
 import { ROUTES } from '../src/i18n';
@@ -255,7 +255,7 @@ describe('sitemap-watch rows', () => {
     expect(daily(rows, '2026-11-13', 3, 'firstSeen', '2026-11-12').map((d) => d.counts.documents)).toEqual([0, 0, 1]);
     expect(rowsOnDay(rows, '2026-11-12', 'lastmod').map((r) => r.path)).toEqual(['/evidence/ev-20261105-002-abil-somasi/', '/targets/someone/']);
     expect(snapshotSeries(STORE.snapshots, ['evidence', 'documents']).map((s) => s.total)).toEqual([2, 3]);
-    expect(latestChange(rows, STORE.snapshots)).toEqual({ added: 1, removed: 1 });
+    expect(latestChange(rows, STORE.snapshots)).toEqual({ added: 1, removed: 1, renamed: 0 });
     expect(latestChange(rows, STORE.snapshots.slice(0, 1))).toBeNull();
   });
   it('counts snapshot age in whole days, never negative', () => {
@@ -273,6 +273,70 @@ describe('sitemap-watch rows', () => {
     const csv = toCsv([{ ...by('/targets/someone/'), path: '/a,b/' }]).split('\n');
     expect(csv[0]).toBe('url,section,slug_date,lastmod_day,first_seen,status,images');
     expect(csv[1]).toBe(`"${O}/a,b/",targets,,2026-11-12,2026-11-12,removed,0`);
+  });
+});
+
+const snap = (date: string) => ({ date, total: 0, images: 0, sections: {} });
+const wu = (firstSeen: string, lastSeen: string, renamedTo?: string) => ({ firstSeen, lastSeen, lastmod: null, images: 0, ...(renamedTo ? { renamedTo } : {}) });
+const DOC_OLD = '/documents/doc-20230927-001/';
+const DOC_NEW = '/documents/doc-20230927-001-a/';
+/** A store after a rename (old document path to new), one real removal and one real arrival. */
+const RENAMED: WatchStore = {
+  source: `${O}/sitemap.xml`,
+  snapshots: [snap('2026-11-13'), snap('2026-12-05')],
+  urls: {
+    '/': wu('2026-11-13', '2026-12-05'),
+    [DOC_OLD]: wu('2026-11-13', '2026-11-13', DOC_NEW),
+    [DOC_NEW]: wu('2026-11-13', '2026-12-05'),
+    '/evidence/ev-20260609-007-b/': wu('2026-11-13', '2026-11-13'),
+    '/evidence/ev-20261201-001-c/': wu('2026-12-05', '2026-12-05'),
+  },
+};
+
+describe('renamed pages in the store readers', () => {
+  it('lists the store paths without the ones that were renamed away', () => {
+    expect(listedPaths(RENAMED)).toEqual(['/', DOC_NEW, '/evidence/ev-20260609-007-b/', '/evidence/ev-20261201-001-c/']);
+  });
+  it('turns a rename into one row that keeps its first-seen date and says when it was renamed', () => {
+    const rows = toRows(RENAMED);
+    expect(rows).toHaveLength(4);
+    expect(rows.some((r) => r.path === DOC_OLD)).toBe(false);
+    expect(rows.find((r) => r.path === DOC_NEW)).toMatchObject({ removed: false, renamedOn: '2026-12-05', firstSeen: '2026-11-13' });
+    expect(rows.find((r) => r.path === '/evidence/ev-20260609-007-b/')?.removed).toBe(true);
+  });
+  it('counts new, gone and renamed pages at the newest snapshot', () => {
+    expect(latestChange(toRows(RENAMED), RENAMED.snapshots)).toEqual({ added: 1, removed: 1, renamed: 1 });
+  });
+  it('follows a chain of renames to its last path', () => {
+    const C = '/documents/doc-20230927-001-final/';
+    const chain: WatchStore = {
+      ...RENAMED, snapshots: [snap('2026-11-13'), snap('2026-11-20'), snap('2026-12-05')],
+      urls: { [DOC_OLD]: wu('2026-11-13', '2026-11-13', DOC_NEW), [DOC_NEW]: wu('2026-11-13', '2026-11-20', C), [C]: wu('2026-11-13', '2026-12-05') },
+    };
+    const rows = toRows(chain);
+    expect(rows.map((r) => r.path)).toEqual([C]);
+    expect(rows[0]).toMatchObject({ firstSeen: '2026-11-13', renamedOn: '2026-12-05' });
+  });
+  it('reads an older one-snapshot store without renames exactly as before', () => {
+    const old: WatchStore = { source: 'x', snapshots: [snap('2026-11-13')], urls: { '/': wu('2026-11-13', '2026-11-13'), '/a/': wu('2026-11-13', '2026-11-13') } };
+    const rows = toRows(old);
+    expect(rows.every((r) => !r.renamedOn)).toBe(true);
+    expect(latestChange(rows, old.snapshots)).toBeNull();
+    expect(firstSeenGap(old.snapshots)).toBeNull();
+    expect(listedPaths(old)).toEqual(['/', '/a/']);
+  });
+  it('reports the gap between the two newest snapshots only when it is more than a week', () => {
+    expect(firstSeenGap([snap('2026-10-01'), ...RENAMED.snapshots])).toEqual({ from: '2026-11-13', to: '2026-12-05', days: 22 });
+    expect(firstSeenGap([snap('2026-11-13'), snap('2026-11-20')])).toBeNull();
+    expect(firstSeenGap([snap('2026-11-13'), snap('2026-11-21')])).toEqual({ from: '2026-11-13', to: '2026-11-21', days: 8 });
+    expect(firstSeenGap([snap('2026-11-13')])).toBeNull();
+  });
+  it('is the one place the relation map and the page props get the store paths from', () => {
+    for (const f of ['src/lib/relasi.ts', 'src/lib/pantau-props.ts']) {
+      const c = readFileSync(f, 'utf8');
+      expect(c).toContain('listedPaths(');
+      expect(c).not.toMatch(/Object\.keys\((site|watch)\.urls\)/);
+    }
   });
 });
 

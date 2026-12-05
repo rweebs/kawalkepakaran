@@ -12,7 +12,11 @@ export const WATCH_ORIGIN = 'https://rahmatwibowo.net';
 export const GROUPS = ['targets', 'evidence', 'documents', 'other'] as const;
 export type Group = (typeof GROUPS)[number];
 
-export interface WatchUrl { firstSeen: string; lastSeen: string; lastmod: string | null; images: number }
+export interface WatchUrl {
+  firstSeen: string; lastSeen: string; lastmod: string | null; images: number;
+  /** Set on the old path when the page moved to this new path (same dated id, new slug): the same item, listed under its new path only. */
+  renamedTo?: string;
+}
 /** How a snapshot was fetched: anyone can re-hash source/sitemap-watch/<date>.xml.gz and compare with sha256. */
 export interface WatchProvenance {
   fetchedAt: string;
@@ -35,6 +39,8 @@ export interface Row {
   lastSeen: string;
   removed: boolean;
   images: number;
+  /** On the new path of a rename: the first snapshot after the old path's last listing, i.e. when the rename was seen. */
+  renamedOn?: string | null;
 }
 
 export const sectionOf = (path: string): string => path.replace(/^\/+/, '').split('/')[0] || '(root)';
@@ -60,13 +66,24 @@ export function jakartaDayOf(stamp: string | null): string | null {
   return Number.isNaN(t) ? null : new Date(t + 7 * 3600_000).toISOString().slice(0, 10);
 }
 
+/** The store's paths minus those renamed away: a renamed page is one item, so every reader sees it under its new path only. */
+export const listedPaths = (store: Pick<WatchStore, 'urls'>): string[] => Object.entries(store.urls).filter(([, u]) => !u.renamedTo).map(([p]) => p);
+
 export function toRows(store: WatchStore): Row[] {
   const latest = store.snapshots.at(-1)?.date ?? '';
-  return Object.entries(store.urls).map(([path, u]) => {
+  const dates = store.snapshots.map((s) => s.date).sort();
+  const renamedOn = new Map<string, string>();
+  for (const u of Object.values(store.urls)) {
+    const on = u.renamedTo ? dates.find((d) => d > u.lastSeen) : undefined;
+    if (u.renamedTo && on) renamedOn.set(u.renamedTo, on);
+  }
+  return listedPaths(store).map((path) => {
+    const u = store.urls[path];
     const section = sectionOf(path);
     return {
       path, section, group: groupOf(section), idDate: idDateOf(path), lastmod: jakartaDayOf(u.lastmod),
       firstSeen: u.firstSeen, lastSeen: u.lastSeen, removed: u.lastSeen < latest, images: u.images,
+      ...(renamedOn.has(path) ? { renamedOn: renamedOn.get(path) } : {}),
     };
   });
 }
@@ -195,15 +212,30 @@ export function snapshotSeries(snapshots: readonly WatchSnapshot[], groups: read
   });
 }
 
-/** Change at the newest snapshot: paths it lists for the first time, and paths the one before listed but it does not. */
-export function latestChange(rows: readonly Row[], snapshots: readonly WatchSnapshot[]): { added: number; removed: number } | null {
+/**
+ * Change at the newest snapshot: paths it lists for the first time, paths the one before listed but it does not, and pages
+ * it found under a new slug (renamed, so neither new nor gone).
+ */
+export function latestChange(rows: readonly Row[], snapshots: readonly WatchSnapshot[]): { added: number; removed: number; renamed: number } | null {
   if (snapshots.length < 2) return null;
   const latest = snapshots.at(-1)!.date;
   const prev = snapshots.at(-2)!.date;
   return {
     added: rows.filter((r) => r.firstSeen === latest).length,
     removed: rows.filter((r) => r.lastSeen === prev).length,
+    renamed: rows.filter((r) => r.renamedOn === latest).length,
   };
+}
+
+/**
+ * The newest two snapshots and how many days apart they are, when that is more than `minDays` (otherwise null). Across
+ * such a gap a URL "first seen" at the newest snapshot could have appeared on any day in between.
+ */
+export function firstSeenGap(snapshots: readonly WatchSnapshot[], minDays = 7): { from: string; to: string; days: number } | null {
+  if (snapshots.length < 2) return null;
+  const [from, to] = snapshots.map((s) => s.date).sort().slice(-2);
+  const days = snapshotAgeDays(from, to);
+  return days > minDays ? { from, to, days } : null;
 }
 
 /** Whole days from the newest snapshot to `today` (both YYYY-MM-DD), never negative. */

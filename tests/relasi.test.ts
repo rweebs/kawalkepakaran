@@ -138,6 +138,18 @@ describe('buildGraph', () => {
   });
 });
 
+describe('buildGraph with a renamed page', () => {
+  const A = '/documents/doc-20230927-001/';
+  const B = '/documents/doc-20230927-001-email-aws/';
+  const site: WatchStore = { ...SITE, urls: { ...SITE.urls, [A]: { ...u, renamedTo: B }, [B]: u } };
+  const g = buildGraph(site, PERKARA, FOMO, computeMatches(site, PERKARA, FOMO));
+  const count = (id: string) => g.nodes.find((n) => n.id === id)?.count;
+  it('counts the renamed document once', () => {
+    expect(count('site:documents')).toBe(1);
+    expect(count('site')).toBe(Object.keys(site.urls).length - 1);
+  });
+});
+
 describe('real data', () => {
   const site = json<WatchStore>('src/data/sitemap-watch.json');
   const perkara = json<Perkara>('src/data/perkara.json');

@@ -4,7 +4,7 @@
 import store from '../data/sitemap-watch.json';
 import perkaraRaw from '../data/perkara.json';
 import fomoRaw from '../data/fomo.json';
-import { toRows, type WatchStore } from './sitemap-watch';
+import { toRows, listedPaths, type WatchStore } from './sitemap-watch';
 import type { Perkara } from './perkara';
 import type { Fomo } from './fomo';
 import { offsetOf } from './sitemap-insights';
@@ -30,7 +30,7 @@ let relasiCache: ReturnType<typeof relasiData> | undefined;
 function relasiData() {
   const matches = computeMatches(watch, perkara, fomo);
   const g = buildGraph(watch, perkara, fomo, matches);
-  const targetsTotal = Object.keys(watch.urls).filter((p) => /^\/targets\/[^/]+\/$/.test(p)).length;
+  const targetsTotal = listedPaths(watch).filter((p) => /^\/targets\/[^/]+\/$/.test(p)).length;
   return { nodes: g.nodes, edges: g.edges, matches, targetsTotal };
 }
 export const relasiProps = () => (relasiCache ??= relasiData());
