@@ -1,7 +1,6 @@
 ---
 title: "Official PERADI Ethics Complaint on JHP Law Firm: Study Case of Esra Sitorus, Johan Sulipatty, Hendri Gunawan, Michael David Aritonang"
-sourceUrl: "https://www.infraloka.co.id/blog/official-peradi-ethics-complaint-on-jhp-law-firm-study-case-of-esra-sitorus-johan-sulipatty-hendri-gunawan-michael-david-aritonang"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -11,8 +10,7 @@ draft: false
 ---
 ![Header illustration: case study involving JHP Law Firm, JHP Law Firm lawyers](/img/arsip-official-peradi-ethics-complaint-on-jhp-law-firm-study-case-of-esra-sitorus-johan-sulipatt-header.webp)
 
-
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -202,4 +200,4 @@ Pengadu berharap PERADI menjaga kehormatan profesi melalui proses yang tegas sek
 | **L-07** | E-07 | Somasi Pengadu kepada JHP tanggal 14 Juli 2026 | Permintaan klarifikasi resmi |
 | **L-08** | E-08A–C | Tiga foto bagian Somasi JHP No. 045/Som.JHP-LO/VII/2026 | Bukti primer bagian kop, nomor, dasar kuasa, & tanda tangan |
 
-**#PERADI #JHPLawFirm #KodeEtikAdvokat #PTNomnieTechnologies #NomniAI #RahmatWibowo #Infraloka**
+**#PERADI #JHPLawFirm #KodeEtikAdvokat #PTNomnieTechnologies #NomniAI #RahmatWibowo #perusahaan penulis**

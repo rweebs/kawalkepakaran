@@ -1,7 +1,6 @@
 ---
 title: "SOMASI TERAKHIR — Study Case of Traveloka Company"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-terakhir-study-case-of-traveloka-company"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "somasi"
 status: "dikirim"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Traveloka Company.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 title: "SOMASI TERAKHIR"
@@ -134,7 +133,7 @@ Nama tampilan “Traveloka” menyebut “Laknat TidakBerwibowo” serta menying
 
 ## Bukti B-6 - Penghinaan dan stigmatisasi
 
-Nama tampilan “Traveloka” memuat kata-kata “tolol”, “sampah”, rujukan “RSJ”, dan penghinaan lain terhadap Rahmat.
+Nama tampilan “Traveloka” memuat kata-kata “[disunting]”, “sampah”, rujukan “RSJ”, dan penghinaan lain terhadap Rahmat.
 
 ![Bukti B-6](/img/arsip-63b6b4515beb31b24921a775.webp){width=86%}
 
@@ -184,4 +183,4 @@ Nama tampilan “Traveloka” memuat rangkaian komentar mengenai somasi terhadap
 
 ![Bukti B-13](/img/arsip-5a82678b7c797a5a22653045.webp){width=68%}
 
-**#travelokacompany #Infraloka #RahmatWibowo #AEGIS**
+**#travelokacompany #perusahaan penulis #RahmatWibowo #AEGIS**

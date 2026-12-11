@@ -1,7 +1,6 @@
 ---
 title: "Comprehensive Legal Risk Analysis & Judgment Verdict of ITB and Amazon VS Rahmat Wibowo"
-sourceUrl: "https://www.infraloka.co.id/blog/comprehensive-legal-risk-analysis-judgment-verdict"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Amazon & ITB.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -308,11 +307,11 @@ All 26 evidence files in `actor/Amazon & ITB/screenshots/`. Referenced below wit
 
 **Description:** WhatsApp message from Rahmat to HR Manager Dian Hamama (September 27, 2023 — 5 days after effective termination):
 
-> *"Dear Dian, I just got hate speech in twitter and was blacklisted from getting jobs in Indonesia. The thread is getting 2.6 million views. It is really broke my reputation. It's because it was fabhian because all of his allies in my uni along with him always talks bad about me in the back telling others that broke my reputation. I need your help and huaia also HR from Indonesia to cek all of his messages to his friends. This is really making bad impression to both me and AWS. Hope we can fix this soon as possible. We will fix AWS reputation in Indonesia."*
+> *"Dear Dian, I just got hate speech in twitter and was documented in case records from getting jobs in Indonesia. The thread is getting 2.6 million views. It is really broke my reputation. It's because it was fabhian because all of his allies in my uni along with him always talks bad about me in the back telling others that broke my reputation. I need your help and huaia also HR from Indonesia to cek all of his messages to his friends. This is really making bad impression to both me and AWS. Hope we can fix this soon as possible. We will fix AWS reputation in Indonesia."*
 
 **Legal significance:** This message establishes critical evidentiary elements:
 1. **2.6 million view thread** — documents the viral scale of harassment
-2. **Blacklisted from getting jobs** — documents economic harm
+2. **documented in case records from getting jobs** — documents economic harm
 3. **Names "fabhian"** — directly identifies Rahmat Fabhian Aminuddin as the primary instigator
 4. **Amazon HR was aware** — sending this to Dian Hamama put Amazon HR on notice of the harassment by their branded accounts and employee "fabhian". Their failure to act creates additional liability
 
@@ -341,7 +340,7 @@ All 26 evidence files in `actor/Amazon & ITB/screenshots/`. Referenced below wit
 
 **Description:** User "rahasia123" (identifiable as Rahmat from context) posted a reflective, religious response referencing QS Al Hujurat ayat 12, seeking peace and asking for understanding. IT Bandung "hythere" attacked this post aggressively: *"dengan lo bilang lo bisa mencicil rumah di surga dan menggurui orang lain dengan ayat2 lo, lo ga bener2 merasa bersalah... Tindakan lo ngapus almamater lo di linkedin ga serta merta bikin nama itb ga kesorot... Kalo lo orang yang punya empati, lo akan mikir kalo kejadian ini akan ngefek ke temen2 sejurusan lo."*
 
-**Legal significance:** This demonstrates that the harassment extended to attacking the victim's religious expressions. The response from "GovTech Edu 0x45fe2a" (13 likes): *"@rahasia123 mangkanya bro, apa2 ndausah dibikin konten lah, tolol dan blunder sendiri kan~"* — the "GovTech Edu"-badged account calling him "tolol" (stupid) and engaging in harassment adds another institutional-adjacent party to the defendant pool.
+**Legal significance:** This demonstrates that the harassment extended to attacking the victim's religious expressions. The response from "GovTech Edu 0x45fe2a" (13 likes): *"@rahasia123 mangkanya bro, apa2 ndausah dibikin konten lah, [disunting] dan blunder sendiri kan~"* — the "GovTech Edu"-badged account calling him "[disunting]" (stupid) and engaging in harassment adds another institutional-adjacent party to the defendant pool.
 
 ---
 
@@ -754,7 +753,7 @@ Under applicable Indonesian and international law, Rahmat has the right to:
 
 ---
 
-*Prepared by Infraloka Legal Intelligence System · June 2026*
+*Prepared by the author's company Legal Intelligence System · June 2026*
 *For: Rahmat Wibowo · Case: Amazon Web Services Indonesia & Institut Teknologi Bandung*
 
-**#amazonitb #Infraloka #RahmatWibowo #AEGIS**
+**#amazonitb #the author's company #RahmatWibowo #AEGIS**

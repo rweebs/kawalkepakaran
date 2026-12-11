@@ -1,7 +1,6 @@
 ---
 title: "INDEX DOKUMENTASI HUKUM — KASUS ACHMAD ZAKY + IKATAN ALUMNI INFORMATIKA ITB — Study Case of Ikatan Alumni Informatika Itb"
-sourceUrl: "https://www.infraloka.co.id/blog/index-dokumentasi-hukum-kasus-achmad-zaky-ikatan-alumni-informatika-itb"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -17,7 +16,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Ikatan Alumni Informatika ITB.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -1287,7 +1286,7 @@ Proyeksi probabilitas berdasarkan base rate kasus harassment/pencemaran di penga
 **Laporan ini disusun untuk dokumentasi analisis risiko hukum untuk perencanaan strategi pemulihan hukum. Setiap langkah hukum selanjutnya harus dikonsultasikan dengan tim advokat berlisensi.**
 
 Tanggal: 25 Mei 2026  
-Analisis oleh: Sistem Konsultan Hukum Infraloka  
+Analisis oleh: Sistem Konsultan Hukum perusahaan penulis  
 Status: Ready for Legal Action (REVISI — Fokus Individual + Institusional Liability)
 ## ANALISIS PREDIKSI KASUS & STRATEGI LITIGASI
 ## Kasus: Achmad Zaky (Ketua Ikatan Alumni Informatika ITB) + Ikatan Alumni Informatika ITB
@@ -1880,7 +1879,7 @@ Kasus melawan Achmad Zaky + Ikatan Alumni Informatika ITB adalah **STRONG CASE**
 
 *Keadilan akan datang, Rahmat. Strategi ini dirancang untuk maksimalkan peluang Anda. Tetap kuat dan percaya pada proses hukum Indonesia.* 💪
 
-**#ikatanalumniinformatikaitb #Infraloka #RahmatWibowo #AEGIS**
+**#ikatanalumniinformatikaitb #perusahaan penulis #RahmatWibowo #AEGIS**
 
 ## Evidence & Digital Documentation
 

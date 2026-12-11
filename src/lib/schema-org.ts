@@ -9,9 +9,6 @@ const absolute = (u: string) => new URL(u, SITE.url).toString();
 /** The one @id every page uses for the publisher. */
 export const ORGANIZATION_ID = `${SITE.url}/#organization`;
 
-/** The company behind the site: named as the parent, never as the publisher. */
-const PARENT_ORGANIZATION = { '@type': 'Organization', '@id': 'https://www.infraloka.co.id/#organization', name: 'Infraloka', url: 'https://www.infraloka.co.id' } as const;
-
 /** Corrections log anchor on the policy page, per language. */
 const CORRECTIONS_ANCHOR: Record<Locale, string> = { id: 'catatan-koreksi', en: 'corrections-log' };
 
@@ -34,7 +31,6 @@ export function organizationLd(locale: Locale = 'id') {
     url: SITE.url,
     logo: { '@type': 'ImageObject', url: absolute('/apple-touch-icon.png') },
     ...(SAME_AS.organization.length ? { sameAs: [...SAME_AS.organization] } : {}),
-    parentOrganization: { ...PARENT_ORGANIZATION },
     ...policies(locale),
   };
 }
@@ -161,17 +157,43 @@ export function personLd(i: PersonInput) {
   };
 }
 
+export type EntityKind = 'Person' | 'Company' | 'Group';
+
+/** Compact schema.org entity reference for linking a named pakar/party from an Article's `about` field. */
+export function pakarEntityRef(i: { url: string; name: string; kind?: EntityKind }) {
+  const isOrg = i.kind === 'Company' || i.kind === 'Group';
+  return {
+    '@type': isOrg ? 'Organization' : 'Person',
+    '@id': `${i.url}#${isOrg ? 'organization' : 'person'}`,
+    name: i.name,
+    url: i.url,
+  };
+}
+
 interface ProfilePageInput extends PersonInput {
   locale: Locale;
+  /** Entity kind for mainEntity: Person (default) or Organization for Company/Group. */
+  kind?: EntityKind;
   /** Date the profile last changed (YYYY-MM-DD). */
   dateModified?: string;
   /** The profile's social card: an absolute URL or a site path (pakarOg(...).src). */
   image?: string;
 }
 
-/** schema.org ProfilePage for a pakar page; the Person is its mainEntity and the language sits on the page. */
+/** schema.org ProfilePage for a pakar page; the Person or Organization is its mainEntity and the language sits on the page. */
 export function profilePageLd(i: ProfilePageInput) {
-  const { '@context': _context, ...person } = personLd(i);
+  const isOrg = i.kind === 'Company' || i.kind === 'Group';
+  const sameAs = [...new Set((i.sameAs ?? []).filter((u): u is string => !!u))];
+  const mainEntity = isOrg
+    ? {
+      '@type': 'Organization',
+      '@id': `${i.url}#organization`,
+      url: i.url,
+      name: i.name,
+      description: i.description,
+      ...(sameAs.length ? { sameAs } : {}),
+    }
+    : (() => { const { '@context': _context, ...person } = personLd(i); return person; })();
   return {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
@@ -180,13 +202,23 @@ export function profilePageLd(i: ProfilePageInput) {
     ...(i.dateModified ? { dateModified: i.dateModified } : {}),
     ...(i.image ? { image: absolute(i.image) } : {}),
     publisher: organizationLd(i.locale),
-    mainEntity: person,
+    mainEntity,
   };
 }
 
-interface ArticleInput { url: string; headline: string; description: string; datePublished: string; dateModified?: string; image?: string; locale: Locale }
+interface ArticleInput {
+  url: string;
+  headline: string;
+  description: string;
+  datePublished: string;
+  dateModified?: string;
+  image?: string;
+  locale: Locale;
+  /** Entities (pakar/parties) this article is about. */
+  about?: readonly object[];
+}
 
-/** A page written by the site's founder (for example the manifesto). */
+/** A page written by the site's founder (for example the manifesto or a case article). */
 export function articleLd(i: ArticleInput) {
   return {
     '@context': 'https://schema.org',
@@ -198,6 +230,7 @@ export function articleLd(i: ArticleInput) {
     datePublished: i.datePublished,
     dateModified: i.dateModified ?? i.datePublished,
     ...(i.image ? { image: i.image } : {}),
+    ...(i.about && i.about.length ? { about: [...i.about] } : {}),
     author: authorLd(i.locale),
     publisher: organizationLd(i.locale),
   };

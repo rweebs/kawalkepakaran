@@ -15,7 +15,8 @@ const allPakar = await getPakar();
 const cases = (await getArsip()).sort((a, b) => b.data.archivedAt.getTime() - a.data.archivedAt.getTime() || a.data.title.localeCompare(b.data.title));
 const postsOf = (id: string) => cases.filter((c) => c.data.parties.includes(id)).length;
 const pakar = [...allPakar].sort((a, b) => postsOf(b.id) - postsOf(a.id) || a.data.name.localeCompare(b.data.name)).slice(0, 6);
-const claims = (await getKlaim()).filter((k) => !isGenerated(k)).slice(0, 5);
+const allClaims = (await getKlaim()).filter((k) => !isGenerated(k));
+const claims = allClaims.slice(0, 5);
 const nameOf = (id: string) => allPakar.find((p) => p.id === id)?.data.name ?? id;
 const recent = cases.slice(0, 5);
 const SECTIONS = [...HOME_SECTIONS];
@@ -24,6 +25,8 @@ const T = {
     title: 'Menguji klaim para pakar',
     description: 'Kawal Kepakaran menguji klaim para pakar: kredensial diperiksa, bukti dibuka, dan setiap pakar yang disebut berhak menjawab.',
     h1: 'Kawal Kepakaran', sub: 'Menguji klaim para pakar',
+    eyebrow: 'Cek fakta terbuka',
+    statCases: 'Kasus terbuka', statClaims: 'Cek klaim', statExperts: 'Pakar diperiksa',
     lead: 'Siapa pun bisa menyebut diri pakar. Kami memeriksa klaim kepakaran dengan bukti yang bisa dilacak, lalu membuka hasilnya beserta hak jawab. Isinya catatan dan pendapat penulis, bukan putusan.',
     claimsCta: 'Lihat cek klaim', methodCta: 'Cara kami memeriksa',
     emblemAlt: 'Lambang Kawal Kepakaran: gunungan wayang dengan timbangan',
@@ -51,6 +54,8 @@ const T = {
     title: 'Checking what experts claim',
     description: 'Kawal Kepakaran checks what experts claim: credentials verified, evidence opened, and every expert named has the right to reply.',
     h1: 'Kawal Kepakaran', sub: 'Checking what experts claim',
+    eyebrow: 'Open fact-check',
+    statCases: 'Open cases', statClaims: 'Claim checks', statExperts: 'Experts checked',
     lead: 'Anyone can call themselves an expert. We check claims of expertise against evidence that can be traced, then publish the result together with the right of reply. What you read is the author\'s notes and opinion, not a ruling.',
     claimsCta: 'See the claim checks', methodCta: 'How we check',
     emblemAlt: 'Kawal Kepakaran emblem: a wayang gunungan holding a pair of scales',
@@ -90,17 +95,16 @@ const websiteLd = {
 <BaseLayout title={T.title} description={T.description} path={localizedPath('home', locale)} locale={locale} jsonLd={websiteLd}>
   <SkyStage sectionIds={SECTIONS} />
   <div class="home-main">
-    <section id="operasi" class="home-section container">
-      <div class="home-hero">
-        <div class="glass stack">
-          <div class="stack">
-            <h1>{T.h1}</h1>
-            <p class="hero-sub">{T.sub}</p>
-            <p class="lead muted">{T.lead}</p>
-            <div class="btn-row">
-              <a class="btn" href={routePath('claims', locale)}>{T.claimsCta}</a>
-              <a class="btn" href={routePath('method', locale)}>{T.methodCta}</a>
-            </div>
+    <section id="operasi" class="home-band home-band--hero">
+      <div class="container home-hero">
+        <div class="home-hero__copy stack">
+          <span class="hero-eyebrow">{T.eyebrow}</span>
+          <h1>{T.h1}</h1>
+          <p class="hero-sub">{T.sub}</p>
+          <p class="lead">{T.lead}</p>
+          <div class="btn-row">
+            <a class="btn" href={routePath('claims', locale)}>{T.claimsCta}</a>
+            <a class="btn btn--outline-light" href={routePath('method', locale)}>{T.methodCta}</a>
           </div>
         </div>
         <figure class="home-hero__art">
@@ -109,78 +113,96 @@ const websiteLd = {
       </div>
     </section>
 
+    <div class="home-stats-band">
+      <div class="container">
+        <dl class="home-stats">
+          <div class="home-stats__item"><dt>{T.statCases}</dt><dd>{cases.length}</dd></div>
+          <div class="home-stats__item"><dt>{T.statClaims}</dt><dd>{allClaims.length}</dd></div>
+          <div class="home-stats__item"><dt>{T.statExperts}</dt><dd>{allPakar.length}</dd></div>
+        </dl>
+      </div>
+    </div>
+
     {/* Placement follows the reader's questions: what happened (the case and its verdicts), how was it decided and about whom
         (method, experts), how can I help, and finally the right of reply, so fairness is the last word on the page. */}
-    <section id="bukti" class="home-section container home-pair" data-reveal>
-      <div class="glass stack" data-reveal-item>
-        <h2>{T.caseH}</h2>
-        <p class="lead">{T.caseLead(cases.length)}</p>
-        <ul class="stack">
-          {recent.map((c) => <li><a href={arsipPath(c.id, locale)}>{c.data.title}</a></li>)}
-        </ul>
-        <div class="btn-row"><a class="btn" href={routePath('archive', locale)}>{T.caseCta}</a></div>
-      </div>
-      <div class="glass stack" data-reveal-item>
-        <h2>{T.claimsH}</h2>
-        {claims.length === 0 ? (
-          <p class="muted">{T.noClaims}</p>
-        ) : (
+    <section id="bukti" class="home-band home-band--surface" data-reveal>
+      <div class="container home-pair">
+        <div class="glass stack" data-reveal-item>
+          <div class="section-head"><span class="section-head__bar section-head__bar--primary" aria-hidden="true"></span><h2>{T.caseH}</h2></div>
+          <p class="lead">{T.caseLead(cases.length)}</p>
           <ul class="stack">
-            {claims.map((k) => (
-              <li>
-                <VerdictBadge verdict={k.data.verdict} locale={locale} />{' '}
-                <a href={localizedPath('claims', locale, k.id)}>{locale === 'id' ? k.data.claim : k.data.claimEn}</a>
-                <span class="muted"> · {nameOf(k.data.pakar)}</span>
-              </li>
-            ))}
+            {recent.map((c) => <li><a href={arsipPath(c.id, locale)}>{c.data.title}</a></li>)}
           </ul>
-        )}
-        <p><a href={routePath('claims', locale)}>{T.claimsAll} →</a></p>
-      </div>
-    </section>
-
-    <section id="siapa" class="home-section container home-pair" data-reveal>
-      <div class="glass stack" data-reveal-item>
-        <h2>{T.howH}</h2>
-        <ol class="stack">
-          {T.steps.map(([h, p]) => <li><strong>{h}.</strong> {p}</li>)}
-        </ol>
-        <p><a href={routePath('method', locale)}>{T.methodLink} →</a></p>
-      </div>
-      <div class="glass stack" data-reveal-item>
-        <h2>{T.pakarH}</h2>
-        {pakar.length === 0 ? (
-          <p class="muted">{T.noPakar}</p>
-        ) : (
-          <ul class="stack">
-            {pakar.map((p) => <li><a href={localizedPath('experts', locale, p.id)}>{p.data.name}</a> <span class="muted">· {p.data.field}</span></li>)}
-          </ul>
-        )}
-        <p><a href={routePath('experts', locale)}>{T.pakarAll} →</a></p>
-      </div>
-    </section>
-
-    <section id="kontribusi" class="home-section container" data-reveal>
-      <div class="glass stack">
-        <h2>{T.contribH}</h2>
-        <p class="lead">{T.contribLead}</p>
-        <ul class="kontribusi-rules muted">
-          {T.rules.map((r) => <li>{r}</li>)}
-        </ul>
-        <div class="btn-row">
-          <a class="btn" href={routePath('suggest', locale)}>{T.suggest}</a>
-          <a class="btn" href={`${SITE.repo}/blob/main/CONTRIBUTING.md`} rel="noopener noreferrer" target="_blank">{T.how}</a>
-          <a class="btn" href={`${SITE.repo}/issues/new/choose`} rel="noopener noreferrer" target="_blank">{T.send}</a>
+          <div class="btn-row"><a class="btn" href={routePath('archive', locale)}>{T.caseCta}</a></div>
+        </div>
+        <div class="glass stack" data-reveal-item>
+          <div class="section-head"><span class="section-head__bar section-head__bar--secondary" aria-hidden="true"></span><h2>{T.claimsH}</h2></div>
+          {claims.length === 0 ? (
+            <p class="muted">{T.noClaims}</p>
+          ) : (
+            <ul class="stack">
+              {claims.map((k) => (
+                <li>
+                  <VerdictBadge verdict={k.data.verdict} locale={locale} />{' '}
+                  <a href={localizedPath('claims', locale, k.id)}>{locale === 'id' ? k.data.claim : k.data.claimEn}</a>
+                  <span class="muted"> · {nameOf(k.data.pakar)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p><a class="section-more" href={routePath('claims', locale)}>{T.claimsAll} →</a></p>
         </div>
       </div>
     </section>
 
-    <section id="jawaban" class="home-section container" data-reveal>
-      <div class="glass stack">
-        <h2>{T.answerH}</h2>
-        <p class="lead">{T.answerLead}</p>
-        <p class="muted lead">{T.answerMuted}</p>
-        <a class="btn" href={routePath('reply', locale)}>{T.replyCta}</a>
+    <section id="siapa" class="home-band home-band--page" data-reveal>
+      <div class="container home-pair">
+        <div class="glass stack" data-reveal-item>
+          <div class="section-head"><span class="section-head__bar section-head__bar--primary" aria-hidden="true"></span><h2>{T.howH}</h2></div>
+          <ol class="stack">
+            {T.steps.map(([h, p]) => <li><strong>{h}.</strong> {p}</li>)}
+          </ol>
+          <p><a class="section-more" href={routePath('method', locale)}>{T.methodLink} →</a></p>
+        </div>
+        <div class="glass stack" data-reveal-item>
+          <div class="section-head"><span class="section-head__bar section-head__bar--secondary" aria-hidden="true"></span><h2>{T.pakarH}</h2></div>
+          {pakar.length === 0 ? (
+            <p class="muted">{T.noPakar}</p>
+          ) : (
+            <ul class="stack">
+              {pakar.map((p) => <li><a href={localizedPath('experts', locale, p.id)}>{p.data.name}</a> <span class="muted">· {p.data.field}</span></li>)}
+            </ul>
+          )}
+          <p><a class="section-more" href={routePath('experts', locale)}>{T.pakarAll} →</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kontribusi" class="home-band home-band--surface" data-reveal>
+      <div class="container">
+        <div class="glass stack">
+          <div class="section-head"><span class="section-head__bar section-head__bar--primary" aria-hidden="true"></span><h2>{T.contribH}</h2></div>
+          <p class="lead">{T.contribLead}</p>
+          <ul class="kontribusi-rules muted">
+            {T.rules.map((r) => <li>{r}</li>)}
+          </ul>
+          <div class="btn-row">
+            <a class="btn" href={routePath('suggest', locale)}>{T.suggest}</a>
+            <a class="btn btn--secondary" href={`${SITE.repo}/blob/main/CONTRIBUTING.md`} rel="noopener noreferrer" target="_blank">{T.how}</a>
+            <a class="btn btn--secondary" href={`${SITE.repo}/issues/new/choose`} rel="noopener noreferrer" target="_blank">{T.send}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="jawaban" class="home-band home-band--page" data-reveal>
+      <div class="container">
+        <div class="glass stack">
+          <div class="section-head"><span class="section-head__bar section-head__bar--secondary" aria-hidden="true"></span><h2>{T.answerH}</h2></div>
+          <p class="lead">{T.answerLead}</p>
+          <p class="muted lead">{T.answerMuted}</p>
+          <div class="btn-row"><a class="btn" href={routePath('reply', locale)}>{T.replyCta}</a></div>
+        </div>
       </div>
     </section>
   </div>

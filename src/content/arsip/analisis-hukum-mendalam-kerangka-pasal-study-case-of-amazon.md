@@ -1,7 +1,6 @@
 ---
 title: "Analisis Hukum Mendalam & Kerangka Pasal — Study Case of PT Amazon Web Services Indonesia, Makarim & Taira S."
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-mendalam-kerangka-pasal-study-case-of-amazon"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Amazon.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -410,7 +409,7 @@ Seluruh berkas bukti berikut bersumber dari `actor/Amazon/source/` kecuali dinya
 \end{center}
 ```
 
-**E-002** — Tangkapan layar thread akun "InfraLoka ceogenz" (akun Rahmat) dan "Amazon BezosGuy", 10–11 Mei 2026, memuat ujaran merendahkan. *Claimant-reported screenshot.*
+**E-002** — Tangkapan layar thread akun "perusahaan penulis ceogenz" (akun Rahmat) dan "Amazon BezosGuy", 10–11 Mei 2026, memuat ujaran merendahkan. *Claimant-reported screenshot.*
 
 ---
 
@@ -760,4 +759,4 @@ Seluruh berkas bukti berikut bersumber dari `actor/Amazon/source/` kecuali dinya
 
 > Laporan ini adalah analisis hukum independen yang disusun untuk membantu Rahmat Wibowo mempersiapkan forum Klarifikasi Perselisihan Hubungan Industrial di Suku Dinas Tenaga Kerja, Transmigrasi dan Energi Kota Administrasi Jakarta Selatan pada 27 Juli 2026. **Ini bukan nasihat hukum formal** dan bukan pengganti pendampingan advokat berlisensi PERADI. Seluruh pasal dikutip dan diverifikasi langsung dari salinan PDF resmi peraturan perundang-undangan yang tersedia bagi penyusun; penerapan akhir pasal terhadap fakta tetap berada pada kewenangan pejabat Sudinaker, penyidik kepolisian, dan/atau hakim yang berwenang. Status afiliasi akun-akun media sosial berlabel "Amazon" dengan PT Amazon Web Services Indonesia belum dikonfirmasi independen di luar bantahan tertulis Makarim & Taira S. untuk dua akun tertentu; bagian laporan yang bergantung pada akun-akun tersebut disajikan sebagai bukti pola dan konteks, bukan dalil final.
 
-**#amazon #Infraloka #RahmatWibowo #AEGIS**
+**#amazon #perusahaan penulis #RahmatWibowo #AEGIS**

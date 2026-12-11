@@ -1,7 +1,6 @@
 ---
 title: "I Filed a Police Complaint Against Nomni AI: Here's What Happened"
-sourceUrl: "https://www.infraloka.co.id/blog/i-filed-a-police-complaint-against-nomni-ai-heres-what-happened"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *An update to my ongoing labor dispute with Nomni AI (nomni.ai), PT Nomnie Technologies Indonesia, formerly Liven: on 8 September 2026 I filed a formal complaint with Polda Metro Jaya. This post describes what happened, from my side, and why I filed it. Under Indonesian criminal procedure, the parties named in a complaint like mine are, at this stage, "terlapor" (reported parties) — not "tersangka" (suspects) or convicted defendants. Nothing below is a finding of guilt; it's a description of what I reported and asked police to investigate.*
 
-This continues the account I've already written about my probation-period termination and bipartite dispute with Nomni AI ([the fuller account is here](/arsip/artikel/aegis-investigative-report-rahmat-wibowo-vs-pt-nomnie-technologies-indonesia-nomni-ai-labor-dispute-panel-verdict)). This post covers what happened after that dispute moved into mediation, and why I ultimately went to the police.
+This continues the account I've already written about my probation-period termination and bipartite dispute with Nomni AI ([the fuller account is here](/kasus/artikel/aegis-investigative-report-rahmat-wibowo-vs-pt-nomnie-technologies-indonesia-nomni-ai-labor-dispute-panel-verdict)). This post covers what happened after that dispute moved into mediation, and why I ultimately went to the police.
 
 ## What led to the complaint
 

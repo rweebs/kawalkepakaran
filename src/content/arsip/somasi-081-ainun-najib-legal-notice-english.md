@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 081/SOMASI/RW/X/2026: Ainun Najib (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-081-ainun-najib-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -38,7 +37,7 @@ I never intended to threaten to kill anyone, and I was not summoned by the polic
 
 ## Aggravating factors I cited
 
-His account is verified with about 158,300 followers, so a statement from it travels further. The letter also refers to a 1 October 2023 post from the account, a GIF captioned "wanna watch the blacklist?", in a thread about a person fired from AWS. It states plainly that this post is not yet enough to show defamation on its own, and uses it only as pattern and context, with the right to file a complaint reserved. I learned of it in October 2026.
+His account is verified with about 158,300 followers, so a statement from it travels further. The letter also refers to a 1 October 2023 post from the account, a GIF captioned "wanna watch the case record?", in a thread about a person fired from AWS. It states plainly that this post is not yet enough to show defamation on its own, and uses it only as pattern and context, with the right to file a complaint reserved. I learned of it in October 2026.
 
 ## What I asked for
 

@@ -8,7 +8,7 @@ export interface TimelineEvent {
   slug: string;
   date: string; // YYYY-MM-DD
   title: string;
-  channel: 'LinkedIn' | 'Blog InfraLoka' | 'Threads' | 'Situs ini';
+  channel: 'LinkedIn' | 'Blog penulis' | 'Threads' | 'Situs ini';
   paragraphs: string[];
   sources: TimelineLink[];
   related: TimelineRelated[];
@@ -162,7 +162,7 @@ export const EVENTS: TimelineEvent[] = [
     channel: 'LinkedIn',
     paragraphs: [
       'Pada hari ini saya mengunggah beberapa kiriman tentang Abil Sudarman. Dalam satu unggahan saya menyebut skor ZeroGPT dan IQ saya sendiri, lalu menuduh Abil sebagai drop out BINUS yang mengajukan CV palsu ke KORIKA dan mendesak agar ia dilaporkan. Dalam unggahan lain, saya menandai banyak orang dan lembaga, menuduhnya melakukan kecurangan, pemalsuan kredensial, eksploitasi finansial, dan manipulasi dokumen, dan menyebutnya penipu yang harus disingkirkan dari Indonesia.',
-      'Saya juga mempromosikan layanan InfraLoka "Somasi as a Service" sambil mencantumkan hal-hal yang saya tulis tentang Abil, dan menulis bahwa ia munafik karena membangun mereknya dengan mengkritik pendidikan AI lalu memasarkan sekolahnya sendiri.',
+      'Saya juga mempromosikan layanan "Somasi as a Service" milik saya sambil mencantumkan hal-hal yang saya tulis tentang Abil, dan menulis bahwa ia munafik karena membangun mereknya dengan mengkritik pendidikan AI lalu memasarkan sekolahnya sendiri.',
       'Bahasa pada hari ini adalah yang paling keras yang pernah saya pakai tentang Abil.',
     ],
     sources: [
@@ -240,7 +240,7 @@ export const EVENTS: TimelineEvent[] = [
     channel: 'LinkedIn',
     paragraphs: [
       'Saya menerbitkan perbandingan lima situs produk di Asia Tenggara lewat benchmark PageSpeed, dengan mempersoalkan apakah situs-situs itu benar-benar direkayasa atau hanya dibuat dengan "vibe coding". Dalam tulisan itu saya juga menyebut Abil Sudarman, Marchel Shevchenko, dan Muhammad Alif Ramadhan dan menulis tentang dugaan pemalsuan kredensial mereka.',
-      'Perlu saya tegaskan: perbandingan itu juga menempatkan situs InfraLoka milik saya sendiri di samping situs-situs lain. Itu kepentingan saya, dan pembaca berhak mempertimbangkannya.',
+      'Perlu saya tegaskan: perbandingan itu juga menempatkan situs milik saya sendiri di samping situs-situs lain. Itu kepentingan saya, dan pembaca berhak mempertimbangkannya.',
     ],
     sources: [
       { label: 'Tulisan di LinkedIn', url: PULSE + 'five-sites-one-question-did-anyone-engineer-just-vibe-rahmat-wibowo-lzewc/' },
@@ -279,28 +279,24 @@ export const EVENTS: TimelineEvent[] = [
     slug: 'somasi-kedua-kepada-korika',
     date: '2026-07-28',
     title: 'Saya mempublikasikan somasi kedua kepada KORIKA',
-    channel: 'Blog InfraLoka',
+    channel: 'Blog penulis',
     paragraphs: [
       'Saya mempublikasikan somasi kedua dan terakhir kepada KORIKA, menyatakan akan melapor ke polisi dan menempuh jalur pidana dan perdata, serta menuntut pemecatan tidak hormat terhadap para admin dan pimpinan, dengan tenggat 21 Juli 2026. Somasi itu terkait dugaan perundungan dan pencemaran nama baik terhadap saya.',
       'Somasi ini ditujukan kepada KORIKA dan pengurusnya, bukan kepada Abil Sudarman, tetapi lahir dari perselisihan yang sama. Isinya adalah posisi hukum saya, bukan putusan.',
     ],
-    sources: [{ label: 'Tulisan di blog InfraLoka', url: 'https://www.infraloka.co.id/blog/somasi-kedua-dan-terakhir-study-case-of-korika' }],
+    sources: [],
     related: [{ label: 'Somasi Kedua dan Terakhir', href: A + 'somasi-kedua-dan-terakhir-study-case-of-korika' }],
   },
   {
-    slug: 'artikel-di-blog-infraloka',
+    slug: 'artikel-di-blog-penulis',
     date: '2026-07-28',
-    title: 'Saya menerbitkan artikel-artikel saya di blog InfraLoka',
-    channel: 'Blog InfraLoka',
+    title: 'Saya menerbitkan artikel-artikel saya di blog pribadi',
+    channel: 'Blog penulis',
     paragraphs: [
-      'Saya menerbitkan di blog InfraLoka sejumlah artikel yang sebelumnya terbit di LinkedIn: laporan investigasi tentang kredensial Abil Sudarman, studi kasus Dunning-Kruger yang merinci tindakan hukum yang saya ajukan, tiga artikel "Phantom CEO", artikel tentang celah verifikasi gelar luar negeri, dan analisis Kampus Malaka dan ASSAI.',
-      'Dalam salah satu artikel saya juga menyebut Abil dan sesama "phantom CEO" dengan nada mengejek dan membandingkan mereka dengan pembangunan InfraLoka milik saya. Saya mengakui perbandingan itu menguntungkan citra saya sendiri.',
+      'Saya menerbitkan di blog pribadi saya sejumlah artikel yang sebelumnya terbit di LinkedIn: laporan investigasi tentang kredensial Abil Sudarman, studi kasus Dunning-Kruger yang merinci tindakan hukum yang saya ajukan, tiga artikel "Phantom CEO", artikel tentang celah verifikasi gelar luar negeri, dan analisis Kampus Malaka dan ASSAI.',
+      'Dalam salah satu artikel saya juga menyebut Abil dan sesama "phantom CEO" dengan nada mengejek dan membandingkan mereka dengan pembangunan proyek milik saya sendiri. Saya mengakui perbandingan itu menguntungkan citra saya sendiri.',
     ],
-    sources: [
-      { label: 'Laporan investigasi', url: 'https://www.infraloka.co.id/blog/investigative-report-unpacking-the-credentials-of-abil-sudarman' },
-      { label: 'Studi kasus Dunning-Kruger', url: 'https://www.infraloka.co.id/blog/the-dunning-kruger-effect-in-edtech-a-case-study-that-should-alarm-us-all' },
-      { label: 'The Paper Wall', url: 'https://www.infraloka.co.id/blog/the-paper-wall-why-a-university-can-t-be-built-in-a-month-case-study-of-abil-sudarman-school-of-artificial-intelligence-and-malaka-campus' },
-    ],
+    sources: [],
     related: [
       { label: 'Studi kasus Dunning-Kruger', href: A + 'the-dunning-kruger-effect-in-edtech-a-case-study-that-should-alarm-us-all' },
       { label: 'The Phantom CEO', href: A + 'the-phantom-ceo-why-fraud-is-gen-z-s-fastest-growing-side-hustle-abil-sudarman-muhammad-alif-ramadhan-marchel-shevchenko' },
@@ -346,7 +342,7 @@ export const EVENTS: TimelineEvent[] = [
     related: [
       { label: 'Semua artikel', href: '/kasus/abil-sudarman/artikel' },
       { label: 'Laporan investigasi', href: A + 'investigative-report-unpacking-the-credentials-of-abil-sudarman' },
-      { label: 'Laporan riset mendalam', href: A + 'deep-research-report-rahmat-wibowo-infraloka-vs-abil-sudarman-assai-a-confidence-scored-credential-verification' },
+      { label: 'Laporan riset mendalam', href: A + 'deep-research-report-rahmat-wibowo-vs-abil-sudarman-assai-a-confidence-scored-credential-verification' },
     ],
   },
   {

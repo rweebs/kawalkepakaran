@@ -1,7 +1,6 @@
 ---
 title: "Fomo Employer Label “DANA”: Case Record and Notice"
-sourceUrl: "https://www.infraloka.co.id/blog/fomo-employer-label-dana-case-record-and-notice"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -28,13 +27,13 @@ I do not publish account names or personal names here. The thread and date are e
   3. Report chapter 33 (the report records this thread without a usable URL)
   4. Report chapter 34: <https://fomo.id/beranda/activity/9892834>
 
-The 22 comments are mostly neutral (people who say they only just found the story), or are complaints from people whose comments were reposted outside Fomo and who ask why they were included in a somasi. A few insult the subject mildly, such as saying he is “gila” (crazy) or calling the reposting “tolol” (stupid). Some repeat allegations about the subject's family business that the thread does not source. None of the labelled comments contains a threat.
+The 22 comments are mostly neutral (people who say they only just found the story), or are complaints from people whose comments were reposted outside Fomo and who ask why they were included in a somasi. A few insult the subject mildly, such as saying he is “gila” (crazy) or calling the reposting “[disunting]” (stupid). Some repeat allegations about the subject's family business that the thread does not source. None of the labelled comments contains a threat.
 
 Measured against the articles mapped in my case analysis (KUHP Articles 433, 434, 436, 441 and 483), these labelled comments do not appear to supply the elements of an offence. I am not asking anyone to treat them as one.
 
 ## Legal basis
 
-The articles I rely on are quoted in full, in Indonesian with an English translation, in a separate post: [Legal Basis: KUHP 2023 and the 2024 ITE Law](/arsip/artikel/legal-basis-kuhp-2023-and-uu-ite-2024-defamation-threats-cyberbullying-and-corporate-liability-english). In short:
+The articles I rely on are quoted in full, in Indonesian with an English translation, in a separate post: [Legal Basis: KUHP 2023 and the 2024 ITE Law](/kasus/artikel/legal-basis-kuhp-2023-and-uu-ite-2024-defamation-threats-cyberbullying-and-corporate-liability-english). In short:
 
 - **ITE Law, as amended by Law No. 1 of 2024:** Article 27A (defamation by electronic means) with Article 45 paragraphs (4) to (7), including the complaint requirement and the exceptions for public interest and self-defence. It applied from 2 January 2024 until the KUHP took effect.
 - **KUHP (Law No. 1 of 2023, in force since 2 January 2026):** Articles 433 to 438 and 440 to 442 on defamation, slander and insult, and Article 483 on threats.

@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Abu Hanif Muhammad Syarubany: A Cross-Border Cease-and-Desist Over LinkedIn Comments"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-abu-hanif-syahrubany-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -25,7 +24,6 @@ In the somasi, I asked him to remove the comments, stop repeating the accusation
 
 The letter also laid out my understanding of how Indonesian law might apply extraterritorially to conduct originating from South Korea, and noted that South Korea has its own defamation and insult provisions and that Indonesia and South Korea have an extradition treaty — I'm including that as part of what I wrote in the letter, not as a claim that any of those cross-border mechanisms have actually been invoked. As of this writing, I don't have confirmation of whether Mr. Syarubany responded by the deadline, and no police report or lawsuit has been filed over this matter that I can point to here.
 
-I'm documenting this because it's a direct account of a legal notice I sent over comments I found damaging to my professional reputation, and because I believe the underlying sequence — public comments, a request for clarification, then being blocked — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm documenting this because it's a direct account of a legal notice I sent over comments I found damaging to my professional reputation, and because I believe the underlying sequence — public comments, a request for clarification, then being blocked — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #IndonesiaLaw #Defamation #LinkedInDispute #CrossBorderLaw #CeaseAndDesist
-

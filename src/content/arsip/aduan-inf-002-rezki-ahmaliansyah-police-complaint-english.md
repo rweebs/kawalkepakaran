@@ -1,7 +1,6 @@
 ---
 title: "Police Complaint Case Code INF-002: Rezki Ahmaliansyah (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-inf-002-rezki-ahmaliansyah-police-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -74,4 +73,3 @@ The draft complaint asks Bareskrim Polri to:
 Mr. Rezki Ahmaliansyah is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #PoliceComplaint #SexualViolence #UUTPKSLaw #Elektronik
-

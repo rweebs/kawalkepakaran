@@ -169,10 +169,10 @@ export const klaimSchema = klaimBase.superRefine((k, ctx) => {
 export const arsipKind = z.enum(['somasi', 'aduan', 'ringkasan', 'analisis', 'catatan']);
 export const arsipStatus = z.enum(['dikirim', 'diajukan', 'dijawab', 'diputus', 'tidak-diketahui']);
 
-/** A post copied from the Infraloka blog's Professional Blacklist section. Procedural status only. */
+/** A published case record. Procedural status only. */
 export const arsipSchema = z.object({
   title: z.string().min(1),
-  sourceUrl: httpsUrl,
+  sourceUrl: httpsUrl.optional(),
   archivedAt: z.coerce.date(),
   lang: z.enum(['id', 'en']),
   kind: arsipKind,

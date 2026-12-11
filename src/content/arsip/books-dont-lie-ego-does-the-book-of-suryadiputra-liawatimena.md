@@ -1,7 +1,6 @@
 ---
 title: "Books Don't Lie, Ego Does: The Book of Suryadiputra Liawatimena — A Trilingual Reasoning Audit"
-sourceUrl: "https://www.infraloka.co.id/blog/books-dont-lie-ego-does-the-book-of-suryadiputra-liawatimena"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -194,7 +193,7 @@ A stronger discussion would handle one proposition at a time. A book citation sh
 
 ## Relation to the earlier Suryadiputra article
 
-This page has a deliberately narrow purpose. The earlier article, [Six Acts, One Chat Thread, and a Credential That Kept Losing Arguments](/arsip/artikel/six-acts-one-chat-thread-and-a-credential-that-kept-losing-arguments-study-case-of-dr-suryadiputra-liawatimena-s-kom-pgdip-app-sci), focuses on a separate sequence concerning legal citations, administrative rules, credentials, and proverbs. This article focuses on the “book” sequence and its philosophical reasoning. Keeping the two records separate reduces context collapse and search-intent overlap.
+This page has a deliberately narrow purpose. The earlier article, [Six Acts, One Chat Thread, and a Credential That Kept Losing Arguments](/kasus/artikel/six-acts-one-chat-thread-and-a-credential-that-kept-losing-arguments-study-case-of-dr-suryadiputra-liawatimena-s-kom-pgdip-app-sci), focuses on a separate sequence concerning legal citations, administrative rules, credentials, and proverbs. This article focuses on the “book” sequence and its philosophical reasoning. Keeping the two records separate reduces context collapse and search-intent overlap.
 
 ## Right of reply and correction policy
 
@@ -202,13 +201,11 @@ Suryadiputra Liawatimena and every participant represented in these images are i
 
 ## Related reading
 
-- Use [A Field Guide to Logical Fallacies](https://www.infraloka.co.id/blog/a-field-guide-to-logical-fallacies-lessons-from-an-unexpected-teacher) to distinguish evidence from authority, ridicule, and personal framing.
-- Compare this book-centered record with the separate [Suryadiputra Liawatimena credentials and legal-citations analysis](/arsip/artikel/six-acts-one-chat-thread-and-a-credential-that-kept-losing-arguments-study-case-of-dr-suryadiputra-liawatimena-s-kom-pgdip-app-sci).
-- Read the broader account of the [KORIKA dispute involving Suryadiputra Liawatimena](/arsip/artikel/expelled-for-telling-the-truth-korika-s-politics-and-legal-case-lead-by-oskar-riandi-suryadiputra-liawatimena-and-indra-kesuma).
-- Review another multilingual example in the [Rahmat Wibowo–Gatot Gunarso fallacy audit](/arsip/artikel/rahmat-wibowo-vs-gatot-gunarso-a-trilingual-logical-fallacy-audit).
+- Use A Field Guide to Logical Fallacies to distinguish evidence from authority, ridicule, and personal framing.
+- Compare this book-centered record with the separate [Suryadiputra Liawatimena credentials and legal-citations analysis](/kasus/artikel/six-acts-one-chat-thread-and-a-credential-that-kept-losing-arguments-study-case-of-dr-suryadiputra-liawatimena-s-kom-pgdip-app-sci).
+- Read the broader account of the [KORIKA dispute involving Suryadiputra Liawatimena](/kasus/artikel/expelled-for-telling-the-truth-korika-s-politics-and-legal-case-lead-by-oskar-riandi-suryadiputra-liawatimena-and-indra-kesuma).
+- Review another multilingual example in the [Rahmat Wibowo–Gatot Gunarso fallacy audit](/kasus/artikel/rahmat-wibowo-vs-gatot-gunarso-a-trilingual-logical-fallacy-audit).
 
 ---
-
-*Published by Rahmat Wibowo, Founder & CEO, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
 
 #LogicalFallacies #CriticalThinking #SuryadiputraLiawatimena #Books #Hanzi #Pinyin #MediaLiteracy

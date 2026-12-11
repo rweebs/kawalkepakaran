@@ -7,7 +7,7 @@ import { EXPERT_MATERIALS, getPakar, isGenerated, klaimForPakar } from '../../li
 import { articlesForPakar, arsipPath, KIND_LABEL, STATUS_LABEL } from '../../lib/arsip';
 import { truncateAtWord } from '../../lib/seo';
 import { profilePageLd } from '../../lib/schema-org';
-import { pakarOg } from '../../lib/og';
+import { pakarOg, siteOg } from '../../lib/og';
 import { pakarFeedChannel, pakarFeedPath } from '../../lib/pakar-feed';
 import { SITE } from '../../lib/site';
 import { UI } from '../../i18n/ui';
@@ -22,15 +22,34 @@ const { id, locale = 'id' } = Astro.props as { id: string; locale?: Locale };
 const pakar = (await getPakar()).find((p) => p.id === id)!;
 const generated = isGenerated(pakar);
 const claims = await klaimForPakar(id);
-const articles = await articlesForPakar(id);
+const articles = await articlesForPakar(id, locale);
 const path = localizedPath('experts', locale, id);
 const alternates = { id: localizedPath('experts', 'id', id), en: localizedPath('experts', 'en', id) };
 const summary = locale === 'id' ? pakar.data.summary : pakar.data.summaryEn;
 const interest = locale === 'id' ? pakar.data.interest : pakar.data.interestEn;
 const limits = locale === 'id' ? pakar.data.limits : pakar.data.limitsEn;
-const description = truncateAtWord(`${pakar.data.name}: ${summary}`, 160);
-const ld = profilePageLd({ url: new URL(path, SITE.url).toString(), name: pakar.data.name, field: pakar.data.field, description, locale,
-  sameAs: pakar.data.credentials.map((c) => c.source), image: pakarOg(pakar.id, locale, pakar.data.name).src });
+const clean = (s: string) => s.replace(/["“”&]/g, '').replace(/\s+/g, ' ').trim();
+const firstTopic = articles[0]?.data.title ? clean(articles[0].data.title) : '';
+const rawDesc = generated
+  ? locale === 'id'
+    ? `${pakar.data.name} (${pakar.data.field}): disebut dalam ${articles.length} catatan kasus${claims.length ? ` dan ${claims.length} dokumen` : ''}${firstTopic ? `, termasuk ${firstTopic}` : ''}. Catatan penulis dan hak jawab terbuka.`
+    : `${pakar.data.name} (${pakar.data.field}): named in ${articles.length} case record${articles.length === 1 ? '' : 's'}${claims.length ? ` and ${claims.length} document${claims.length === 1 ? '' : 's'}` : ''}${firstTopic ? `, including ${firstTopic}` : ''}. Author notes with open right of reply.`
+  : `${pakar.data.name} (${pakar.data.field}): ${summary}`;
+const description = truncateAtWord(clean(rawDesc), 150);
+const pageTitle = generated
+  ? clean(`${pakar.data.name} — ${locale === 'id' ? `${articles.length} Catatan Kasus` : `${articles.length} Case Record${articles.length === 1 ? '' : 's'}`}`)
+  : clean(`${pakar.data.name} — ${locale === 'id' ? 'Profil & Cek Klaim' : 'Profile & Claim Checks'}`);
+const ogTitle = clean(`${pakar.data.name} (${pakar.data.field}) · ${locale === 'id' ? 'Kawal Kepakaran' : 'Kawal Kepakaran'}`);
+const ld = profilePageLd({
+  url: new URL(path, SITE.url).toString(),
+  name: pakar.data.name,
+  field: pakar.data.field,
+  kind: pakar.data.kind,
+  description,
+  locale,
+  sameAs: pakar.data.credentials.map((c) => c.source),
+  image: generated ? siteOg(locale).src : pakarOg(pakar.id, locale, pakar.data.name).src,
+});
 // Hand-made profiles get their own feed and share links; generated (archive) profiles get neither.
 const feedHref = pakarFeedPath(id, locale);
 const feeds = generated ? [] : [{ title: pakarFeedChannel(pakar.data.name, locale).name, href: feedHref }];
@@ -48,7 +67,7 @@ const T = {
     posts: 'Posts that name this party', status: 'Status', interest: 'The author\'s interest', limits: 'What this does not prove', follow: 'Follow this expert (RSS)' },
 }[locale];
 ---
-<BaseLayout title={`${pakar.data.name}: ${T.profile}`} description={description} path={path} locale={locale} alternates={alternates} jsonLd={generated ? undefined : ld} image={generated ? undefined : pakarOg(pakar.id, locale, pakar.data.name)} feeds={feeds}
+<BaseLayout title={pageTitle} ogTitle={ogTitle} description={description} path={path} locale={locale} alternates={alternates} jsonLd={ld} image={generated ? undefined : pakarOg(pakar.id, locale, pakar.data.name)} feeds={feeds}
   breadcrumbs={[{ name: T.crumb, path: routePath('experts', locale) }, { name: pakar.data.name, path }]}>
   <article class="reading">
     <h1>{pakar.data.name}</h1>

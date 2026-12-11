@@ -8,7 +8,7 @@ import { ASC_LON, MC_LON, PLANETS, PLANET_GLYPHS, type SkyState } from '../../li
 import { formatSignPosition, toSignPosition } from '../../lib/anak-langit/sky-math';
 import AnakLangitSky from './AnakLangitSky';
 
-// Ported from infraloka/src/app/story/anak-langit/AnakLangitChapter.tsx and translated to Indonesian.
+// Interactive "Anak Langit" biographical sky chapter.
 
 const MOON_FILL = { gold: ['#e8c67c', 11], silver: ['#9aa2cc', 13], dark: [null, 0] } as const;
 const VS = '︎';

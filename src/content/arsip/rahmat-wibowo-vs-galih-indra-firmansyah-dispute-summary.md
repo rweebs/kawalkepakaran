@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Galih Indra Firmansyah: A Cease-and-Desist Over Tweets About My AWS Departure"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-galih-indra-firmansyah-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -27,7 +26,6 @@ I want to be direct about my own position on the substance: I did not leak inter
 
 On 30 August 2026, I sent a formal somasi (cease-and-desist letter, No. 028/SOMASI/RW/VIII/2026) to Galih Indra Firmansyah, with copies noted to BCA and to the UGM alumni association (KAGAMA), given his stated affiliations with both. In it, I asked him to, within three calendar days: delete the posts in question, including the 2023 thread and the 2026 quote-repost; issue a public apology on @gif_tech acknowledging the claims about data leaking and contract exposure were unfounded; stop any further statements along these lines; and pay immaterial damages, calculated by reference to the defamation and slander provisions of Indonesia's new Criminal Code (Pasal 433 jo. Pasal 441, and Pasal 434 jo. Pasal 441 KUHP Baru). The letter noted that if the deadline passed without resolution, I intended to consider filing separate police reports and a civil claim, and it invited him to reach out directly to resolve the matter by agreement instead.
 
-I'm not a lawyer, and a somasi is a demand letter, not a verdict. Whether any of the legal provisions I cited actually apply is something only a court or investigator could determine — I'm laying out my own reasoning for why I believe they might, not asserting that they do. I'm documenting this because it's a direct, factual account of a dispute I'm currently pursuing through the proper legal channels, and because I believe it's relevant to anyone evaluating this situation. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm not a lawyer, and a somasi is a demand letter, not a verdict. Whether any of the legal provisions I cited actually apply is something only a court or investigator could determine — I'm laying out my own reasoning for why I believe they might, not asserting that they do. I'm documenting this because it's a direct, factual account of a dispute I'm currently pursuing through the proper legal channels, and because I believe it's relevant to anyone evaluating this situation. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #DefamationLaw #IndonesiaLaw #KUHPBaru #Somasi #ProfessionalReputation
-

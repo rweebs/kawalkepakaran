@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Prediksi Putusan — Study Case of Petra Barus"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-petra-barus"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Petra Barus.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -266,7 +265,7 @@ Korban mengalami dampak serius dari 2.5 tahun harassment:
 
 *Analisis disusun berdasarkan referensi hukum resmi: KUH Perdata dan KUHP No. 1 Tahun 2023. Mei 2026.*
 
-**#petrabarus #Infraloka #RahmatWibowo #AEGIS**
+**#petrabarus #perusahaan penulis #RahmatWibowo #AEGIS**
 
 ## Evidence & Digital Documentation
 

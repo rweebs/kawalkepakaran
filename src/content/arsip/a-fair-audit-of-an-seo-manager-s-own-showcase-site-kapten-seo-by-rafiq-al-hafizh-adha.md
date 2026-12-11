@@ -1,7 +1,6 @@
 ---
 title: "A Fair Audit of an SEO Manager's Own Showcase Site: Kapten SEO by Rafiq Al Hafizh Adha"
-sourceUrl: "https://www.infraloka.co.id/blog/a-fair-audit-of-an-seo-manager-s-own-showcase-site-kapten-seo-by-rafiq-al-hafizh-adha"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -81,4 +80,3 @@ If you are hiring for SEO, ask for:
 Mr. Rafiq Al Hafizh Adha is invited to respond, correct, or add context, for instance client results, the source of the ratings, or fixes already made. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #SEO #TechnicalSEO #PageSpeed #Accessibility #ProfessionalReview
-

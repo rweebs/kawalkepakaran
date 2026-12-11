@@ -1,7 +1,6 @@
 ---
 title: "Case Record: Polres Tangerang Selatan and Two Police Reports"
-sourceUrl: "https://www.infraloka.co.id/blog/polres-tangerang-selatan-police-reports-case-record-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"

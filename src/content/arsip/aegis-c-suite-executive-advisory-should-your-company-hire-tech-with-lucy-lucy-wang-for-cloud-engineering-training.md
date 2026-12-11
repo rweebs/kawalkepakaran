@@ -1,7 +1,6 @@
 ---
 title: "AEGIS C-Suite Executive Advisory: Should Your Company Hire \"Tech With Lucy\" (Lucy Wang) for Cloud Engineering Training?"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-c-suite-executive-advisory-should-your-company-hire-tech-with-lucy-lucy-wang-for-cloud-engineering-training"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -77,4 +76,4 @@ The AEGIS analysis concludes that the "Tech With Lucy" model is fundamentally an
 
 While highly effective for consumer-level certification chasing, it introduces severe risks when applied to enterprise environments. The C-Suite should reject this engagement for any technical or architectural consulting. If training is required, the enterprise should seek **Authentic Engineering partners** — firms or individuals with proven, rigorous academic backgrounds and demonstrated complex architectural execution in production environments.
 
-**#AEGIS #CSuiteAdvisory #CloudTraining #AWS #TechWithLucy #EngineeringRisk #Infraloka #RahmatWibowo**
+**#AEGIS #CSuiteAdvisory #CloudTraining #AWS #TechWithLucy #EngineeringRisk #the author's company #RahmatWibowo**

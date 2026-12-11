@@ -80,8 +80,10 @@ const lds = [
     {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
     {SITE.bingVerification && <meta name="msvalidate.01" content={SITE.bingVerification} />}
     <meta name="author" content={author ?? SITE.author} />
-    <meta name="theme-color" content="#0a0e1a" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1D3557" />
+    <meta name="color-scheme" content="light" />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -119,6 +121,7 @@ const lds = [
   </head>
   <body>
     <a class="skip-link" href="#main">{ui.skipToContent}</a>
+    <div class="accent-line" aria-hidden="true"></div>
     <DisclaimerBanner locale={locale} note={fiction} />
     <header class="nav">
       <div class="container">
@@ -155,7 +158,7 @@ const lds = [
     <script>import '../scripts/nav-menu';</script>
     <script>if (document.querySelector('[data-reveal]')) import('../scripts/reveal');</script>
     <footer class="footer"><div class="container">
-      <p>{!fiction && <>{ui.footer(SITE.author)} {ui.corrections}: <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. </>}{ui.projectOf} <a href="https://www.infraloka.co.id" rel="noopener noreferrer">InfraLoka</a>. <a href={routePath('policy', locale)}>{ui.policies}</a> · <a href={`${routePath('policy', locale)}#catatan-koreksi`}>{FOOT.log}</a> · <a href={routePath('updates', locale)}>{FOOT.updates}</a> · <a href={feedHref}>{ui.rss}</a> · <a href="/klaim.json">{ui.data}</a></p>
+      <p>{!fiction && <>{ui.footer(SITE.author)} {ui.corrections}: <a href={`mailto:${SITE.correctionsEmail}`}>{SITE.correctionsEmail}</a>. </>}<a href={routePath('policy', locale)}>{ui.policies}</a> · <a href={`${routePath('policy', locale)}#catatan-koreksi`}>{FOOT.log}</a> · <a href={routePath('updates', locale)}>{FOOT.updates}</a> · <a href={feedHref}>{ui.rss}</a> · <a href="/klaim.json">{ui.data}</a></p>
       {infoDay && !fiction && (
         <p class="muted footer__info">{FOOT.info}: <time datetime={infoDay}>{formatDateLocale(infoDay, locale)}</time>{checkedDay && <> · {FOOT.checked} <time datetime={checkedDay}>{formatDateLocale(checkedDay, locale)}</time></>} · <a href={routePath('monitor', locale)}>{FOOT.monitor}</a></p>
       )}

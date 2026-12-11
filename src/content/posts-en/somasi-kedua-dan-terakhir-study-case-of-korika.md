@@ -11,7 +11,7 @@ original: true
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Korika.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO**
 
 ---
 
@@ -55,4 +55,4 @@ Hormat saya,
 <br><br><br>
 **Rahmat Wibowo**
 
-**#korika #Infraloka #RahmatWibowo #AEGIS**
+**#korika #RahmatWibowo #AEGIS**

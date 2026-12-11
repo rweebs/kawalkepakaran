@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ASTERISMS, PLANETS, STARS, type SkyState } from '../../lib/anak-langit/sky-data';
 import type { SkySceneHandle } from '../../lib/anak-langit/SkyScene';
 
-// Ported from infraloka/src/app/story/anak-langit/{SkyStage,SkyFallback}.tsx.
+// Starfield stage and static fallback for the Anak Langit chapter.
 
 const C = 300;
 const R = 262;

@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. a Coordinated Group of ITB Alumni: A Cease-and-Desist Summary"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post is my own account of a cease-and-desist letter (somasi) I prepared and, according to my records, issued around 3 May 2026 to a group of individuals I identify as ITB (Institut Teknologi Bandung) alumni from a single graduating cohort, over what I allege was a coordinated harassment campaign against me across social media platforms from October 2023 to May 2026. A somasi is a pre-litigation legal notice under Indonesian civil procedure — it is not a court filing, a police report, or a finding of guilt, and I later drafted (but this post does not confirm was formally accepted or acted on by police) a police complaint document covering the same allegations. None of the people named or referenced below have had a chance to respond in this post, nothing here reflects any court or police determination, and I am not asserting that any individual committed a crime. Where I did not witness something directly myself, I am relying on screenshots and records I compiled, not independent verification.*
 
-This is a distinct, narrower account than the broader institutional case I've written about separately involving AWS and ITB's curriculum. This post covers specifically the group cease-and-desist I prepared naming a group of individual alumni accounts, not the university as an institution. I've also written individual accounts for some of the alumni involved: [Aria Ghora Prabono](/arsip/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/arsip/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello and Kelli](/arsip/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary), and [Naufaldi Rafif Satriya](/arsip/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary).
+This is a distinct, narrower account than the broader institutional case I've written about separately involving AWS and ITB's curriculum. This post covers specifically the group cease-and-desist I prepared naming a group of individual alumni accounts, not the university as an institution. I've also written individual accounts for some of the alumni involved: [Aria Ghora Prabono](/kasus/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/kasus/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello and Kelli](/kasus/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary), and [Naufaldi Rafif Satriya](/kasus/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary).
 
 ## What I allege happened
 
@@ -42,4 +41,3 @@ I drafted a police-complaint document covering the same underlying allegations, 
 I'm not a lawyer, and nothing in this post is legal advice. A cease-and-desist letter is a demand, not a verdict; the people I named remain, at most, potential respondents to a private legal notice, not defendants in any adjudicated case, unless and until an actual court or police process says otherwise.
 
 #ITBAlumni #CyberbullyingLaw #UUITE #DefamationLaw #IndonesiaLaw #Somasi
-

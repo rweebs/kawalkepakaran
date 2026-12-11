@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS HUKUM INDEPENDEN — Study Case of Nibras Maulana Meidiawan Dan Novellya Devivarlianti"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-independen-study-case-of-nibras-dan-novelya"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Nibras dan Novelya.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -322,4 +321,4 @@ Mengajukan **gugatan Perbuatan Melawan Hukum** kepada Pengadilan Negeri berdasar
 
 ![Lampiran B-1: Rangkaian tweet @Noveliya13 (Novellya Devivarlianti) 24–26 September 2023 — penghinaan berulang terhadap Korban termasuk label "sakit", ejekan atas hak hukum Korban, dan konfirmasi keterlibatan Nibras (Terlapor II)](/img/arsip-25db7f1db2b28b63a060982c.webp){width=85%}
 
-**#nibrasdannovelya #Infraloka #RahmatWibowo #AEGIS**
+**#nibrasdannovelya #perusahaan penulis #RahmatWibowo #AEGIS**

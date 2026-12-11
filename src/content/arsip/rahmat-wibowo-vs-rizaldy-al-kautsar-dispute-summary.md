@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Rizaldy Al Kautsar: A Cease-and-Desist Over Online Comments"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-rizaldy-al-kautsar-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -33,7 +32,6 @@ That deadline passed without a response, payment, apology, or content removal th
 
 ## Where things stand
 
-As of this writing, I have not filed a police report or a lawsuit over this matter. I sent a somasi, the response deadline passed, and I have an internal legal analysis recommending that I consider a police report next. I'm publishing this account because I believe it's a fair, factual record of the dispute as I understand it, not because any legal process has concluded anything. If Rizaldy Al Kautsar U. is not, in fact, the person behind these accounts, or has an explanation I haven't accounted for, I have no way to reflect that here, and I'd welcome hearing it directly. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+As of this writing, I have not filed a police report or a lawsuit over this matter. I sent a somasi, the response deadline passed, and I have an internal legal analysis recommending that I consider a police report next. I'm publishing this account because I believe it's a fair, factual record of the dispute as I understand it, not because any legal process has concluded anything. If Rizaldy Al Kautsar U. is not, in fact, the person behind these accounts, or has an explanation I haven't accounted for, I have no way to reflect that here, and I'd welcome hearing it directly. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #DefamationLaw #IndonesiaLaw #KUHPBaru #OnlineHarassment #CeaseAndDesist #CarnegieMellon
-

@@ -1,5 +1,4 @@
-// Indonesian translation of "Finding Light in the Quiet", the founder's story at https://www.infraloka.co.id/story
-// (source: infraloka/src/app/story/content.tsx). The closing MESSAGE is written for this site.
+// Indonesian version of "Finding Light in the Quiet", the author's personal story. The closing MESSAGE is written for this site.
 
 export interface Chapter {
   id: string;
@@ -10,15 +9,14 @@ export interface Chapter {
   tags?: string[];
 }
 
-export const SOURCE_URL = 'https://www.infraloka.co.id/story';
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/rahmatwi/';
 
 export const HERO = {
   kicker: 'Kisah Penggagas',
   title: 'Menemukan Cahaya dalam Keheningan',
   badges: ['Pemimpin berbasis AI', 'Pemimpin yang melayani'],
-  lead: 'Catatan orang pertama tentang jalan yang ditempuh Rahmat Wibowo hingga mendirikan InfraLoka: perjuangan, data, kesehatan mental, dan upaya yang masih terus berjalan untuk membangun komunitas talenta teknologi Indonesia.',
-  photoAlt: 'Rahmat Wibowo, penggagas gerakan Operasi Ababil dan pendiri InfraLoka',
+  lead: 'Catatan orang pertama tentang jalan yang ditempuh Rahmat Wibowo dalam membangun inisiatif teknologi independen: perjuangan, data, kesehatan mental, dan upaya yang masih terus berjalan untuk membangun komunitas talenta teknologi Indonesia.',
+  photoAlt: 'Rahmat Wibowo, penggagas Kawal Kepakaran',
 };
 
 export const chapters: Chapter[] = [
@@ -152,11 +150,11 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    id: 'infraloka',
+    id: 'karya',
     eyebrow: 'Bab 12',
-    title: 'Mendirikan InfraLoka',
+    title: 'Membangun Inisiatif Teknologi Independen',
     body: [
-      'Karena saya ingat betapa bingungnya saya dulu ketika mencoba menemukan arah sendiri di dunia teknologi, saya mendirikan InfraLoka pada Maret 2026 dari keyakinan sederhana: ia harus menjadi jembatan bagi talenta teknologi Indonesia untuk belajar bersama, bertukar pengalaman, dan menjangkau peluang global.',
+      'Karena saya ingat betapa bingungnya saya dulu ketika mencoba menemukan arah sendiri di dunia teknologi, saya memulai inisiatif teknologi dan komunitas independen pada Maret 2026 dari keyakinan sederhana: ia harus menjadi jembatan bagi talenta teknologi Indonesia untuk belajar bersama, bertukar pengalaman, dan menjangkau peluang global.',
       'Selangkah demi selangkah, bersama teman-teman yang memiliki visi yang sama, kami membangun forum diskusi terbuka dan ruang belajar di Discord dan kanal edukasi, inisiatif mentoring dan sesi berbagi pengetahuan bersama para praktisi infrastruktur, jejaring talenta muda yang terus mendalami Cloud, DevOps, dan Platform Engineering, serta konten edukasi berbahasa Indonesia yang ditulis agar benar-benar mudah dipahami.',
       'Misi ini tidak pernah tentang capaian pribadi. Ini tentang bagaimana kita tumbuh lebih jauh, bersama-sama, sebagai satu ekosistem, dan tentang memanfaatkan AI secara sengaja dan sering, agar setiap orang dalam perjalanan itu bisa bergerak lebih cepat dan dilayani lebih baik.',
     ],
@@ -177,7 +175,7 @@ export const chapters: Chapter[] = [
     body: [
       'Jika ada yang bertanya mengapa saya memilih mendokumentasikan perjalanan ini sedemikian rinci, jawaban jujurnya adalah rasa syukur. Setiap orang memulai dari garis yang berbeda, dengan keistimewaan dan pergumulan yang berbeda. Menengok ke belakang, dari anak yang kesulitan makan, menjadi mahasiswa yang bergulat dengan pikirannya sendiri, hingga seseorang yang pernah menarik diri dari dunia selama satu setengah tahun, saya menyadari betapa banyak yang saya utangkan kepada rahmat Tuhan, dukungan keluarga, dan bimbingan para dokter serta sahabat sepanjang jalan.',
       'Secara statistik, menghadapi tantangan kesehatan mental yang serius sambil tetap menyelesaikan studi dan membangun karier bukanlah jalan yang mudah. Tetapi saya tidak melihatnya sebagai bukti bahwa saya istimewa. Saya melihatnya sebagai pengingat bahwa tidak ada keadaan yang benar-benar mustahil untuk dipulihkan, jika kita mau meminta bantuan dan menolak menyerah.',
-      'Setiap kesempatan yang diberikan kepada saya (kuliah di ITB, magang di perusahaan teknologi, hingga akhirnya mendirikan InfraLoka) adalah amanah yang harus saya bayar dengan terus membantu siapa pun yang membutuhkan uluran tangan.',
+      'Setiap kesempatan yang diberikan kepada saya (kuliah di ITB, magang di perusahaan teknologi, hingga akhirnya membangun inisiatif teknologi independen) adalah amanah yang harus saya bayar dengan terus membantu siapa pun yang membutuhkan uluran tangan.',
       'Jika membantu untuk merangkum bidang teknis yang terus saya pelajari dan dalami: platform cloud di AWS, Google Cloud, dan Microsoft Azure; infrastructure-as-code dan konfigurasi dengan Terraform dan Ansible; kontainer dan orkestrasi dengan Docker, Kubernetes, dan ArgoCD; observabilitas dengan Datadog, CloudWatch, dan Prometheus/Grafana; bahasa pemrograman termasuk Go, Python, TypeScript, C#, dan Java; kerangka kerja web seperti React, Next.js, .NET, dan Spring Boot; serta basis data meliputi PostgreSQL, Redis, MongoDB, dan MySQL.',
       'Tetapi di atas semua perangkat dalam daftar itu, nilai yang paling saya pelajari dari tahun-tahun tersulit sederhana saja: kerendahan hati untuk terus belajar, keberanian untuk meminta bantuan ketika terasa sakit, dan ketulusan dalam mengulurkan tangan kepada orang lain.',
     ],

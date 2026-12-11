@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Aria Ghora Prabono: A Cease-and-Desist Letter Over Online Mockery"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post describes a cease-and-desist letter (Somasi No. 009/SOMASI/RW/VIII/2026) that I sent to Mr. Aria Ghora Prabono, holder of the X (Twitter) account @ariaghora, on 28 August 2026. This is a demand letter I drafted and sent myself, without legal counsel — it is not a police report, not a criminal complaint, and not a court filing. No investigation or court proceeding has found Mr. Prabono guilty of anything, and he has not had a chance to respond in this post. Everything below is my account of what I believe happened and what I demanded, based on posts I documented myself. Where I'm inferring something rather than stating a fact I witnessed directly, I've tried to say so.*
 
-This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Kadek Surya Mahardika](/arsip/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello Faria and Maria “Khelli”](/arsip/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english)), [Naufaldi Rafif Satriya](/arsip/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/arsip/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
+This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Kadek Surya Mahardika](/kasus/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello Faria and Maria “Khelli”](/kasus/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english)), [Naufaldi Rafif Satriya](/kasus/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/kasus/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
 
 ## Background
 
@@ -42,4 +41,3 @@ I stated in the letter that if the deadline passed without a response I consider
 I'm documenting this because the somasi is a real step I took and I believe the underlying sequence of events — posts I read as demeaning, sent to me nearly three years after they were made — is relevant to anyone evaluating this dispute. A cease-and-desist letter is a demand, not a finding by any court or authority, and I recognize Mr. Prabono may disagree with my characterization of his posts or my legal analysis. If he responds, or if I take further formal legal steps, I intend to update this record accordingly.
 
 #IndonesiaLaw #LegalDispute #Defamation #ITELaw #CrossBorderLaw #CeaseAndDesist
-

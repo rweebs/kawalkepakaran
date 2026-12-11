@@ -1,7 +1,6 @@
 ---
 title: "Legal Assessment and Media Ethics Review: Study Case of Yuliyanti Anggraeni (Kilat.com)"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-legal-assessment-study-case-of-kilat-group"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *An AEGIS investigative report examining journalism ethics, social media defamation, and corporate liabilities under Indonesian Civil and Criminal Law.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -59,4 +58,4 @@ Pada Juni 2026, Yuliyanti Anggraeni (News Editor di PT Kilat Republik Indonesia 
 1. **Prediksi Pidana:** Ancaman kumulatif pidana penjara hingga 4 tahun (setelah penambahan 1/3 Pasal 441) akibat penyalahgunaan profil pers/jurnalis untuk menyebarkan narasi fitnah tanpa verifikasi.
 2. **Tanggung Jawab Perdata & Etika Pers:** Perusahaan pers (PT Kilat Republik Indonesia) berpotensi terseret dalam gugatan perdata Pasal 1367 KUHPerdata apabila perbuatan dilakukan dengan memanfaatkan identitas kerja media.
 
-**#KilatCom #YuliyantiAnggraeni #JournalismEthics #RahmatWibowo #Infraloka #AEGIS**
+**#KilatCom #YuliyantiAnggraeni #JournalismEthics #RahmatWibowo #perusahaan penulis #AEGIS**

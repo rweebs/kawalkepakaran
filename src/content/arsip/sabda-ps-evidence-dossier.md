@@ -1,7 +1,6 @@
 ---
 title: "Sabda PS: Evidence Dossier"
-sourceUrl: "https://www.infraloka.co.id/blog/sabda-ps-evidence-dossier"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -11,11 +10,11 @@ draft: false
 ---
 ![Sabda PS evidence dossier header](/img/arsip-dossier-sabda-ps-header.webp)
 
-*Founder at Zenleap, former CEO at Zenius Education. Evidence captured June 21, 2026 and drawn from the comparative analysis published by InfraLoka.*
+*Founder at Zenleap, former CEO at Zenius Education. Evidence captured June 21, 2026 and drawn from the comparative analysis published by the author's company.*
 
 ## Snapshot
 
-Sabda PS is the founder of Zenleap and a former CEO at Zenius Education. His Instagram audience was recorded at 90.8K followers on June 21, 2026. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
+Sabda PS is the founder of Zenleap and a former CEO at Zenius Education. His Instagram audience was recorded at 90.8K followers on June 21, 2026. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
 
 ## Verified record
 
@@ -56,12 +55,12 @@ The weighted score is **36.0 out of 100**.
 
 - This is an assessment based on public sources captured on June 21, 2026. It describes a website and a public profile, not the person's character or whole career.
 - A missing graduation date on a public profile is not evidence that a degree was not completed. It only means the record cannot be verified from that source.
-- Sabda PS or his representatives may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id). Verified corrections will be published here.
+- Sabda PS or his representatives may reply or request a correction at [[redacted]](mailto:[redacted]). Verified corrections will be published here.
 
 ## Sources
 
 - LinkedIn Corporation. (2026, June 21). Public profile data.
 - Wappalyzer Technology Profiler. (2026, June 21). Technology audit.
 - Google PageSpeed Insights. (2026, June 21). Google Lighthouse v13.6.0.
-- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
-- Also in this series: [Timothy Ronald](/arsip/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/arsip/artikel/raymond-chin-evidence-dossier) · [Jerome Polin Sijabat](/arsip/artikel/jerome-polin-evidence-dossier) · [David Alfa Sunarna](/arsip/artikel/david-alfa-sunarna-evidence-dossier)
+- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
+- Also in this series: [Timothy Ronald](/kasus/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/kasus/artikel/raymond-chin-evidence-dossier) · [Jerome Polin Sijabat](/kasus/artikel/jerome-polin-evidence-dossier) · [David Alfa Sunarna](/kasus/artikel/david-alfa-sunarna-evidence-dossier)

@@ -1,7 +1,6 @@
 ---
 title: "Legal Risk Analysis & Judgment Prediction"
-sourceUrl: "https://www.infraloka.co.id/blog/legal-risk-analysis-judgment-prediction"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Coordinated ITB.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -137,7 +136,6 @@ These factors significantly shift the likelihood toward severe judicial outcomes
 
 > This report is an independent analysis based on legal research and case history. **This is not formal legal advice.** Legal actions should be taken in consultation with a licensed legal counsel (PERADI). Probabilities may change based on evidentiary quality, newly discovered facts, and judicial discretion.
 
-**#coordinateditb #Infraloka #RahmatWibowo #AEGIS**
+**#coordinateditb #the author's company #RahmatWibowo #AEGIS**
 
-Related: [Marcello Faria: Letter of Demand No. 017 (English)](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english).
-
+Related: [Marcello Faria: Letter of Demand No. 017 (English)](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english).

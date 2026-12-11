@@ -2,7 +2,7 @@
 import { findPersonalData } from '../src/lib/privacy.ts';
 
 // The author's own address, and an institutional address that the posts quote from a document (not a person's contact).
-const ALLOWED_EMAILS = new Set(['rahmat.wibowo21@gmail.com', 'rektor@itb.ac.id', 'admin@infraloka.co.id']);
+const ALLOWED_EMAILS = new Set(['rahmat.wibowo21@gmail.com', 'rektor@itb.ac.id']);
 
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
 
@@ -150,12 +150,11 @@ export function trimMentions(text) {
   return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), removed };
 }
 
-/** Frontmatter of an archived post. Values are JSON, which is valid YAML, so quotes and colons in a title are safe. */
-export function frontmatter({ title, slug, lang, kind, status, parties, trimmed, archivedAt, draft = true }) {
+/** Frontmatter of a migrated case post. Values are JSON, which is valid YAML, so quotes and colons in a title are safe. */
+export function frontmatter({ title, lang, kind, status, parties, trimmed, archivedAt, draft = true }) {
   return [
     '---',
     `title: ${JSON.stringify(title)}`,
-    `sourceUrl: ${JSON.stringify(`https://www.infraloka.co.id/blog/${slug}`)}`,
     `archivedAt: ${archivedAt}`,
     `lang: ${JSON.stringify(lang)}`,
     `kind: ${JSON.stringify(kind)}`,
@@ -318,15 +317,132 @@ export function klaimFromDocument({ party, article, draft = true }) {
 export const klaimId = (party, articleSlug) => `${party}--${articleSlug}`;
 
 /**
- * Root-relative links in a copied post point at the Infraloka blog's own address space, which does not exist on this site. A /blog link
- * goes to the archive copy when that post was copied (`copied` holds the slugs) and to the original blog otherwise; /in/ links are
- * LinkedIn profiles; anything else root-relative goes to the original site. Images, external links, anchors and mail links stay.
+ * Sanitize a case slug to remove brand references, punitive "blacklist" labels, and conclusory criminal/defamatory terms.
+ */
+export function sanitizeSlug(slug) {
+  let s = slug.toLowerCase();
+  s = s.replace(/(?:^|-)(?:from-|at-|by-|of-|on-)?infra-?loka(?=-|$)/g, '');
+  s = s.replace(/(?:^|-)(?:professional-)?blacklist(?:ed|ing|s)?(?=-|$)/g, '');
+  s = s.replace(/(?:^|-)daftar-hitam(?=-|$)/g, '');
+  s = s.replace(/(?:^|-)(?:scammers?|fraudsters?|criminals?|villains?)(?=-|$)/g, '-party');
+  s = s.replace(/(?:^|-)(?:scams?|frauds?)(?=-|$)/g, '-dispute');
+  s = s.replace(/(?:^|-)(?:penipu|kriminal|koruptor|bajingan|pembohong)(?=-|$)/g, '-pihak');
+  s = s.replace(/(?:^|-)penipuan(?=-|$)/g, '-sengketa');
+  s = s.replace(/-+/g, '-').replace(/^-+|-+$/g, '').replace(/^vs-/, '');
+  return s || 'kasus';
+}
+
+/**
+ * Strip all InfraLoka attribution footers, domain URLs, emails, and inline brand mentions from markdown text.
+ */
+export function stripInfraloka(md, lang = 'en') {
+  const orgLabel = lang === 'id' ? 'perusahaan penulis' : "the author's company";
+  const blogLabel = lang === 'id' ? 'catatan penulis' : "the author's notes";
+  return md
+    // Drop attribution footer lines referencing InfraLoka
+    .replace(/^\s*[*_]?(?:Published|Originally published|Dipublikasikan|Diterbitkan)\b[^\n]*infra-?loka[^\n]*[*_]?\s*$/gim, '')
+    // Drop markdown links whose visible text is just InfraLoka or its domain
+    .replace(/\[(?:[^\]]*infra-?loka[^\]]*)\]\(https?:\/\/(?:www\.)?infra-?loka\.(?:co\.id|com)[^)]*\)/gi, '')
+    // Unwrap other markdown links pointing to infraloka domains into plain text
+    .replace(/\[([^\]]+)\]\(https?:\/\/(?:www\.)?infra-?loka\.(?:co\.id|com)[^)]*\)/gi, '$1')
+    // Remove bare infraloka URLs
+    .replace(/https?:\/\/(?:www\.)?infra-?loka\.(?:co\.id|com)[^\s)>\]]*/gi, '')
+    // Remove infraloka email addresses
+    .replace(/[a-zA-Z0-9._%+-]+@infra-?loka\.(?:co\.id|com)/gi, '[redacted]')
+    // Remove infraloka hashtags (including compound tags like #infralokabuilds)
+    .replace(/#infra-?loka[a-z0-9_-]*/gi, '')
+    // Replace blog/domain mentions
+    .replace(/\bblog\s+infra-?loka\b/gi, blogLabel)
+    .replace(/\binfra-?loka\.(?:co\.id|com)\b/gi, blogLabel)
+    .replace(/\binfra-?loka(?:'s|'s)\b/gi, lang === 'id' ? 'perusahaan penulis' : "the author's")
+    .replace(/\bPT\.?\s+infra-?loka(?:\s+[A-Z][a-zA-Z]+)*\b/gi, orgLabel)
+    .replace(/\binfra-?loka\b/gi, orgLabel)
+    .replace(/\n{3,}/g, '\n\n')
+    .trimEnd();
+}
+
+/**
+ * Neutralize punitive "blacklist" labels, ad hominem slurs, and unhedged criminal accusations
+ * under UU No. 1 Tahun 2023 (KUHP) Pasal 433, 434, and 441 while preserving statutory citations.
+ */
+export function sanitizeKuhp(text, { isTitle = false, lang = 'en' } = {}) {
+  const recordLabel = lang === 'id' ? 'Catatan Kasus' : 'Case Record';
+  let out = text
+    // Strip punitive hashtags
+    .replace(/(?:^|\s)#(?:ProfessionalBlacklist|Blacklist|DaftarHitam|DaftarHitamProfesional)\b/gi, '')
+    // Neutralize punitive blacklist labels
+    .replace(/\bProfessional\s+Blacklist\b/gi, recordLabel)
+    .replace(/\bDaftar\s+Hitam\s+Profesional\b/gi, 'Catatan Kasus')
+    .replace(/\bDaftar\s+Hitam\b/gi, 'Catatan Kasus')
+    .replace(/\bblacklisted\b/gi, 'documented in case records')
+    .replace(/\bblacklisting\b/gi, 'case documentation')
+    .replace(/\bblacklist(?:s)?\b/gi, 'case record');
+
+  if (isTitle) {
+    out = out
+      .replace(/\bscammers?\b/gi, 'Disputed Party')
+      .replace(/\bfraudsters?\b/gi, 'Disputed Party')
+      .replace(/\bvillains?\b/gi, 'Party')
+      .replace(/\bpenipu\b/gi, 'Pihak yang Disengketakan')
+      .replace(/\bkriminal\b/gi, 'Pihak Terkait Perkara')
+      .replace(/\bkoruptor\b/gi, 'Pihak Terkait Dugaan Penyimpangan')
+      .replace(/\bpembohong\b/gi, 'Pihak dengan Klaim Dipersoalkan')
+      .replace(/(?<!alleged\s)\b(scam|fraud)\b(?!\s+(?:allegation|claim|report|complaint|law|act|statute|case|dispute))/gi, 'Alleged $1')
+      .replace(/(?<!dugaan\s)\bpenipuan\b/gi, 'Dugaan Penipuan')
+      .replace(/(?<!alleged\s)\bcriminal\b(?!\s+(?:code|law|complaint|report|procedure|justice|investigation|defamation))/gi, 'Alleged Unlawful')
+      .replace(/\b(?:idiot|moron|scum|scumbag|bajingan|bangsat|tolol|bodoh|goblok)\b/gi, '[disunting]')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  } else {
+    // Neutralize direct ad hominem profanity/slurs outside blockquotes
+    out = out.split('\n').map((line) => {
+      if (/^\s*>/.test(line)) return line;
+      return line.replace(/\b(?:bajingan|bangsat|keparat|tolol|goblok|idiot|moron|scumbag|piece of shit|pathetic loser)\b/gi, '[disunting]');
+    }).join('\n');
+  }
+  return out;
+}
+
+const KUHP_SLUR = /\b(?:bajingan|bangsat|keparat|tolol|goblok|idiot|moron|scumbag|piece of shit|pathetic loser)\b/i;
+const KUHP_FAMILY_SMEAR = /\b(?:istrinya|suaminya|anak-anaknya|keluarganya|his wife|her husband|his children|her children)\b[^\n]{0,80}\b(?:memalukan|tidak bermoral|aib|kotor|sampah|shameful|immoral|disgrace|trash|scum)\b/i;
+const KUHP_UNHEDGED_CRIMINAL = /\b(?:is a|adalah)\s+(?:scammer|fraudster|thief|penipu|kriminal|pencuri|koruptor|maling|criminal(?!\s+(?:offense|offence|matter|case|act|charge|one|wrong|law|code|liability|provision)))\b/i;
+const KUHP_HEDGE = /\b(?:alleged|allegedly|according to|complaint|report|statute|pasal|kuhp|diduga|dugaan|menurut|berdasarkan|putusan|laporan|is not ["“]|not a ["“]?scammer)\b/i;
+
+/**
+ * Pre-publish UU No. 1 Tahun 2023 Pasal 433/434/441 red-flag scanner.
+ * Holds posts containing residual direct slurs, personal/family smears, or unhedged criminal guilt claims.
+ */
+export function kuhpFlags(text) {
+  const slurs = [];
+  const familySmears = [];
+  const unhedgedCriminal = [];
+  text.split('\n').forEach((line, i) => {
+    if (/^\s*>/.test(line)) return;
+    const item = { line: i + 1, text: line.trim().slice(0, 160) };
+    if (KUHP_SLUR.test(line)) slurs.push(item);
+    if (KUHP_FAMILY_SMEAR.test(line)) familySmears.push(item);
+    if (KUHP_UNHEDGED_CRIMINAL.test(line) && !KUHP_HEDGE.test(line)) unhedgedCriminal.push(item);
+  });
+  const action = slurs.length || familySmears.length || unhedgedCriminal.length ? 'hold' : 'pass';
+  return { slurs, familySmears, unhedgedCriminal, action };
+}
+
+/**
+ * Rewrite root-relative links in a migrated post. A /blog link goes to /kasus/artikel/<sanitized-slug> when migrated
+ * (`copied` may be a Set of slugs or a Map<sourceSlug, sanitizedSlug>) and is de-linked to plain text otherwise.
+ * /in/ links become LinkedIn profile URLs; other unknown root-relative links are de-linked so no infraloka.co.id URLs remain.
  */
 export function rewriteLinks(md, copied) {
   return md.replace(/(?<!!)\[([^\]]*)\]\((\/[^)\s]*)\)/g, (whole, text, href) => {
     const blog = href.match(/^\/blog\/([a-z0-9-]+)\/?(?:[?#].*)?$/);
-    if (blog) return copied.has(blog[1]) ? `[${text}](/arsip/artikel/${blog[1]})` : `[${text}](https://www.infraloka.co.id/blog/${blog[1]})`;
+    if (blog) {
+      if (copied instanceof Map) {
+        return copied.has(blog[1]) ? `[${text}](/kasus/artikel/${copied.get(blog[1])})` : text;
+      }
+      return copied.has(blog[1]) ? `[${text}](/kasus/artikel/${sanitizeSlug(blog[1])})` : text;
+    }
     if (href.startsWith('/in/')) return `[${text}](https://www.linkedin.com${href})`;
-    return `[${text}](https://www.infraloka.co.id${href})`;
+    if (/^\/(?:kasus|pakar|klaim|en|img|buku|tentang|metode|kebijakan|hak-jawab|disclaimer|pantau)\b/.test(href)) return whole;
+    return text;
   });
 }

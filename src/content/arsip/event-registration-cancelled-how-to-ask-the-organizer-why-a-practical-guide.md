@@ -1,7 +1,6 @@
 ---
 title: "Event Registration Cancelled? How to Ask the Organizer Why: A Practical Guide"
-sourceUrl: "https://www.infraloka.co.id/blog/event-registration-cancelled-how-to-ask-the-organizer-why-a-practical-guide"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 *A cancellation email with no reason is common, and it is easy to guess wrong about who did it. Here is a short, safe process that gets an answer without accusing anyone, using the DevFest Jakarta 2026 case as the example.*
 
-This guide draws on my own experience with [a cancelled DevFest Jakarta 2026 registration](/arsip/artikel/gdg-jakarta-devfest-jakarta-2026-registration-cancelled-by-organizer-what-the-record-shows). It is general advice, not legal advice.
+This guide draws on my own experience with [a cancelled DevFest Jakarta 2026 registration](/kasus/artikel/gdg-jakarta-devfest-jakarta-2026-registration-cancelled-by-organizer-what-the-record-shows). It is general advice, not legal advice.
 
 ## Step 1: Read what the email actually says
 
@@ -46,7 +45,7 @@ If there is no answer, use the organizer's official public channels: the communi
 
 ## What not to do
 
-- **Do not assume a person caused it.** A speaker on the poster is not necessarily on the organising team. In my case, Alvin Prayuda Juniarta Dwiyantoro is named on the poster as a workshop speaker, and no document I hold ties him to the cancellation. I wondered about him once, and the [record](/arsip/artikel/alvin-prayuda-juniarta-dwiyantoro-devfest-jakarta-2026-what-the-record-does-and-does-not-show) shows why that was a guess and not a finding.
+- **Do not assume a person caused it.** A speaker on the poster is not necessarily on the organising team. In my case, Alvin Prayuda Juniarta Dwiyantoro is named on the poster as a workshop speaker, and no document I hold ties him to the cancellation. I wondered about him once, and the [record](/kasus/artikel/alvin-prayuda-juniarta-dwiyantoro-devfest-jakarta-2026-what-the-record-does-and-does-not-show) shows why that was a guess and not a finding.
 - **Do not read a blank page as a block.** On LinkedIn, "This page doesn't exist" can mean a deleted profile, a changed URL, or a block. The page alone does not say which.
 - **Do not publish accusations before you have asked.** A public accusation closes the door on a simple correction.
 - **Do not post an unredacted screenshot.** Phone numbers and invoice numbers can be misused.
@@ -58,7 +57,4 @@ Some organizers do not reply, and in that case a public, factual record may be t
 ## Right of reply and correction policy
 
 Event organizers, including GDG Jakarta, are invited to send corrections or added context, including how they prefer to receive cancellation queries. If reliable evidence shows that any statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #AlvinPrayudaJuniartaDwiyantoro #EventManagement #CustomerRights #DevFestJakarta2026
+ #AlvinPrayudaJuniartaDwiyantoro #EventManagement #CustomerRights #DevFestJakarta2026

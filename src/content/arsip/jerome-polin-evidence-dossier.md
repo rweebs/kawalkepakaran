@@ -1,7 +1,6 @@
 ---
 title: "Jerome Polin Sijabat: Evidence Dossier"
-sourceUrl: "https://www.infraloka.co.id/blog/jerome-polin-evidence-dossier"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -11,11 +10,11 @@ draft: false
 ---
 ![Jerome Polin Sijabat evidence dossier header](/img/arsip-dossier-jerome-polin-header.webp)
 
-*CEO at Mantappu Academy, math and education content creator. Evidence captured June 21, 2026 and drawn from the comparative analysis published by InfraLoka.*
+*CEO at Mantappu Academy, math and education content creator. Evidence captured June 21, 2026 and drawn from the comparative analysis published by the author's company.*
 
 ## Snapshot
 
-Jerome Polin Sijabat is the CEO of Mantappu Academy and a math and education content creator. His Instagram audience was recorded at 9.5 million followers on June 21, 2026, the largest of the five people in this series. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
+Jerome Polin Sijabat is the CEO of Mantappu Academy and a math and education content creator. His Instagram audience was recorded at 9.5 million followers on June 21, 2026, the largest of the five people in this series. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
 
 ## Verified record
 
@@ -56,12 +55,12 @@ The weighted score is **38.5 out of 100**.
 
 - This is an assessment based on public sources captured on June 21, 2026. It describes a website and a public profile, not the person's character or whole career.
 - The comparison measures one website's engineering metrics. It does not assess his work in mathematics education, which the comparative analysis itself describes as exceptional.
-- Jerome Polin Sijabat or his representatives may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id). Verified corrections will be published here.
+- Jerome Polin Sijabat or his representatives may reply or request a correction at [[redacted]](mailto:[redacted]). Verified corrections will be published here.
 
 ## Sources
 
 - LinkedIn Corporation. (2026, June 21). Public profile data.
 - Wappalyzer Technology Profiler. (2026, June 21). Technology audit.
 - Google PageSpeed Insights. (2026, June 21). Google Lighthouse v13.6.0.
-- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
-- Also in this series: [Timothy Ronald](/arsip/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/arsip/artikel/raymond-chin-evidence-dossier) · [David Alfa Sunarna](/arsip/artikel/david-alfa-sunarna-evidence-dossier) · [Sabda PS](/arsip/artikel/sabda-ps-evidence-dossier)
+- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
+- Also in this series: [Timothy Ronald](/kasus/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/kasus/artikel/raymond-chin-evidence-dossier) · [David Alfa Sunarna](/kasus/artikel/david-alfa-sunarna-evidence-dossier) · [Sabda PS](/kasus/artikel/sabda-ps-evidence-dossier)

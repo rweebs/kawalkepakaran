@@ -57,7 +57,7 @@ The phantom CEO, still in his second year of Sarjana Teknik Elektro, who has nev
 
 ### What a Title Actually Requires
 
-This is not an argument against ambition. I believe in audacious goals. I built Infraloka while managing SRE responsibilities at Pertamina Marine Solution. I know what it means to build while working. But there is a categorical difference between building in earnest and performing building for an audience.
+This is not an argument against ambition. I believe in audacious goals. I built the author's company while managing SRE responsibilities at Pertamina Marine Solution. I know what it means to build while working. But there is a categorical difference between building in earnest and performing building for an audience.
 
 A CEO title without a registered entity is not a title. It is cosplay. A founder claim without a product is not a story of entrepreneurship. It is a story of branding. And the Indonesian market, the investors now demanding forensic diligence, the partners who have been burned by unicorn fraud, the employers who must evaluate these profiles, they are increasingly capable of telling the difference.
 
@@ -71,7 +71,7 @@ They are young people at the peak of Mount Stupid, and the Valley of Despair is 
 
 Indonesia deserves founders who build. Not founders who post.
 
-**#StartupIndonesia#GenZ#Leadership#DunningKruger#CredentialInflation#StartupEcosystem#Entrepreneurship#PhantomCEO#TechIndonesia#Accountability#eFishery#TrustEconomy#RahmatanLilAlamin#Infraloka**
+**#StartupIndonesia#GenZ#Leadership#DunningKruger#CredentialInflation#StartupEcosystem#Entrepreneurship#PhantomCEO#TechIndonesia#Accountability#eFishery#TrustEconomy#RahmatanLilAlamin**
 
 **References**
 

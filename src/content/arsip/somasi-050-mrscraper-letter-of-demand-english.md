@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 050/SOMASI/RW/IX/2026: MrScraper, Google, Amazon and Shopee (English + Bahasa Indonesia)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-050-mrscraper-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -116,7 +115,6 @@ The annex has 16 exhibits: the mrscraper.com pages and template catalogue, logos
 
 MrScraper, PT Pena Teknologi Indonesia, Mr. Cahyo Subroto, Google, Amazon and Shopee are each invited to respond, correct, or add context; a substantive reply may be published alongside this article. Para pihak di atas dipersilakan memberikan jawaban, koreksi, atau konteks tambahan, yang dapat dipublikasikan bersama tulisan ini.
 
-See also [Rahmat Wibowo vs. MrScraper](/arsip/artikel/rahmat-wibowo-vs-mrscraper-labor-dispute).
+See also [Rahmat Wibowo vs. MrScraper](/kasus/artikel/rahmat-wibowo-vs-mrscraper-labor-dispute).
 
 #Somasi #DisabilityRights #WebScraping #LegalNotice #HakPenyandangDisabilitas
-

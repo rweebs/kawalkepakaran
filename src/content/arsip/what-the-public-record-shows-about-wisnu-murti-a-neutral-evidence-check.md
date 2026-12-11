@@ -1,7 +1,6 @@
 ---
 title: "What the Public Record Shows About Wisnu Murti: A Neutral Evidence Check"
-sourceUrl: "https://www.infraloka.co.id/blog/what-the-public-record-shows-about-wisnu-murti-a-neutral-evidence-check"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -82,4 +81,3 @@ He is publicly visible as a content creator, with a corporate bio and a large In
 Mr. Wisnu Murti is invited to respond, correct, or add context, for instance whether his outside activities are disclosed or approved, or whether the accusation is simply wrong. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change. If the accusation is shown to be unfounded, I will say so plainly.
 
 #Evidence #ProfessionalReview #DueProcess
-

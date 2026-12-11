@@ -95,7 +95,7 @@ Pendiri muda yang sah dapat menyebutkan nama hukum entitasnya dan kapan didaftar
 
 **Gelar yang diraih terasa berbeda.** Ia hadir dengan bobot, dengan bukti, dengan jenis detail spesifik yang hanya ada ketika sesuatu benar-benar terjadi. Jika kisah seseorang tidak memiliki detail spesifik, itu karena tidak ada hal spesifik yang terjadi.
 
-[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) dari [InfraLoka](https://www.linkedin.com/company/infraloka/)
+[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) dari perusahaan penulis
 
 ![Isi artikel](/img/0a11689ac0811d8d5f923575.png)
 

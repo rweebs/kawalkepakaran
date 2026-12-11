@@ -1,8 +1,0 @@
----
-import Page from '../../../arsip/artikel/[slug].astro';
-import { arsipStaticPaths } from '../../../../lib/arsip';
-
-export const getStaticPaths = arsipStaticPaths;
-const { entry, shortTitle } = Astro.props;
----
-<Page entry={entry} shortTitle={shortTitle} locale="en" />

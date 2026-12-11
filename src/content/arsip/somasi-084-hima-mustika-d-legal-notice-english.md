@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 084/SOMASI/RW/X/2026: Hima Mustika D. (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-084-hima-mustika-d-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"

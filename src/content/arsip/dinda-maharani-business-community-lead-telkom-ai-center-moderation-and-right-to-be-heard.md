@@ -1,7 +1,6 @@
 ---
 title: "Who Moderates a Corporate-Branded Community? Dinda Maharani Aprilia, Telkom AI Center and the Right to Be Heard"
-sourceUrl: "https://www.infraloka.co.id/blog/dinda-maharani-business-community-lead-telkom-ai-center-moderation-and-right-to-be-heard"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -19,7 +18,7 @@ This is an opinion piece built on one case. It makes no claim about the characte
 
 In my complaint to the Telkom Integrity Line I wrote that I **suspect**, but have not proven, that the account "~Dinda Maharani" that removed me from the event group belongs to Dinda Maharani Aprilia, whose public LinkedIn profile says she is Business and Community Lead at Telkom AI Center. The match rests on the name and the affiliation alone. I have asked Telkom to verify it, and I treat it here as unconfirmed. If it is wrong, none of the role-based points below apply to that person.
 
-The facts of the removal are in [what the screenshots show](/arsip/artikel/dinda-maharani-whatsapp-account-removal-telkom-ai-center-what-the-screenshots-show).
+The facts of the removal are in [what the screenshots show](/kasus/artikel/dinda-maharani-whatsapp-account-removal-telkom-ai-center-what-the-screenshots-show).
 
 ## Why the moderator's role matters
 
@@ -49,12 +48,9 @@ I saw none of these in the group, but my view was limited to a screenshot and my
 
 ## What I asked for
 
-I did not ask for any action against an individual. I asked Telkom to review how decisions to remove participants are made and recorded. See [the seven requests](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do) and the [checklist for organisers](/arsip/artikel/what-a-corporate-logo-on-a-community-event-owes-participants-a-speaker-due-diligence-checklist).
+I did not ask for any action against an individual. I asked Telkom to review how decisions to remove participants are made and recorded. See [the seven requests](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do) and the [checklist for organisers](/kasus/artikel/what-a-corporate-logo-on-a-community-event-owes-participants-a-speaker-due-diligence-checklist).
 
 ## Right of reply and correction policy
 
 Dinda Maharani Aprilia, if the account is hers, and Telkom AI Center of Excellence are invited to send a response, correction or added context, including whether the identification is wrong. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change, and I will remove the identification promptly if it is shown to be mistaken.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DindaMaharaniAprilia #CommunityManagement #TelkomAICenter #RightOfReply
+ #DindaMaharaniAprilia #CommunityManagement #TelkomAICenter #RightOfReply

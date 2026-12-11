@@ -1,7 +1,6 @@
 ---
 title: "Laughter Is Not a Rebuttal: A Logic Audit of the Fuadit Muhammad and Plus62.ai Threads Debate"
-sourceUrl: "https://www.infraloka.co.id/blog/laughter-is-not-a-rebuttal-logic-audit-fuadit-muhammad-plus62-ai-threads"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -199,7 +198,7 @@ When asked about your work, answer with your work. When you want to challenge so
 - **Disclosure.** I own the account @rweebs21, a party to the thread, and I wrote the article *The Dunning-Kruger Effect in EdTech* (Wibowo, 2026) cited above. Fuadit's two posts can be read as responses to me, and "Somasi as a Service" is the name of a service I use. For that reason I rely on quotations and screenshots that readers can check for themselves.
 - **Right of reply.** Any party quoted may send a correction or response. A well-founded correction will be added to the next version.
 
-This post complements the [analysis of claims versus the verifiable record for Fuadit Muhammad and Plus62.ai](/arsip/artikel/fuadit-muhammad-plus62-ai-claims-vs-record).
+This post complements the [analysis of claims versus the verifiable record for Fuadit Muhammad and Plus62.ai](/kasus/artikel/fuadit-muhammad-plus62-ai-claims-vs-record).
 
 ## References
 

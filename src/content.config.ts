@@ -14,5 +14,6 @@ export const collections = {
   videos: defineCollection({ loader: glob({ pattern: '**/*.json', base: './src/content/videos' }), schema: videoSchema }),
   pakar: defineCollection({ loader: glob({ pattern: '**/*.json', base: './src/content/pakar', generateId }), schema: pakarSchema }),
   arsip: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/arsip' }), schema: arsipSchema }),
+  arsipId: defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/arsip-id' }), schema: arsipSchema }),
   klaim: defineCollection({ loader: glob({ pattern: '**/*.json', base: './src/content/klaim', generateId }), schema: klaimSchema }),
 };

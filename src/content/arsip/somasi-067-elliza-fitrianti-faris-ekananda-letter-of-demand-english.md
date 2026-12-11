@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 067/SOMASI/RW/IX/2026: Elliza Fitrianti and Faris Rizki Ekananda (English Translation of the Indonesian Letter)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-067-elliza-fitrianti-faris-ekananda-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -39,11 +38,11 @@ I cross-checked the two identities through their public profiles. The X account 
 
 **Mr. Ekananda (X, October–November 2023).**
 
-1. 3 October 2023: *"Successfully blacklisted at Fortune 500 companies, maybe that's what they meant"* (1,487 views, 15 likes). In my reading, this states as fact that I was blacklisted by Fortune 500 companies.
+1. 3 October 2023: *"Successfully documented in case records at Fortune 500 companies, maybe that's what they meant"* (1,487 views, 15 likes). In my reading, this states as fact that I was documented in case records by Fortune 500 companies.
 2. 19 October 2023, replying to another account: *"More content, bro,"* with a link to an Instagram Reel (2,200 views). In my reading, he was supplying "content" to discuss me publicly.
 3. 30 November 2023, replying to another account: *"Impressive that you guys made him create a new account,"* with a screenshot of my personal Instagram profile (62 views). In my reading, this mocked me and spread a screenshot of my private profile.
 
-I read three posts in under two months as a pattern, not a single lapse. I state that I know of no decision, judgment or document saying I have "many cases" or am blacklisted by Fortune 500 companies, and that neither recipient provided evidence.
+I read three posts in under two months as a pattern, not a single lapse. I state that I know of no decision, judgment or document saying I have "many cases" or am documented in case records by Fortune 500 companies, and that neither recipient provided evidence.
 
 ![Evidence B-1: the 30 November 2023 post by @lahkokdeadline](/img/arsip-somasi-067-elliza-faris-008.webp)
 
@@ -58,7 +57,7 @@ I wrote the letter myself, without a lawyer. It cites, with full article text, A
 By **Wednesday, 23 September 2026, 09:00 WIB**, I asked each recipient, according to their own conduct, to:
 
 1. Delete the posts and replies described (including the link to the "Kawal Rahmat Wibowo" account) and all copies or screenshots circulated;
-2. Publish a public apology on their own accounts for at least 30 days, withdrawing the "many cases" and "Fortune 500 blacklist" statements, acknowledging they never worked with me and had no evidence, and expressing regret;
+2. Publish a public apology on their own accounts for at least 30 days, withdrawing the "many cases" and "Fortune 500 case record" statements, acknowledging they never worked with me and had no evidence, and expressing regret;
 3. Stop further statements or public pointing that attack my honour;
 4. Pay compensation, each;
 5. Provide any written evidence for their statements, or a written denial if they say they do not own or control the accounts.
@@ -88,4 +87,3 @@ After the deadline I stated I would file complaints with the Indonesian National
 Ms. Elliza Fitrianti and Mr. Faris Rizki Ekananda are each invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

@@ -1,7 +1,6 @@
 ---
 title: "Public Complaint No. 063/ADUAN/RW/09/2026: Ferry Irwandi and the \"2026 Crisis\" Content (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-063-ferry-irwandi-crisis-2026-public-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -58,4 +57,3 @@ It cites Art. 263(2) and Art. 264 of the new Criminal Code (spreading false, unc
 Mr. Ferry Irwandi is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #PublicComplaint #Macroeconomics #FreedomOfExpression #DataIntegrity #CaseRecord
-

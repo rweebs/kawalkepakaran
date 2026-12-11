@@ -14,7 +14,7 @@ describe('menu structure', () => {
     const group = (label: string) => NAV_GROUPS.find((e) => e.label === label) as unknown as { items: { href: string }[] };
     expect(group('Media').items.map((i) => i.href)).toEqual(['/videos', '/tiktok', '/buku']);
     expect(group('Kasus').items.map((i) => i.href)).toEqual([
-      '/arsip', '/kasus/abil-sudarman/bowobharata',
+      '/kasus', '/kasus/abil-sudarman/bowobharata',
     ]);
     expect(group('Tentang').items.map((i) => i.href)).toEqual(['/tentang', '/manifesto', '/#kontribusi', '/disclaimer', '/kebijakan']);
     for (const e of NAV_GROUPS) if ('items' in e) expect(e.items.length, e.label).toBeGreaterThan(0);
@@ -33,12 +33,16 @@ describe('menu structure', () => {
 });
 
 describe('active link', () => {
-  it('matches the exact path or a child path only', () => {
+  it('matches the exact path or a child path only, and does not highlight /kasus on /kasus/abil-sudarman/*', () => {
     expect(isActive('/artikel', '/artikel')).toBe(true);
     expect(isActive('/artikel/some-post', '/artikel')).toBe(true);
     expect(isActive('/linimasa/somasi-pertama', '/linimasa')).toBe(true);
     expect(isActive('/bukti', '/buku')).toBe(false);
     expect(isActive('/tiktok-lain', '/tiktok')).toBe(false);
+    expect(isActive('/kasus', '/kasus')).toBe(true);
+    expect(isActive('/kasus/artikel/some-case', '/kasus')).toBe(true);
+    expect(isActive('/kasus/abil-sudarman/bowobharata', '/kasus')).toBe(false);
+    expect(isActive('/en/cases/abil-sudarman/bowobharata', '/en/cases')).toBe(false);
   });
   it('never marks an anchor link active', () => {
     expect(isActive('/', '/#kontribusi')).toBe(false);

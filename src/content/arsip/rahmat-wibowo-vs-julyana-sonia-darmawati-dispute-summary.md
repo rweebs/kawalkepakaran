@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Julyana Sonia Darmawati: A Cease-and-Desist Over a Quote-Tweet"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-julyana-sonia-darmawati-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -25,7 +24,6 @@ The letter also flagged that the content she quote-posted used language referenc
 
 I sent a copy of the letter to her employer as listed on her public LinkedIn profile, since Indonesian civil law (Pasal 1367(3) KUH Perdata) can in some circumstances extend liability to an employer when an employee's public professional identity is attached to the disputed conduct — I'm noting that as part of what the letter argues, not as a claim that the employer did anything wrong itself. I asked her to delete the quote-post, issue a public apology, stop any further related posts, and pay compensation, with a deadline of 31 August 2026. As of this writing, I don't have confirmation of whether she responded by that deadline, and no police report or lawsuit has been filed over this matter that I can point to here.
 
-I'm documenting this because it's a direct account of a legal notice I sent over content I believe damaged my reputation, and because I think the underlying sequence — an anonymous account's original post being amplified by someone using their real, professionally-identified account — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm documenting this because it's a direct account of a legal notice I sent over content I believe damaged my reputation, and because I think the underlying sequence — an anonymous account's original post being amplified by someone using their real, professionally-identified account — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #IndonesiaLaw #Defamation #OnlineHarassment #CeaseAndDesist #SocialMediaLaw
-

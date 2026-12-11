@@ -3,7 +3,7 @@ import ListFilter from '../../components/ListFilter.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VerdictBadge from '../../components/VerdictBadge.astro';
 import CaseStats from '../../components/CaseStats.astro';
-import { getKlaim, getPakar } from '../../lib/pakar';
+import { getKlaim, getPakar, isGenerated } from '../../lib/pakar';
 import { confidenceLabel, replyStatusLabel } from '../../lib/verdict';
 import { formatDateLocale, localizedPath, routePath, type Locale } from '../../i18n';
 import { itemListLd, pageLd } from '../../lib/schema-org';
@@ -19,12 +19,12 @@ const T = {
     description: 'Klaim para pakar yang telah diperiksa, masing-masing dengan putusan pemeriksaan, tingkat keyakinan, bukti, dan batas apa yang tidak dibuktikan.',
     lead: 'Setiap klaim diberi putusan pemeriksaan dan tingkat keyakinan, dengan bukti dan batas apa yang tidak dibuktikan.',
     empty: 'Belum ada klaim yang dimuat.', confidence: 'Keyakinan', method: 'Bagaimana putusan ditentukan', suggest: 'Usulkan klaim untuk diperiksa',
-    reviewed: 'ditinjau', profile: 'Profil pakar' },
+    reviewed: 'ditinjau', profile: 'Profil pakar', record: 'Catatan kasus' },
   en: { title: 'Expert claim checks', h1: 'Claim checks', crumb: 'Claim checks',
     description: 'Expert claims we have checked, each with a verdict, a confidence level, the evidence, and the limits of what the evidence does not prove.',
     lead: 'Each claim gets a verdict and a confidence level, with the evidence and the limits of what it does not prove.',
     empty: 'No claim checks have been listed yet.', confidence: 'Confidence', method: 'How verdicts are decided', suggest: 'Suggest a claim to check',
-    reviewed: 'reviewed', profile: 'Expert profile' },
+    reviewed: 'reviewed', profile: 'Expert profile', record: 'Case record' },
 }[locale];
 const ld = [
   pageLd({ type: 'CollectionPage', name: T.title, path, locale, description: T.description }),
@@ -46,7 +46,7 @@ const ld = [
         <ul class="stack">
           {list.map((k) => (
             <li data-reveal-item>
-              <VerdictBadge verdict={k.data.verdict} locale={locale} />{' '}
+              {isGenerated(k) ? <span class="badge">{T.record}</span> : <VerdictBadge verdict={k.data.verdict} locale={locale} />}{' '}
               <a href={localizedPath('claims', locale, k.id)}>{locale === 'id' ? k.data.claim : k.data.claimEn}</a>
               <span class="muted"> · {T.confidence}: {confidenceLabel(k.data.confidence, locale)} · {replyStatusLabel(k.data.replyStatus, locale)}{k.data.reviewedAt && <> · {T.reviewed} <time datetime={k.data.reviewedAt.toISOString().slice(0, 10)}>{formatDateLocale(k.data.reviewedAt, locale)}</time></>}</span>
             </li>

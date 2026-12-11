@@ -1,7 +1,6 @@
 ---
 title: "Marchel Andrian Shevchenko's Public Claims vs. Public Records: What Is and Is Not Shown"
-sourceUrl: "https://www.infraloka.co.id/blog/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -20,7 +19,7 @@ This article is a narrow record. It concerns one speaker's public self-descripti
 - **Who:** Marchel Andrian Shevchenko, listed on the event poster as "Founder of Data Sorcerers".
 - **Source of the claims:** the speaker's own public LinkedIn and Instagram profiles. The event poster itself does not mention MIT or any degree.
 - **Source of the records:** screenshots I took of public pages around 29 August 2026 and before. They are not forensically authenticated, and online profiles change.
-- **Context:** I previously wrote a formal notice (somasi) to the speaker. A fuller assessment is in [the AEGIS investigative report and credential assessment](/arsip/artikel/aegis-investigative-report-and-credential-assessment-study-case-of-marchel-shevchenko), and the event itself is described in [what happened in the group](/arsip/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
+- **Context:** I previously wrote a formal notice (somasi) to the speaker. A fuller assessment is in [the AEGIS investigative report and credential assessment](/kasus/artikel/aegis-investigative-report-and-credential-assessment-study-case-of-marchel-shevchenko), and the event itself is described in [what happened in the group](/kasus/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
 
 ## What the speaker's profiles say
 
@@ -55,14 +54,11 @@ I also searched the national company registry by name for the speaker's company 
 
 ## Why this matters to an event organiser
 
-The poster, not the speaker's profile, carries the Telkom logos. A logo tells students that someone checked. If it cannot be shown that the check was made, the logo lends credit that nobody has earned yet. That is the reason I asked Telkom to verify from primary sources, and I set out the requests in [what I asked Telkom to do](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
+The poster, not the speaker's profile, carries the Telkom logos. A logo tells students that someone checked. If it cannot be shown that the check was made, the logo lends credit that nobody has earned yet. That is the reason I asked Telkom to verify from primary sources, and I set out the requests in [what I asked Telkom to do](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
 
-A short checklist an organiser can run in an afternoon is in [what a corporate logo owes participants](/arsip/artikel/what-a-corporate-logo-on-a-community-event-owes-participants-a-speaker-due-diligence-checklist).
+A short checklist an organiser can run in an afternoon is in [what a corporate logo owes participants](/kasus/artikel/what-a-corporate-logo-on-a-community-event-owes-participants-a-speaker-due-diligence-checklist).
 
 ## Right of reply and correction policy
 
 Marchel Andrian Shevchenko is invited to send a response, a correction or documents, for example a written confirmation of his affiliation from the institution concerned. A substantive response, or his documents, may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #CredentialVerification #TelkomAICenter #Indigo
+ #CredentialVerification #TelkomAICenter #Indigo

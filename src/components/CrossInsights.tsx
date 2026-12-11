@@ -78,16 +78,21 @@ function Multiples({ months, series, labels, locale, title }: { months: string[]
           const y0 = r * rowH;
           const base = y0 + labelH + 4 + barH;
           const max = Math.max(1, ...series[s]);
+          const peakVal = Math.max(0, ...series[s]);
+          const peakIdx = series[s].indexOf(peakVal);
           const total = series[s].reduce((a, b) => a + b, 0);
           return (
             <g key={s}>
-              <text className="viz-axis ci-row-label" x={L} y={y0 + labelH - 3}>{labels[s]}</text>
+              <rect className="ci-row-bg" x={L - 4} y={y0 + 1} width={W - L - R + 8} height={rowH - 6} rx={6} />
+              <text className="viz-axis ci-row-label" x={L + 2} y={y0 + labelH - 2}>
+                {labels[s]}{peakVal > 0 && peakIdx >= 0 ? ` · ${locale === 'en' ? 'peak' : 'puncak'} ${fmtN(peakVal, locale)} (${fmtMonthYear(months[peakIdx], locale)})` : ''}
+              </text>
               <line className="viz-baseline" x1={L} x2={W - R} y1={base} y2={base} />
               {series[s].map((v, i) => {
                 const h = (v / max) * barH;
-                return v ? <rect key={i} className={CLS[s]} x={L + i * band + 0.5} y={base - h} width={Math.max(1.5, band - 1.5)} height={h} rx={1}><title>{`${fmtMonthYear(months[i], locale)}: ${v}`}</title></rect> : null;
+                return v ? <rect key={i} className={CLS[s]} x={L + i * band + 0.5} y={base - h} width={Math.max(2, band - 1.5)} height={h} rx={2}><title>{`${fmtMonthYear(months[i], locale)}: ${v}`}</title></rect> : null;
               })}
-              <text className="viz-label viz-label--strong" x={W - R + 8} y={base - 2}>{fmtN(total, locale)}</text>
+              <text className="viz-label viz-label--strong" x={W - R + 10} y={base - 2}>{fmtN(total, locale)}</text>
             </g>
           );
         })}

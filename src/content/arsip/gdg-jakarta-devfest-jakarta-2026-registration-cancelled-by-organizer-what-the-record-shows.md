@@ -1,7 +1,6 @@
 ---
 title: "GDG Jakarta DevFest 2026: Registration Cancelled by the Organizer Without a Stated Reason"
-sourceUrl: "https://www.infraloka.co.id/blog/gdg-jakarta-devfest-jakarta-2026-registration-cancelled-by-organizer-what-the-record-shows"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -49,7 +48,7 @@ The sources are four screenshots from my own mailbox: the cancellation notice, t
 
 ## A speaker I wondered about
 
-I briefly wondered whether Alvin Prayuda Juniarta Dwiyantoro, a workshop speaker named on the DevFest Jakarta 2026 poster, had anything to do with the cancellation. No document I hold links him to it. The email names only "the organizer", and the invoice offers an ordinary explanation. I do not claim he had any role. The full record of why I wondered, and why it does not hold, is in [Alvin Prayuda Juniarta Dwiyantoro and DevFest Jakarta 2026: what the record does and does not show](/arsip/artikel/alvin-prayuda-juniarta-dwiyantoro-devfest-jakarta-2026-what-the-record-does-and-does-not-show).
+I briefly wondered whether Alvin Prayuda Juniarta Dwiyantoro, a workshop speaker named on the DevFest Jakarta 2026 poster, had anything to do with the cancellation. No document I hold links him to it. The email names only "the organizer", and the invoice offers an ordinary explanation. I do not claim he had any role. The full record of why I wondered, and why it does not hold, is in [Alvin Prayuda Juniarta Dwiyantoro and DevFest Jakarta 2026: what the record does and does not show](/kasus/artikel/alvin-prayuda-juniarta-dwiyantoro-devfest-jakarta-2026-what-the-record-does-and-does-not-show).
 
 ## What I am asking GDG Jakarta
 
@@ -57,12 +56,9 @@ I briefly wondered whether Alvin Prayuda Juniarta Dwiyantoro, a workshop speaker
 2. Whether unpaid registrations are cancelled before the invoice due date, and where that rule is published.
 3. Whether I may re-register or have the registration reinstated, and under what conditions.
 
-For the practical steps behind these questions, see [how to ask an organizer why a registration was cancelled](/arsip/artikel/event-registration-cancelled-how-to-ask-the-organizer-why-a-practical-guide).
+For the practical steps behind these questions, see [how to ask an organizer why a registration was cancelled](/kasus/artikel/event-registration-cancelled-how-to-ask-the-organizer-why-a-practical-guide).
 
 ## Right of reply and correction policy
 
 GDG Jakarta, the DevFest Jakarta 2026 organising team and Alvin Prayuda Juniarta Dwiyantoro are invited to send a response, correction or added context, including the reason for the cancellation. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #GDGJakarta #DevFestJakarta2026 #AlvinPrayudaJuniartaDwiyantoro #EventManagement
+ #GDGJakarta #DevFestJakarta2026 #AlvinPrayudaJuniartaDwiyantoro #EventManagement

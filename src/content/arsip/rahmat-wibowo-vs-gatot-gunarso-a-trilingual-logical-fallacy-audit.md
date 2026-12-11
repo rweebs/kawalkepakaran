@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Gatot Gunarso: A Trilingual Logical-Fallacy Audit of a Threads Dispute"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-gatot-gunarso-a-trilingual-logical-fallacy-audit"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -45,7 +44,7 @@ Jǐnggàohán chēng, Threads zhànghào @gatotgunarso123 zài èr líng èr li�
 
 The notice alleges that the Threads account @gatotgunarso123 used expressions equivalent to “lunatic,” “tried to extort,” “spamming everywhere,” and “hacker-wannabe/script kiddie” on 20 September 2026. It connects those statements to “Scammer and Spammer” messages posted in a WhatsApp group on 13 June 2026. The sender demanded removal, a public apology, no further statements, evidence or an account-ownership denial, and damages. No response from the recipient appears in the supplied record.
 
-The source documents can be read here: [English legal notice](https://www.infraloka.co.id/blog/somasi-065-gatot-gunarso-english.pdf) and [Chinese legal notice](https://www.infraloka.co.id/blog/somasi-065-gatot-gunarso-chinese.pdf).
+The source documents can be read here: English legal notice and Chinese legal notice.
 
 ## What the logical audit finds / 逻辑审查结论 / Luójí shěnchá jiélùn
 
@@ -227,13 +226,11 @@ Gatot Gunarso and every person whose words appear in these captures are invited 
 
 ## Related reading
 
-- Learn how to separate claims from personal attacks in [A Field Guide to Logical Fallacies](https://www.infraloka.co.id/blog/a-field-guide-to-logical-fallacies-lessons-from-an-unexpected-teacher).
-- Compare the exhibit-by-exhibit method in [The Ibam Files: A Logical Fallacy Audit](/arsip/artikel/the-ibam-files-a-logical-fallacy-audit-of-the-kawalibam-campaign).
-- Read the broader context behind [digital somasi and electronic evidence](/arsip/artikel/somasi-goes-digital-by-rahmat-wibowo-from-infraloka).
-- Review the separate account of the [KORIKA dispute and second legal notice](/arsip/artikel/somasi-kedua-dan-terakhir-study-case-of-korika).
+- Learn how to separate claims from personal attacks in A Field Guide to Logical Fallacies.
+- Compare the exhibit-by-exhibit method in [The Ibam Files: A Logical Fallacy Audit](/kasus/artikel/the-ibam-files-a-logical-fallacy-audit-of-the-kawalibam-campaign).
+- Read the broader context behind [digital somasi and electronic evidence](/blog/somasi-goes-digital-by-rahmat-wibowo-from-the author's company).
+- Review the separate account of the [KORIKA dispute and second legal notice](/kasus/artikel/somasi-kedua-dan-terakhir-study-case-of-korika).
 
 ---
-
-*Published by Rahmat Wibowo, Founder & CEO, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
 
 #LogicalFallacies #MediaLiteracy #Hanzi #Pinyin #DigitalEvidence #RightOfReply #Somasi

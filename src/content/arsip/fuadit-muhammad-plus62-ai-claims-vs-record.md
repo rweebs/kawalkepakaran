@@ -1,7 +1,6 @@
 ---
 title: "Fuadit Muhammad and Plus62.ai: Claims vs the Verifiable Record"
-sourceUrl: "https://www.infraloka.co.id/blog/fuadit-muhammad-plus62-ai-claims-vs-record"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -67,7 +66,7 @@ Fuadit Muhammad is a Jakarta-based software engineer and content creator. His pu
 - This analysis rests on screenshots captured on October 11, 2026 and one status check on October 10, 2026. Pages change, and later captures may differ.
 - Contact details and photographs visible in the screenshots were left out on purpose and are not reproduced here.
 - Only what the sources show is claimed. Where something cannot be checked, the post says it is not verifiable.
-- Fuadit Muhammad, or anyone acting for Plus62.ai, may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id), including to say that the product is operating, was relaunched, or was paused for a stated reason. Verified replies and corrections will be published here.
+- Fuadit Muhammad, or anyone acting for Plus62.ai, may reply or request a correction at [[redacted]](mailto:[redacted]), including to say that the product is operating, was relaunched, or was paused for a stated reason. Verified replies and corrections will be published here.
 
 ## Sources
 

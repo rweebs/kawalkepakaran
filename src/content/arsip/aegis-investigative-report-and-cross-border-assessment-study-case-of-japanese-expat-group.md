@@ -1,7 +1,6 @@
 ---
 title: "Cross-Border Cyberbullying Assessment: Study Case of Japanese Expat Group Aria Ghora, Marcello Faria, Mustafa Assegaf, and Adith Widya Pradipta"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-cross-border-assessment-study-case-of-japanese-expat-group"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal analysis of cross-border cyberbullying, dual jurisdiction (Indonesia KUHP 1/2023 & Japan Keihō Art. 230/231), and extradition/consular notification workflows.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -63,7 +62,6 @@ Empat tergugat Warga Negara Indonesia (WNI) yang berdomisili di Jepang (Aria Gho
 | 刑法第230条 (Keihō) | Pidana Jepang | Pencemaran reputasi (Defamation) | Penjara hingga 3 Tahun / Denda |
 | 刑法第231条 (Keihō) | Pidana Jepang | Penghinaan publik (Insult) | Penjara hingga 1 Tahun / Denda |
 
-**#JapaneseExpat #Cyberbullying #JapanKeiho #RahmatWibowo #Infraloka #AEGIS**
+**#JapaneseExpat #Cyberbullying #JapanKeiho #RahmatWibowo #perusahaan penulis #AEGIS**
 
-Related: [Marcello Faria: Letter of Demand No. 017 (English)](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english).
-
+Related: [Marcello Faria: Letter of Demand No. 017 (English)](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english).

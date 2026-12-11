@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Kahfi Soobhan Zulkifli: A Legal Notice Over Online Defamation and Religiously-Framed Harassment"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-kahfi-soobhan-zulkifli-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -40,7 +39,7 @@ I did not perceive any explicit threat of physical violence in these messages. W
 
 ## Why I'm documenting this as a professional-reputation matter, not just a private dispute
 
-I recognize that a direct-message argument between two people could, on its own, be read as a private matter with limited public-interest relevance. What moves this into "professional blacklist" territory, in my view, is the 2023 public post: according to a search I ran, searching a common phrase referencing my termination still surfaces my name, education, and employment history as a top result, years later. I believe that post created a lasting, publicly searchable reputational label tied to my professional history in the tech industry, and that the 2026 messages are, in my belief, a continuation of the same person's targeting of me.
+I recognize that a direct-message argument between two people could, on its own, be read as a private matter with limited public-interest relevance. What moves this into "Case Record" territory, in my view, is the 2023 public post: according to a search I ran, searching a common phrase referencing my termination still surfaces my name, education, and employment history as a top result, years later. I believe that post created a lasting, publicly searchable reputational label tied to my professional history in the tech industry, and that the 2026 messages are, in my belief, a continuation of the same person's targeting of me.
 
 ## What I asked for
 
@@ -57,4 +56,3 @@ As of this writing, the deadlines I set in the notice have passed. I have not ye
 I'm writing this because I believe the pattern I describe — an old, unresolved reputational post resurfacing alongside new personal pressure — is relevant to anyone evaluating claims made about me online, and because I want a factual, first-person record of the steps I've taken.
 
 #DefamationLaw #OnlineHarassment #IndonesiaLaw #KUHPBaru #ProfessionalReputation #MentalHealthAwareness
-

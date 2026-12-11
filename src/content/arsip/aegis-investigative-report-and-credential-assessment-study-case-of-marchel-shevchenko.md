@@ -1,7 +1,6 @@
 ---
-title: "Credential Fraud and Professional Misrepresentation: Study Case of Marchel Shevchenko"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-credential-assessment-study-case-of-marchel-shevchenko"
-archivedAt: 2026-11-08
+title: "Credential Alleged Fraud and Professional Misrepresentation: Study Case of Marchel Shevchenko"
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal analysis of academic credential inflation, fake MIT research affiliations, and digital fraud under Indonesian Criminal Law and UU ITE.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -55,4 +54,4 @@ Marchel Shevchenko (Marchel Andrian Shevchenko) melakukan manipulasi dan klaim k
 | UU ITE No. 19/2016 | Pasal 28 ayat (1) | Penyebaran Informasi Berita Bohong Digital | Penjara 6 Tahun / Denda Rp 1 Miliar |
 | UU Hak Cipta / Merek | UU 20/2016 | Penyalahgunaan Merek & Logo Tanpa Izin | Sanksi Perdata & Pidana Merek |
 
-**#MarchelShevchenko #CredentialFraud #MIT #UTY #RahmatWibowo #Infraloka #AEGIS**
+**#MarchelShevchenko #CredentialFraud #MIT #UTY #RahmatWibowo #the author's company #AEGIS**

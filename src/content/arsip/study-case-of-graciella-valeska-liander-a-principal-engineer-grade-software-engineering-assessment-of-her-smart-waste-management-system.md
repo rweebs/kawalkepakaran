@@ -1,7 +1,6 @@
 ---
 title: "Study Case of Graciella Valeska Liander: A Principal-Engineer-Grade Software Engineering Assessment of Her Smart Waste Management System Project"
-sourceUrl: "https://www.infraloka.co.id/blog/study-case-of-graciella-valeska-liander-a-principal-engineer-grade-software-engineering-assessment-of-her-smart-waste-management-system"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -440,4 +439,4 @@ This assessment should be used constructively to guide growth and learning, not 
 
 *This is a technical engineering assessment of a public repository/portfolio project and is unrelated to any other coverage on this blog concerning the same individual. It should not be read as commentary on any dispute, controversy, or personal conduct — it evaluates code, process, and engineering maturity only.*
 
-**#EngineeringAssessment #SoftwareEngineering #GracielaValeskaLiander #CodeReview #CICD #Infraloka #RahmatWibowo**
+**#EngineeringAssessment #SoftwareEngineering #GracielaValeskaLiander #CodeReview #CICD #the author's company #RahmatWibowo**

@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Prediksi Putusan — Study Case of Coordinated SMAN 81 Jakarta's Alumni: Aqilah Saffanah, Ni Putu Ayu Kartika Diva Putri, Andija Rahman Dzikra, Faiz Rizky Putra"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-coordinated-81"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Coordinated 81.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -179,9 +178,9 @@ Hakim memiliki kebebasan untuk mempertimbangkan:
 **Laporan ini disusun sebagai dokumentasi analisis risiko hukum untuk tujuan perencanaan strategi pemulihan hukum. Setiap langkah selanjutnya harus dikonsultasikan dengan profesional hukum berlisensi.**
 
 Tanggal: 15 Mei 2026  
-Analisis oleh: Sistem Konsultan Hukum Infraloka
+Analisis oleh: Sistem Konsultan Hukum perusahaan penulis
 
-**#coordinated81 #Infraloka #RahmatWibowo #AEGIS**
+**#coordinated81 #perusahaan penulis #RahmatWibowo #AEGIS**
 
 ## Evidence & Digital Documentation
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { chapters, MESSAGE, STATS, SOURCE_URL } from '../src/lib/tentang';
+import { chapters, MESSAGE, STATS } from '../src/lib/tentang';
 import { CHARACTER, INTRO, ISRA, MARKERS, METHOD, SKY_MAP, TRADITIONS, WHEEL, LABELS, PLANET_NAMES_ID, SIGN_NAMES_ID } from '../src/lib/anak-langit/content-id';
 import { PLANETS } from '../src/lib/anak-langit/sky-data';
 import { NAV, PAGE_LASTMOD } from '../src/lib/site';
@@ -39,9 +39,9 @@ describe('tentang wiring', () => {
     expect((PAGE_LASTMOD as Record<string, string>)['/tentang']).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(read('src/lib/sitemap-entries.ts')).toContain("path: '/tentang'");
   });
-  it('links the original story and ships the photo', () => {
-    expect(SOURCE_URL).toBe('https://www.infraloka.co.id/story');
-    expect(read('src/pages/tentang.astro')).toContain('SOURCE_URL');
+  it('ships the author portrait and stays independent of external brand domains', () => {
+    const page = read('src/pages/tentang.astro');
+    expect(page.toLowerCase()).not.toContain('infraloka');
     expect(existsSync('src/assets/home/rahmat-wibowo.jpg')).toBe(true);
   });
   it('renders the interactive Anak Langit sky between chapters 01 and 03, as a lazy island', () => {

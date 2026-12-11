@@ -120,7 +120,7 @@ describe('the case game page keeps its chrome', () => {
       const banner = bannerOf(html);
       expect(banner).toContain(`<strong>${esc(ui.note)}</strong> ${esc(ui.disclaimer)} <a href="${routePath('disclaimer', locale)}">${esc(ui.readMore)}</a>`);
       expect(html).toContain(`href="${routePath('archive', locale)}"`);
-      expect(html).toContain(locale === 'id' ? '>Semua Kasus</a>' : `>${esc(ui.nav['/arsip'] ?? '')}</a>`);
+      expect(html).toContain(locale === 'id' ? '>Semua Kasus</a>' : `>${esc(ui.nav['/kasus'] ?? '')}</a>`);
       expect(html).toContain(esc(ui.footer(SITE.author)));
       if (locale === 'id') expect(html).toContain('Konten oleh');
       expect(html).toContain(`href="mailto:${SITE.correctionsEmail}"`);
@@ -209,7 +209,7 @@ describe('the war pages, rendered', () => {
       expect(html).toContain(`<meta name="author" content="${esc(SITE.name)}"`);
       expect(caseHrefs(html)).toEqual([]);
       // The Kasus group and the Pantau link are out of the nav; the rest of the menu stays, prefetch and all.
-      expect(html).not.toContain(locale === 'id' ? 'Semua Kasus' : `>${esc(ui.nav['/arsip'] ?? '')}</a>`);
+      expect(html).not.toContain(locale === 'id' ? 'Semua Kasus' : `>${esc(ui.nav['/kasus'] ?? '')}</a>`);
       expect(html).toContain(`href="${routePath('experts', locale)}" data-astro-prefetch`);
       expect(html).toContain(`href="${routePath('reply', locale)}" data-astro-prefetch`);
       // The language switch leads to the other war page.

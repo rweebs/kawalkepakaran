@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS HUKUM: KASUS PERUNDUNGAN SIBER DI TWITTER — Study Case of Unrelated Person"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-kasus-perundungan-siber-di-twitter-study-case-of-unrelated-person"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Unrelated Person.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -212,7 +211,7 @@ Estimasi ganti rugi berkisar **Rp 5 - 10 Miliar** tergantung pada faktor-faktor 
 
 Jakarta, 4 Mei 2026
 
-**#unrelatedperson #Infraloka #RahmatWibowo #AEGIS**
+**#unrelatedperson #perusahaan penulis #RahmatWibowo #AEGIS**
 
 ## Evidence & Digital Documentation
 

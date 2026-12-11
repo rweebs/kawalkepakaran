@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 011/SOMASI/RW/IX/2026: Rizaldy Al Kautsar U. (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-011-rizaldy-al-kautsar-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -65,4 +64,3 @@ I described this as an opportunity to settle outside formal proceedings and not 
 Mr. Rizaldy Al Kautsar U. is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

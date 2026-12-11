@@ -1,7 +1,6 @@
 ---
 title: "Police Complaint Case Code INF-001: Ranat Agung Randiyawan (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-inf-001-ranat-agung-randiyawan-police-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -61,4 +60,3 @@ The draft complaint asks Polda Metro Jaya and/or Bareskrim Polri to:
 Mr. Ranat Agung Randiyawan is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #PoliceComplaint #Defamation #ITELaw #Somasi
-

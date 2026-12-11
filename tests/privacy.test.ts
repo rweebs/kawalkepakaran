@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findPersonalData } from '../src/lib/privacy';
 
-const ALLOWED = new Set(['abil@assai.id', 'rahmat.wibowo21@gmail.com', 'ditjen-pd@kemdikbud.go.id', 'rektor@itb.ac.id', 'admin@infraloka.co.id']);
-const DIRS = ['src/content/posts', 'src/content/arsip'];
+const ALLOWED = new Set(['abil@assai.id', 'rahmat.wibowo21@gmail.com', 'ditjen-pd@kemdikbud.go.id', 'rektor@itb.ac.id']);
+const DIRS = ['src/content/posts', 'src/content/arsip', 'src/content/arsip-id'];
 
 describe('no personal data in content', () => {
   for (const dir of DIRS) {

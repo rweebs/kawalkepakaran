@@ -11,7 +11,7 @@ original: true
 
 On 13 June 2026, three senior administrators of KORIKA, Indonesia's elite AI research community, coordinated the simultaneous removal of paid member Rahmat Wibowo from four separate channels. The trigger: his public exposure of fraud by a KORIKA-affiliated figure. Eight legal articles were violated.
 
-A separate trilingual article examines a different source set: the [27-image Book of Suryadiputra Liawatimena reasoning audit](https://www.infraloka.co.id/blog/books-dont-lie-ego-does-the-book-of-suryadiputra-liawatimena), focused on books, credentials, faith, legacy, and argumentative structure rather than this removal chronology.
+A separate trilingual article examines a different source set: the 27-image Book of Suryadiputra Liawatimena reasoning audit, focused on books, credentials, faith, legacy, and argumentative structure rather than this removal chronology.
 
 ### A Coordinated Suppression
 
@@ -147,4 +147,4 @@ Probability estimates are derived from Indonesian civil and criminal case histor
 
 This report is an independent legal risk analysis based on research against primary Indonesian law sources (UU Nomor 1 Tahun 2023 / KUHP, KUH Perdata). This is not formal legal advice. Legal action must be taken with a licensed Indonesian attorney (PERADI member). Probability assessments are analytical projections based on case characteristics and historical base rates. Actual court outcomes depend on the evidence presented, judicial discretion, and due process. Probability distributions may change as additional evidence emerges.
 
-#KORIKA #AIIndonesia #HukumDigital #UUITEIndonesia #RahmatWibowo #LegalRiskAnalysis #ArtificialIntelligence #KecerdasanArtifisial #FraudExposure #Infraloka #IndonesiaTech #KUHP2023 #KUHPerdata #PencemaranNamaBaik #LinkedInIndonesia #Bowobharata
+#KORIKA #AIIndonesia #HukumDigital #UUITEIndonesia #RahmatWibowo #LegalRiskAnalysis #ArtificialIntelligence #KecerdasanArtifisial #FraudExposure #IndonesiaTech #KUHP2023 #KUHPerdata #PencemaranNamaBaik #LinkedInIndonesia #Bowobharata

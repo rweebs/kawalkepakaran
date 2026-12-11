@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Ghozy Ul Haq: A Cease-and-Desist Over a Tweet"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-ghozy-ul-haq-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -44,7 +43,6 @@ I also offered to resolve the matter through direct communication or a meeting i
 
 The letter stated that if the deadline passed without a response or resolution, I intended to consider filing two separate police reports — one referencing alleged written defamation and one referencing alleged slander, both under Indonesia's new Criminal Code — as well as a civil lawsuit for unlawful acts (perbuatan melawan hukum) under the Civil Code, and that I might publish the somasi itself as a form of self-defense. As of this writing, I have not filed a police report or a lawsuit related to this matter; those were stated as steps I might take next, not steps I have taken.
 
-I'm not a lawyer, and legal thresholds like defamation or slander depend on facts and analysis a court would ultimately have to weigh — my own letter itself flags some of that analysis as conditional or as depending on evidence I don't yet have (for example, whether a claim can be proven false in a way that meets a higher legal standard). I'm documenting this because it's a direct account of a dispute I initiated through a written demand, and because I believe the sequence of events is relevant to anyone evaluating it. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm not a lawyer, and legal thresholds like defamation or slander depend on facts and analysis a court would ultimately have to weigh — my own letter itself flags some of that analysis as conditional or as depending on evidence I don't yet have (for example, whether a claim can be proven false in a way that meets a higher legal standard). I'm documenting this because it's a direct account of a dispute I initiated through a written demand, and because I believe the sequence of events is relevant to anyone evaluating it. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #Defamation #IndonesiaLaw #Somasi #KUHPBaru #SocialMediaDispute #CeaseAndDesist
-

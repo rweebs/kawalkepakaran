@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. PT CreateIT Solutions Indonesia and Machrio Achmad Nurhatta (Machi Achmad): A Police Complaint"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-pt-createit-solutions-indonesia-and-machrio-achmad-nurhatta-police-complaint"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post describes a formal complaint (Aduan Masyarakat) I filed with Polda Metro Jaya on 8 September 2026, naming PT CreateIT Solutions Indonesia, its director, an advocate practicing under the name "Machi Achmad," and his firm as terlapor (reported parties). Under Indonesian criminal procedure, a terlapor is not a tersangka (suspect) or a convicted defendant — filing a complaint is not a finding of guilt. Everything below is my account of what I experienced and what I asked police to investigate. The parties named have not had a chance to respond in this post, and I am not asserting anyone's guilt. Where I did not witness something directly, I've said so ("according to information I received").*
 
-This continues two accounts I've already written about this dispute: [the branded-account defamation report](/arsip/artikel/a-branded-account-called-him-an-enemy-here-is-what-the-law-says-happens-next-zvoove-group-germany-and-create-it-solution-indonesia-case-report) and [the study case on Machi Achmad's conduct](/arsip/artikel/when-a-licensed-lawyer-becomes-the-threat-study-case-of-machrio-achmad-nurhatta). This post covers the formal police complaint that followed.
+This continues two accounts I've already written about this dispute: [the branded-account defamation report](/kasus/artikel/a-branded-account-called-him-an-enemy-here-is-what-the-law-says-happens-next-zvoove-group-germany-and-create-it-solution-indonesia-case-report) and [the study case on Machi Achmad's conduct](/kasus/artikel/when-a-licensed-lawyer-becomes-the-threat-study-case-of-machrio-achmad-nurhatta). This post covers the formal police complaint that followed.
 
 ## The contract and its ending
 
@@ -31,9 +30,9 @@ On 20 May 2026, I went to the office of advocate R. Machrio Achmad Nurhatta — 
 
 I asked police to investigate whether directing me not to record, combined with being escorted out under those circumstances immediately after delivering a lawful legal notice, meets the threshold for unlawful coercion (*pemaksaan*) under Indonesia's new Criminal Code (Pasal 448).
 
-## A public admission of being "blacklisted" from the building
+## A public admission of being "documented in case records" from the building
 
-After that incident, Machi Achmad posted an Instagram Story from his public account (@machi_achmad, roughly 146,000 followers) describing his version of events, including a line stating in writing that I had been "blacklisted" from Sona Topas Tower. I don't have any document from the building's management confirming a formal access ban — the basis for this part of my complaint is Machi Achmad's own public statement. I asked police to look into whether this reflects an actual, ongoing denial of building access following a lawful legal action, and if so, whether that constitutes obstruction of a disability rights holder's access to justice under Indonesia's Disability Rights Law (UU No. 8/2016, Pasal 143 jo.
+After that incident, Machi Achmad posted an Instagram Story from his public account (@machi_achmad, roughly 146,000 followers) describing his version of events, including a line stating in writing that I had been "documented in case records" from Sona Topas Tower. I don't have any document from the building's management confirming a formal access ban — the basis for this part of my complaint is Machi Achmad's own public statement. I asked police to look into whether this reflects an actual, ongoing denial of building access following a lawful legal action, and if so, whether that constitutes obstruction of a disability rights holder's access to justice under Indonesia's Disability Rights Law (UU No. 8/2016, Pasal 143 jo.
 
 ## An extortion allegation I say is unfounded, plus a threat
 
@@ -54,4 +53,3 @@ Before filing the complaint, I sent a cease-and-desist letter (Somasi No. 051/SO
 I'm not a lawyer. Filing a complaint isn't a finding, and everyone named in it remains a terlapor unless and until an investigation concludes otherwise. I'm documenting this because it's a direct, factual account of a dispute I'm currently pursuing through the proper legal channels, and because I believe the sequence of events is relevant to anyone evaluating it.
 
 #LaborLaw #DisabilityRights #IndonesiaLaw #PoliceComplaint #KUHPBaru #UU8_2016
-

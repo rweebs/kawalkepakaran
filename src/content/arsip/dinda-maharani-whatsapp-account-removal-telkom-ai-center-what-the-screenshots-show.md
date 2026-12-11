@@ -1,7 +1,6 @@
 ---
 title: "Dinda Maharani Aprilia and the \"~Dinda Maharani\" Account Removal at a Telkom AI Center Event: What the Screenshots Show"
-sourceUrl: "https://www.infraloka.co.id/blog/dinda-maharani-whatsapp-account-removal-telkom-ai-center-what-the-screenshots-show"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -41,12 +40,9 @@ My follow-up messages were blunt and unannounced, sent into a live group during 
 
 ## What I asked for
 
-In my report to the Telkom Integrity Line I asked Telkom to establish who made the decision and on what basis, and to preserve the group history. I did not ask for any penalty. See [what I asked Telkom to do](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do) and the [full sequence of events](/arsip/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
+In my report to the Telkom Integrity Line I asked Telkom to establish who made the decision and on what basis, and to preserve the group history. I did not ask for any penalty. See [what I asked Telkom to do](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do) and the [full sequence of events](/kasus/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
 
 ## Right of reply and correction policy
 
 The holder of the account shown as "~Dinda Maharani", and Dinda Maharani Aprilia if the account is hers, are invited to send a response, correction or added context, including who made the decision and why. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DindaMaharaniAprilia #TelkomAICenter #Moderation #RightOfReply
+ #DindaMaharaniAprilia #TelkomAICenter #Moderation #RightOfReply

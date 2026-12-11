@@ -1,7 +1,6 @@
 ---
 title: "Second and Final Legal Notice to KORIKA, 18 July 2026 (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-korika-second-and-final-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -41,4 +40,3 @@ The short letter does not set out detailed statutory elements. It frames the mat
 KORIKA, Mr. Hammam Riza and the administrators concerned are invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #KORIKA #LegalNotice #DigitalConduct
-

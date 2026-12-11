@@ -1,7 +1,6 @@
 ---
 title: "Marchel Andrian Shevchenko and Data Sorcerers: Impact and Partner Claims, and What Can Be Verified"
-sourceUrl: "https://www.infraloka.co.id/blog/marchel-andrian-shevchenko-data-sorcerers-impact-and-partner-claims-what-can-be-verified"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -19,7 +18,7 @@ This is a record of public claims, not an accusation. Nothing here shows that an
 
 - **Subject:** Marchel Andrian Shevchenko, "Founder of Data Sorcerers" on the event poster.
 - **Sources:** screenshots I took of his public LinkedIn and of the Data Sorcerers website around 29 August 2026. They are not forensically authenticated, and pages change.
-- Credential claims are covered separately in [claims vs. public records](/arsip/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown), and in the earlier [AEGIS assessment](/arsip/artikel/aegis-investigative-report-and-credential-assessment-study-case-of-marchel-shevchenko).
+- Credential claims are covered separately in [claims vs. public records](/kasus/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown), and in the earlier [AEGIS assessment](/kasus/artikel/aegis-investigative-report-and-credential-assessment-study-case-of-marchel-shevchenko).
 
 ## The claims
 
@@ -52,7 +51,4 @@ An event organiser who prints "Founder of Data Sorcerers" next to a corporate lo
 ## Right of reply and correction policy
 
 Marchel Andrian Shevchenko and Data Sorcerers are invited to send documents, a response or a correction, for example attendance records or written partner confirmations. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DataSorcerers #ClaimsVsRecord #DueDiligence
+ #DataSorcerers #ClaimsVsRecord #DueDiligence

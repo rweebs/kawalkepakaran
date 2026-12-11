@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Prediksi Putusan — Study Case of Kawalrahmatthread5"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-kawalrahmatthread5"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding KawalRahmatThread5.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -417,7 +416,7 @@ Laporan ini adalah **analisis independen** berdasarkan penelitian hukum, jurispr
 **Status:** Laporan Analisis Risiko Hukum & Prediksi Putusan
 **Verifikasi Pasal:** KUH Perdata, KUHP UU 1/2023, UU ITE 1/2024
 
-**#kawalrahmatthread5 #Infraloka #RahmatWibowo #AEGIS**
+**#kawalrahmatthread5 #perusahaan penulis #RahmatWibowo #AEGIS**
 
 ## List of Target Accounts & Reposters (Daftar Akun Terlibat)
 

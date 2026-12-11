@@ -58,7 +58,7 @@ export const NAV_GROUPS: readonly NavEntry[] = [
   { href: '/klaim', label: 'Cek klaim' },
   { href: '/metode', label: 'Metode' },
   { label: 'Kasus', items: [
-    { href: '/arsip', label: 'Semua Kasus' },
+    { href: '/kasus', label: 'Semua Kasus' },
     { href: '/kasus/abil-sudarman/bowobharata', label: 'Bowobharata' },
   ] },
   { label: 'Media', items: [
@@ -85,6 +85,8 @@ export function isActive(path: string, href: string): boolean {
   if (href.includes('#')) return false;
   // The case overview sits in the same menu group as its own child pages, so it is only current on itself.
   if (EXACT_ONLY.has(href)) return path === href;
+  if (href === '/kasus') return path === '/kasus' || path.startsWith('/kasus/artikel/');
+  if (href === '/en/cases') return path === '/en/cases' || path.startsWith('/en/cases/articles/');
   return path === href || path.startsWith(`${href}/`);
 }
 const EXACT_ONLY = new Set(['/kasus/abil-sudarman', '/en/cases/abil-sudarman']);

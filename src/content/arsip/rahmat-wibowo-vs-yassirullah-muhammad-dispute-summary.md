@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Yassirullah Muhammad: A Cease-and-Desist Over Reposted Accusations"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-yassirullah-muhammad-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -27,7 +26,6 @@ In the somasi, I asked him to delete the reposts, issue a public apology pinned 
 
 I should also note, as I did in the somasi itself, that while the content he reposted used language referencing autism as an insult, I don't believe this specific incident meets the legal threshold for Indonesia's Disability Rights Law, which addresses obstruction of specific rights rather than insults that reference disability — I raised it only as something I found troubling, not as a separate criminal allegation.
 
-I'm documenting this because it's a direct account of a legal notice I sent over content I believe damaged my reputation, and because I think the scale of amplification — reposts reaching tens of thousands of views through someone with a large public following — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm documenting this because it's a direct account of a legal notice I sent over content I believe damaged my reputation, and because I think the scale of amplification — reposts reaching tens of thousands of views through someone with a large public following — is relevant to anyone evaluating this dispute. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #IndonesiaLaw #Defamation #OnlineHarassment #CeaseAndDesist #SocialMediaLaw
-

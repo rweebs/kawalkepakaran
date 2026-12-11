@@ -32,7 +32,7 @@ export const KIND_LABEL: Record<Kind, Bilingual> = {
 };
 
 const ART_SCRUTINY = 'the-scrutiny-of-youth-influence-credentials-and-the-ai-era-in-indonesia-simmilarities-between-abil-sudarman-and-gibran-rakabuming-raka';
-const ART_RESEARCH = 'deep-research-report-rahmat-wibowo-infraloka-vs-abil-sudarman-assai-a-confidence-scored-credential-verification';
+const ART_RESEARCH = 'deep-research-report-rahmat-wibowo-vs-abil-sudarman-assai-a-confidence-scored-credential-verification';
 const ART_ADUAN = 'aduan-068-abil-sudarman-reported-party-english';
 const PEWARTA = 'https://www.pewartanusantara.com/berita/dibungkam-situs-ordal-id-kena-6-000-serangan-siber-usai-bongkar-borok-loker-komdigi/';
 

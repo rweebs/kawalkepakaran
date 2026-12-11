@@ -1,7 +1,6 @@
 ---
 title: "Alvin Prayuda Juniarta Dwiyantoro and DevFest Jakarta 2026: What the Record Does and Does Not Show"
-sourceUrl: "https://www.infraloka.co.id/blog/alvin-prayuda-juniarta-dwiyantoro-devfest-jakarta-2026-what-the-record-does-and-does-not-show"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -20,7 +19,7 @@ This article does **not** claim that Alvin Prayuda Juniarta Dwiyantoro cancelled
 - **Who:** the person named on the DevFest Jakarta 2026 poster as "Alvin Prayuda", Senior Developer Relations Engineer at Google Cloud, speaker on a workshop. The longer name, Alvin Prayuda Juniarta Dwiyantoro, comes from my own earlier public comment, not from a document I can show, so I treat that link as unverified too.
 - **Sources:** the poster, the cancellation email from GDG Jakarta ID, a DOKU invoice, and one screenshot of a LinkedIn page. None is forensically authenticated.
 - **Contact:** I have had no prior contact with him and have never met him.
-- The registration itself is described in [the GDG Jakarta record](/arsip/artikel/gdg-jakarta-devfest-jakarta-2026-registration-cancelled-by-organizer-what-the-record-shows).
+- The registration itself is described in [the GDG Jakarta record](/kasus/artikel/gdg-jakarta-devfest-jakarta-2026-registration-cancelled-by-organizer-what-the-record-shows).
 
 ## What I observed
 
@@ -49,12 +48,9 @@ I connected two events, a cancelled registration and an error page, because they
 
 ## What I did instead
 
-I stopped speculating about individuals and asked the organizer in writing for the reason. The steps are in [how to ask an organizer why a registration was cancelled](/arsip/artikel/event-registration-cancelled-how-to-ask-the-organizer-why-a-practical-guide).
+I stopped speculating about individuals and asked the organizer in writing for the reason. The steps are in [how to ask an organizer why a registration was cancelled](/kasus/artikel/event-registration-cancelled-how-to-ask-the-organizer-why-a-practical-guide).
 
 ## Right of reply and correction policy
 
 Alvin Prayuda Juniarta Dwiyantoro and GDG Jakarta are invited to send a response, correction or added context. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, or that the identification is mistaken, I will correct it promptly and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DevFestJakarta2026 #RightOfReply #AlvinPrayudaJuniartaDwiyantoro
+ #DevFestJakarta2026 #RightOfReply #AlvinPrayudaJuniartaDwiyantoro

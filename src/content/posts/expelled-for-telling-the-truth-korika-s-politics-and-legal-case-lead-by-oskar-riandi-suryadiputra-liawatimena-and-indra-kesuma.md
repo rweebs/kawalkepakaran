@@ -147,4 +147,4 @@ Estimasi probabilitas diturunkan dari riwayat perkara perdata dan pidana Indones
 
 Laporan ini adalah analisis risiko hukum independen berdasarkan riset terhadap sumber hukum primer Indonesia (UU Nomor 1 Tahun 2023 / KUHP, KUH Perdata). Ini bukan nasihat hukum formal. Tindakan hukum harus ditempuh bersama advokat Indonesia berlisensi (anggota PERADI). Penilaian probabilitas adalah proyeksi analitis berdasarkan karakteristik perkara dan angka dasar historis. Hasil sebenarnya di pengadilan bergantung pada bukti yang diajukan, diskresi hakim, dan proses hukum yang adil. Distribusi probabilitas dapat berubah seiring munculnya bukti tambahan.
 
-#KORIKA #AIIndonesia #HukumDigital #UUITEIndonesia #RahmatWibowo #AnalisisRisikoHukum #ArtificialIntelligence #KecerdasanArtifisial #PembongkaranPenipuan #Infraloka #TeknologiIndonesia #KUHP2023 #KUHPerdata #PencemaranNamaBaik #LinkedInIndonesia #Bowobharata
+#KORIKA #AIIndonesia #HukumDigital #UUITEIndonesia #RahmatWibowo #AnalisisRisikoHukum #ArtificialIntelligence #KecerdasanArtifisial #PembongkaranPenipuan #TeknologiIndonesia #KUHP2023 #KUHPerdata #PencemaranNamaBaik #LinkedInIndonesia #Bowobharata

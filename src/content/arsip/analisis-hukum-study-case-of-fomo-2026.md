@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS HUKUM — Study Case of Fomo 2026"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-study-case-of-fomo-2026"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Fomo 2026.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -263,4 +262,4 @@ Telah diverifikasi terhadap sumber hukum primer: UU No. 1 Tahun 2024, UU No. 1 T
 ![IMG_3478](/img/arsip-0f94b6630e06edc7cd00f23f.webp)
 ![IMG_3479](/img/arsip-025df29fd8314fcce1be3587.webp)
 
-**#fomo2026 #Infraloka #RahmatWibowo #AEGIS**
+**#fomo2026 #perusahaan penulis #RahmatWibowo #AEGIS**

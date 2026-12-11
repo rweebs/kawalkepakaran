@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 015/SOMASI/RW/VIII/2026: Astari Marthaningtyas (English + ภาษาไทย)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-015-astari-marthaningtyas-letter-of-demand-english-thai"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -97,7 +96,6 @@ Indonesia: Arts. 433, 434 and 441(1) of the new Criminal Code; the 2024 ITE Law 
 
 Ms. Astari Marthaningtyas is invited to respond, correct, or add context; a substantive reply may be published alongside this article. นางสาวอัสตารี มาร์ธานิงเตียส สามารถตอบกลับ แก้ไข หรือเพิ่มเติมบริบทได้ และคำตอบที่มีสาระอาจเผยแพร่ควบคู่กับบทความนี้
 
-English-only edition: [Legal Notice No. 015 (English)](/arsip/artikel/somasi-015-astari-marthaningtyas-letter-of-demand-english).
+English-only edition: [Legal Notice No. 015 (English)](/kasus/artikel/somasi-015-astari-marthaningtyas-letter-of-demand-english).
 
 #Somasi #หนังสือบอกกล่าว #Defamation #LegalNotice #Thailand
-

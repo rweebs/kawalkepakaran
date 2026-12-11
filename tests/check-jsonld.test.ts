@@ -20,7 +20,7 @@ describe('check-jsonld', () => {
     expect(findJsonLdProblems(site(ld('{oops'))).join('\n')).toContain('invalid JSON-LD');
   });
   it('flags a publisher with another @id or none', () => {
-    const other = findJsonLdProblems(site(ld({ publisher: { '@type': 'Organization', '@id': 'https://www.infraloka.co.id/#organization' } })));
+    const other = findJsonLdProblems(site(ld({ publisher: { '@type': 'Organization', '@id': 'https://example.org/#organization' } })));
     expect(other.join('\n')).toContain('publisher @id');
     expect(findJsonLdProblems(site(ld({ publisher: { '@type': 'Person', name: 'x' } }))).join('\n')).toContain('(missing)');
   });

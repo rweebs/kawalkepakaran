@@ -1,11 +1,10 @@
 ---
 title: "Ibrahim Arief and Kawal Ibam: A Rented Kost Room as a Trademark Address, and the Laws It May Touch"
-sourceUrl: "https://www.infraloka.co.id/blog/ibrahim-arief-kawal-ibam-rented-kost-address-perkara-ai-trademark"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
-parties: ["kawalrahmat-kawalibam-threads","ibrahim-arief"]
+parties: ["perkara-ai","kawalrahmat-kawalibam-threads","ibrahim-arief"]
 trimmed: false
 draft: false
 ---
@@ -83,14 +82,14 @@ If the room was his true residence at filing and he simply moved on, the issue i
 
 ## Context and related reading
 
-This post is separate from the Chromebook case and from the other records on this site. The dispute behind it is set out in [the Chromebook case and personal dispute separation](https://www.infraloka.co.id/blog/chromebook-case-public-record-vs-personal-dispute-ibrahim-arief-kawal-ibam), [the Kawal Ibam fallacy audit](https://www.infraloka.co.id/blog/kawal-ibam-anatomy-of-a-self-defense-campaign-ibrahim-arief-fallacy-audit) and [the police complaint summary](/arsip/artikel/aduan-031-ibrahim-arief-police-complaint-english).
+This post is separate from the Chromebook case and from the other records on this site. The dispute behind it is set out in the Chromebook case and personal dispute separation, the Kawal Ibam fallacy audit and [the police complaint summary](/kasus/artikel/aduan-031-ibrahim-arief-police-complaint-english).
 
 ## Limits and right of reply
 
 - This is the author's opinion and legal reading, built on public statute text and three files from a visit on October 23, 2026. It is not a court finding, not an official document of any authority, and not professional legal advice.
 - Statute wording was checked against the Pasal.id text of Law 20/2016, which marks itself as not yet reviewed. Check the official gazette text before relying on any article in a legal filing.
 - The author's account of the tenancy (several months, left about a month ago) is not verifiable from the files I hold.
-- Ibrahim Arief, or anyone acting for him or for the kost, may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id), including to give the tenancy dates, the filing date or an address update. Verified replies and corrections will be published here.
+- Ibrahim Arief, or anyone acting for him or for the kost, may reply or request a correction at [[redacted]](mailto:[redacted]), including to give the tenancy dates, the filing date or an address update. Verified replies and corrections will be published here.
 
 ## Sources
 

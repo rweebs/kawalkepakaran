@@ -1,7 +1,6 @@
 ---
 title: "Yudha Okky Pratama and Delegasi: A Neutral Record of a Public Threads Exchange"
-sourceUrl: "https://www.infraloka.co.id/blog/yudha-okky-pratama-delegasi-public-thread-record"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"

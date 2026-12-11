@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Ecommurz and HRD Bacot: A Prepared Police Complaint Over 2023 Viral Content"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-ecommurz-hrd-labor-dispute"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -57,4 +56,3 @@ In the complaint, I asked police to:
 I'm not a lawyer. Preparing or filing a complaint isn't a finding, and everyone named in it remains a terlapor unless and until an investigation concludes otherwise. I'm documenting this because it's a factual account of a dispute connected to a period of my life that became unexpectedly public, and because I believe the sequence of events is relevant to anyone evaluating it.
 
 #OnlineDefamation #IndonesiaLaw #UUITE #KUHPBaru #DigitalRights #PoliceComplaint
-

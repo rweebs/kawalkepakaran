@@ -1,7 +1,5 @@
-/* Fomo section of /pantau: aegis gap fixes (split month chart, badge confidence, heatmap, Pareto, severity, posts).
-   Severity: ordinal orange ramp validated on #0b1020 (monotone, adjacent dL >= 0.06, light end 2.21:1).
-   Heatmap: sequential blue steps 600 -> 150 from the reference palette (lighter = more on the dark surface). */
-.fm { --fm-undated: #64748b; --fm-sev-hinaan: #7a3a1f; --fm-sev-tuduhan: #a8461f; --fm-sev-ancaman: #d95926; --fm-sev-doxxing: #f08a5d; }
+/* Fomo section of /pantau: light-mode ordinal orange severity ramp and light-to-dark blue heatmap. */
+.fm { --fm-undated: #64748b; --fm-sev-hinaan: #fed7aa; --fm-sev-tuduhan: #fb923c; --fm-sev-ancaman: #ea580c; --fm-sev-doxxing: #9a3412; }
 .fm-fill--undated { fill: var(--fm-undated); background: var(--fm-undated); }
 .fm-sev--hinaan { fill: var(--fm-sev-hinaan); background: var(--fm-sev-hinaan); }
 .fm-sev--tuduhan { fill: var(--fm-sev-tuduhan); background: var(--fm-sev-tuduhan); }
@@ -36,8 +34,8 @@
 .fm-matrix svg { display: block; }
 .fm-matrix__name { font-size: 11px; }
 .fm-heat { stroke: none; }
-.fm-heat--0 { fill: rgba(148, 163, 184, 0.06); }
-.fm-heat--1 { fill: #184f95; } .fm-heat--2 { fill: #256abf; } .fm-heat--3 { fill: #3987e5; } .fm-heat--4 { fill: #6da7ec; } .fm-heat--5 { fill: #b7d3f6; }
+.fm-heat--0 { fill: #F3F4F6; }
+.fm-heat--1 { fill: #dbeafe; } .fm-heat--2 { fill: #93c5fd; } .fm-heat--3 { fill: #3b82f6; } .fm-heat--4 { fill: #1d4ed8; } .fm-heat--5 { fill: #1e3a8a; }
 .fm-generic { text-decoration: underline dotted; text-underline-offset: 3px; }
 text.fm-generic { text-decoration: underline dotted; }
 

@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Marcello Faria and Maria “Khelli”: A Cease-and-Desist Over Online Mockery and Coordinated Blocking"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post is my account of a dispute with two fellow alumni of Bandung Institute of Technology (ITB) — Marcello Faria (X/Twitter handle @Silberschatzz, based in Tokyo) and Maria "Khelli" (X/Twitter handle @khelli2002, based in Singapore) — arising from posts made about me on social media in 2023 and 2025. On 28 August 2026 I sent both of them a formal cease-and-desist letter (somasi) as a private individual, without a lawyer. A somasi is not a court finding, a police report, or a conviction, and I have not received a public response from either named person as of this writing. Nothing in this post should be read as a finding that either person committed a crime or is liable for anything — it is my account of what I experienced, what I believe the evidence shows, and what I asked them to do about it. Where I did not witness something directly, I've said so.*
 
-This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/arsip/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/arsip/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Naufaldi Rafif Satriya](/arsip/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/arsip/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
+This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/kasus/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/kasus/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Naufaldi Rafif Satriya](/kasus/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/kasus/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
 
 ## Background
 
@@ -25,7 +24,7 @@ According to the evidence I've kept, Marcello and Maria — both ITB alumni like
 
 ## What I say Marcello posted
 
-The full letter to him is summarised separately in [Marcello Faria: Letter of Demand No. 017 (English)](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english).
+The full letter to him is summarised separately in [Marcello Faria: Letter of Demand No. 017 (English)](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english).
 
 According to a tweet I have preserved from @Silberschatzz dated 17 October 2023, the account mocked my decision to consider legal action over the 2023 incident, saying (translated from Indonesian) that I had "time-travelled to January just to sue under the ITE Law — insane effort."
 
@@ -54,4 +53,3 @@ The three-day deadline in both letters passed without what I considered an adequ
 I'm not a lawyer, and I recognize that people who are not lawyers can get legal analysis wrong. If either Marcello or Maria responds publicly or privately with their own account, I'm open to updating this post to reflect that.
 
 #CyberbullyingLaw #IndonesiaLaw #ITEBaru #KUHPBaru #AlumniDispute #OnlineHarassment
-

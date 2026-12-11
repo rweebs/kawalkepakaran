@@ -1,14 +1,13 @@
-// English version of the founder's story (src/lib/tentang.ts). The Indonesian page is a translation of the English original at
-// https://www.infraloka.co.id/story; this file is the English text for /en/about, with the same chapter ids and structure.
+// English version of the author's story (src/lib/tentang.ts) for /en/about, with the same chapter ids and structure.
 // The closing MESSAGE is written for this site.
 import type { Chapter } from './tentang';
 
 export const HERO_EN = {
-  kicker: "The Founder's Story",
+  kicker: "The Author's Story",
   title: 'Finding Light in the Quiet',
   badges: ['AI-driven leader', 'Servant leader'],
-  lead: "A first-person account of the road Rahmat Wibowo walked to found InfraLoka: struggle, data, mental health, and the ongoing effort to build a community of Indonesian technology talent.",
-  photoAlt: 'Rahmat Wibowo, initiator of the Operation Ababil movement and founder of InfraLoka',
+  lead: "A first-person account of the road Rahmat Wibowo walked in building independent technology initiatives: struggle, data, mental health, and the ongoing effort to build a community of Indonesian technology talent.",
+  photoAlt: 'Rahmat Wibowo, initiator of Kawal Kepakaran',
 };
 
 export const chaptersEn: Chapter[] = [
@@ -142,11 +141,11 @@ export const chaptersEn: Chapter[] = [
     ],
   },
   {
-    id: 'infraloka',
+    id: 'karya',
     eyebrow: 'Chapter 12',
-    title: 'Founding InfraLoka',
+    title: 'Building Independent Technology Initiatives',
     body: [
-      'Because I remember how lost I was when I tried to find my own direction in the tech world, I founded InfraLoka in March 2026 from a simple belief: it should be a bridge for Indonesian technology talent to learn together, exchange experience and reach global opportunities.',
+      'Because I remember how lost I was when I tried to find my own direction in the tech world, I started an independent technology and community initiative in March 2026 from a simple belief: it should be a bridge for Indonesian technology talent to learn together, exchange experience and reach global opportunities.',
       'Step by step, together with friends who share the same vision, we are building open discussion forums and learning spaces on Discord and educational channels, mentoring initiatives and knowledge-sharing sessions with infrastructure practitioners, a network of young talent who keep deepening their skills in Cloud, DevOps and Platform Engineering, and Indonesian-language educational content written to be genuinely easy to understand.',
       'This mission has never been about personal achievement. It is about how we grow further, together, as one ecosystem, and about using AI deliberately and often, so that everyone on the journey can move faster and be better served.',
     ],
@@ -167,7 +166,7 @@ export const chaptersEn: Chapter[] = [
     body: [
       'If anyone asks why I chose to document this journey in such detail, the honest answer is gratitude. Everyone starts from a different line, with different privileges and struggles. Looking back, from a child who struggled to eat, to a student wrestling with his own mind, to someone who once withdrew from the world for a year and a half, I realise how much I owe to the mercy of God, my family\'s support, and the guidance of doctors and friends along the way.',
       'Statistically, facing a serious mental-health challenge while still finishing studies and building a career is not an easy path. But I do not see it as proof that I am special. I see it as a reminder that no situation is truly impossible to recover from, if we are willing to ask for help and refuse to give up.',
-      'Every opportunity given to me (studying at ITB, interning at tech companies, and finally founding InfraLoka) is a trust I must repay by continuing to help anyone who needs a hand.',
+      'Every opportunity given to me (studying at ITB, interning at tech companies, and finally building independent technology initiatives) is a trust I must repay by continuing to help anyone who needs a hand.',
       'If it helps to summarise the technical areas I keep learning and deepening: cloud platforms on AWS, Google Cloud and Microsoft Azure; infrastructure-as-code and configuration with Terraform and Ansible; containers and orchestration with Docker, Kubernetes and ArgoCD; observability with Datadog, CloudWatch and Prometheus/Grafana; programming languages including Go, Python, TypeScript, C# and Java; web frameworks such as React, Next.js, .NET and Spring Boot; and databases including PostgreSQL, Redis, MongoDB and MySQL.',
       'But above every tool on that list, the value I learned most from the hardest years is simple: the humility to keep learning, the courage to ask for help when it hurts, and the sincerity to reach out a hand to others.',
     ],

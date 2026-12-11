@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. MrScraper (PT Pena Teknologi Indonesia) and Cahyo Subroto: A Complaint Over Disability Discrimination and Trademark Use"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-mrscraper-labor-dispute"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -41,7 +40,6 @@ As of when I prepared the complaint letter (9 September 2026), I had not receive
 
 In the complaint letter I asked the relevant police authority to accept it as a basis for a preliminary inquiry into the matters above, to call in and question Cahyo Subroto in his capacity as founder/CEO of MrScraper and Direktur Utama of PT Pena Teknologi Indonesia, to carry out any technical investigation needed (such as domain or server-log review) to verify the scraping operation's conduct, and to coordinate as needed with Indonesia's intellectual-property authority (DJKI) and the Ministry of Communication and Digital Affairs, including on MrScraper's PSE registration status.
 
-I'm not a lawyer. Sending a complaint letter isn't a finding, and I don't currently have confirmation that police have opened a formal investigation based on it. Everyone named in it remains a teradu, not a suspect or defendant, unless and until an investigation concludes otherwise. I'm documenting this because it's a direct, factual account of a dispute I'm pursuing through the appropriate legal channels, and because I believe the underlying facts — a disability disclosed before a contract was signed, and clauses that then made that same disability a basis for termination — are relevant to anyone evaluating this account. For more on the disability-rights framework this touches, see [my post on the gap the law leaves open for mental illness in Indonesia](https://www.infraloka.co.id/blog/the-gap-the-law-left-open-for-mental-illness-in-indonesia).
+I'm not a lawyer. Sending a complaint letter isn't a finding, and I don't currently have confirmation that police have opened a formal investigation based on it. Everyone named in it remains a teradu, not a suspect or defendant, unless and until an investigation concludes otherwise. I'm documenting this because it's a direct, factual account of a dispute I'm pursuing through the appropriate legal channels, and because I believe the underlying facts — a disability disclosed before a contract was signed, and clauses that then made that same disability a basis for termination — are relevant to anyone evaluating this account. For more on the disability-rights framework this touches, see my post on the gap the law leaves open for mental illness in Indonesia.
 
 #LaborLaw #DisabilityRights #IndonesiaLaw #TrademarkLaw #PoliceComplaint #UU8_2016
-

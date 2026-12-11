@@ -1,5 +1,4 @@
-// Indonesian translation of the "Rahmat, Anak Langit" chapter of https://www.infraloka.co.id/story
-// (source: infraloka/src/app/story/anak-langit/content.ts). Numbers live in sky-data.ts and are not translated.
+// Indonesian version of the "Rahmat, Anak Langit" chapter. Numbers live in sky-data.ts and are not translated.
 import type { PlanetName } from './sky-data';
 
 export const PLANET_NAMES_ID: Record<PlanetName, string> = {

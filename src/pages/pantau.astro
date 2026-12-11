@@ -149,9 +149,22 @@ const ld = [pageLd({ type: 'CollectionPage', name: T.title, path, locale, descri
   <div class="container pad-block pantau">
     <h1>{T.h1}</h1>
     <p class="muted">{UI[locale].disclaimer}</p>
-    <div class="stage3d__entry"><PantauFullscreen client:idle locale={locale} /></div>
     <PantauHero hero={heroData} locale={locale} />
-    <p class="pantau__game">{GAME_COPY[locale].monitorNote} <a class="btn" href={routePath('bowobharataGame', locale)}>{GAME_COPY[locale].entryLink}</a></p>
+    <div class="pantau-interactive-strip">
+      <div class="stage3d__entry pantau-interactive-card"><PantauFullscreen client:idle locale={locale} /></div>
+      <div class="pantau__game pantau-interactive-card">
+        <p>{GAME_COPY[locale].monitorNote}</p>
+        <a class="btn" href={routePath('bowobharataGame', locale)}>{GAME_COPY[locale].entryLink}</a>
+      </div>
+    </div>
+    <nav class="pantau-jump" aria-label={T.jump}>
+      <span class="pantau-jump__label">{T.jump}:</span>
+      <a href="#relasi">{T.secRelasi}</a>
+      <a href="#serangan">{T.harmH}</a>
+      <a href="#fomo">{T.sec3}</a>
+      <a href="#situs">{T.sec1}</a>
+      <a href="#gelar-perkara">{T.sec2}</a>
+    </nav>
 
     <section id="relasi" class="pantau__section" aria-labelledby="relasi-h">
       <h2 id="relasi-h">{T.relasiH}</h2>

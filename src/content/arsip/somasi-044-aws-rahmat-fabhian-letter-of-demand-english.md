@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 044/SOMASI/RW/VIII/2026: AWS Indonesia and Others (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-044-aws-rahmat-fabhian-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -106,7 +105,6 @@ The annex lists 17 exhibits: screenshots of forum posts, a police report receipt
 
 PT Amazon Web Services Indonesia, Ms. Dian Hamama, Ms. Veny Charnita Ginting and Mr. Rahmat Fabhian Aminuddin are each invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-This letter also exists in a bilingual English and Malay edition: [Legal Notice No. 044 (English + Bahasa Melayu)](/arsip/artikel/somasi-044-aws-rahmat-fabhian-letter-of-demand-english-malay).
+This letter also exists in a bilingual English and Malay edition: [Legal Notice No. 044 (English + Bahasa Melayu)](/kasus/artikel/somasi-044-aws-rahmat-fabhian-letter-of-demand-english-malay).
 
 #Somasi #Defamation #WorkplaceDispute #DisabilityRights #LegalNotice
-

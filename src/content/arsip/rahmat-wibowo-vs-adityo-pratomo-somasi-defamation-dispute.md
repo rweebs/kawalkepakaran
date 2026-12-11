@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Adityo Pratomo (@kotakmakan): A Cease-and-Desist Letter Over Public Comments"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-adityo-pratomo-somasi-defamation-dispute"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -53,4 +52,3 @@ As of this writing, I am documenting only the somasi and the demand letter — I
 I'm not a lawyer, and this letter was drafted and sent by me personally, without legal counsel. I'm publishing this account because I believe it's a factual record of a legal notice I sent and the basis I gave for it, and because I believe documentation matters in a dispute like this.
 
 #IndonesiaLaw #LegalDispute #Somasi #Defamation #KUHPBaru #ProfessionalReputation
-

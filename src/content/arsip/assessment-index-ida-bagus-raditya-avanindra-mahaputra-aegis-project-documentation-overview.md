@@ -1,7 +1,6 @@
 ---
 title: "Assessment Index: Ida Bagus Raditya Avanindra Mahaputra — Complete AEGIS Project Documentation Overview"
-sourceUrl: "https://www.infraloka.co.id/blog/assessment-index-ida-bagus-raditya-avanindra-mahaputra-aegis-project-documentation-overview"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -330,4 +329,4 @@ For questions about this assessment:
 
 This index is the roadmap, not the destination: the real substance — the line-by-line code findings, the AWS Well-Architected scoring detail, and the full cost-benefit/compensation analysis — lives in the two linked documents, the AEGIS Software Engineering Assessment and the Hiring Manager Summary, both covered separately on this blog. Read together, the three documents represent a structured, evidence-based evaluation: strong conceptual and architectural thinking paired with critical gaps in testing, error handling, and operational readiness — resulting in a conditional-hire recommendation gated on a defined 6-month mentorship track rather than an outright pass or fail.
 
-**#AssessmentIndex #AEGISProject #SoftwareEngineering #Infraloka #RahmatWibowo**
+**#AssessmentIndex #AEGISProject #SoftwareEngineering #the author's company #RahmatWibowo**

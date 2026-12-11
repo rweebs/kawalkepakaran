@@ -1,6 +1,6 @@
 ---
-title: "CEO Hantu: Mengapa Penipuan Menjadi Pekerjaan Sampingan Gen Z yang Tumbuh Tercepat, Oleh Rahmat Wibowo dari Infraloka"
-originalTitle: "The Phantom CEO: Why Fraud Is Gen Z's Fastest-Growing Side Hustle By Rahmat Wibowo From Infraloka"
+title: "CEO Hantu: Mengapa Penipuan Menjadi Pekerjaan Sampingan Gen Z yang Tumbuh Tercepat, Oleh Rahmat Wibowo"
+originalTitle: "The Phantom CEO: Why Fraud Is Gen Z's Fastest-Growing Side Hustle By Rahmat Wibowo"
 author: "Rahmat Wibowo"
 translationDate: 2026-10-04
 classification: pendapat
@@ -91,7 +91,7 @@ Pendiri muda yang sah dapat menyebutkan nama hukum entitasnya dan kapan didaftar
 
 **Gelar yang diraih terasa berbeda.** Ia hadir dengan bobot, dengan bukti, dengan jenis detail spesifik yang hanya ada ketika sesuatu benar-benar terjadi. Jika kisah seseorang tidak memiliki detail spesifik, itu karena tidak ada hal spesifik yang terjadi.
 
-[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) dari [InfraLoka](https://www.linkedin.com/company/infraloka/)
+[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) dari perusahaan penulis
 
 ![Isi artikel](/img/4efbfd32e0a2f7f3b21364dc.png)
 

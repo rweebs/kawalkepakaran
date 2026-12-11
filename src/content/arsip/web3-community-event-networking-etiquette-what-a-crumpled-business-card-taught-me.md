@@ -1,7 +1,6 @@
 ---
 title: "Abraham Rusty Djajani, ForuAI and MetaMask: A Crumpled Business Card at a Web3 Event"
-sourceUrl: "https://www.infraloka.co.id/blog/web3-community-event-networking-etiquette-what-a-crumpled-business-card-taught-me"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"

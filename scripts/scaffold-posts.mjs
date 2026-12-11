@@ -10,7 +10,7 @@ mkdirSync(IMG, { recursive: true });
 const CLASSIFICATION = {
   'aduan-068-abil-sudarman-reported-party-english': 'laporan-aduan',
   'somasi-kedua-dan-terakhir-study-case-of-korika': 'laporan-aduan',
-  'deep-research-report-rahmat-wibowo-infraloka-vs-abil-sudarman-assai-a-confidence-scored-credential-verification': 'fakta-dengan-bukti',
+  'deep-research-report-rahmat-wibowo-vs-abil-sudarman-assai-a-confidence-scored-credential-verification': 'fakta-dengan-bukti',
 };
 
 const files = readdirSync(SRC);

@@ -8,7 +8,7 @@ import { LEGACY_MOVES } from '../src/lib/legacy-redirects';
 const read = (p: string) => readFileSync(p, 'utf8');
 
 const arsip = {
-  title: 'T', sourceUrl: 'https://www.infraloka.co.id/blog/x', archivedAt: '2026-10-10', lang: 'en', kind: 'somasi',
+  title: 'T', archivedAt: '2026-10-10', lang: 'en', kind: 'somasi',
   status: 'dikirim', parties: ['p'], trimmed: false, draft: true,
 };
 const pakar = {
@@ -23,7 +23,6 @@ const klaim = {
 describe('schemas', () => {
   it('accepts a complete arsip article', () => expect(arsipSchema.safeParse(arsip).success).toBe(true));
   it.each([
-    ['no source address', { sourceUrl: undefined }],
     ['an unknown kind', { kind: 'vonis' }],
     ['a free-text status', { status: 'bersalah' }],
     ['an unknown language', { lang: 'fr' }],
@@ -59,10 +58,12 @@ describe('archive visibility', () => {
 });
 
 describe('parties live inside /pakar', () => {
-  it('has the archive routes and no separate parties section', () => {
-    expect(ROUTES.archive).toEqual({ id: '/arsip', en: '/en/archive' });
+  it('has the active cases routes and no separate parties or archive sub-sections', () => {
+    expect(ROUTES.archive).toEqual({ id: '/kasus', en: '/en/cases' });
     expect(Object.keys(ROUTES)).not.toContain('parties');
-    for (const p of ['src/pages/pihak/index.astro', 'src/pages/pihak/[slug].astro', 'src/pages/en/parties/index.astro', 'src/pages/en/parties/[slug].astro', 'src/lib/arsip-refs.ts'.replace('arsip-refs', 'pihak')]) {
+    expect(Object.keys(ROUTES)).not.toContain('claimsArchive');
+    expect(Object.keys(ROUTES)).not.toContain('expertsArchive');
+    for (const p of ['src/pages/pihak/index.astro', 'src/pages/pihak/[slug].astro', 'src/pages/en/parties/index.astro', 'src/pages/en/parties/[slug].astro', 'src/pages/arsip/index.astro', 'src/pages/klaim/arsip.astro', 'src/pages/pakar/arsip.astro']) {
       expect(existsSync(p), p).toBe(false);
     }
   });
@@ -90,25 +91,29 @@ describe('parties live inside /pakar', () => {
     expect(read('src/lib/sitemap-entries.ts')).not.toContain('isGenerated');
   });
   it('the indexes list every expert and claim side by side', () => {
-    expect(read('src/pages/klaim/index.astro')).not.toContain('isGenerated');
+    expect(read('src/pages/klaim/index.astro')).not.toMatch(/\.filter\([^)]*!isGenerated/);
     expect(read('src/pages/pakar/index.astro')).not.toMatch(/generated\./);
   });
 });
 
 describe('pages and policy', () => {
-  it('has the archive pages in both languages, all indexable with the right of reply', () => {
-    for (const p of ['src/pages/arsip/index.astro', 'src/pages/arsip/artikel/[slug].astro', 'src/pages/en/archive/index.astro', 'src/pages/en/archive/articles/[slug].astro']) {
+  it('has the active case pages in both languages, all indexable with the right of reply', () => {
+    for (const p of ['src/pages/kasus/index.astro', 'src/pages/kasus/artikel/[slug].astro', 'src/pages/en/cases/index.astro', 'src/pages/en/cases/articles/[slug].astro']) {
       expect(existsSync(p), p).toBe(true);
     }
-    for (const p of ['src/pages/arsip/index.astro', 'src/pages/arsip/artikel/[slug].astro']) {
+    for (const p of ['src/pages/kasus/index.astro', 'src/pages/kasus/artikel/[slug].astro']) {
       expect(read(p), p).not.toMatch(/noindex/);
       expect(read(p), p).toMatch(/routePath\('reply'/);
     }
   });
-  it('the article page says it is an archive copy, links the original and says when it was trimmed', () => {
-    const s = read('src/pages/arsip/artikel/[slug].astro');
-    for (const k of ['sourceUrl', 'trimmed']) expect(s, k).toContain(k);
-    expect(s).toMatch(/catatan kasus dari blog Infraloka/i);
+  it('the article page renders PostHeader, omits infraloka/archive links, and includes public-interest, limits, and right-of-reply framing', () => {
+    const s = read('src/pages/kasus/artikel/[slug].astro');
+    expect(s).toContain('PostHeader');
+    expect(s).toContain('has-header');
+    expect(s).toContain('trimmed');
+    expect(s).toContain('Apa yang tidak dibuktikan');
+    expect(s).toContain('What this does not prove');
+    expect(s).not.toMatch(/sourceUrl|web\.archive\.org|infraloka/i);
   });
   it('generated content stays out of git until the owner publishes it, and out of the CC BY license', () => {
     const ignore = read('.gitignore');
@@ -123,12 +128,12 @@ describe('pages and policy', () => {
     expect(s).toContain('arsipStaticPaths');
     expect(s).toMatch(/replace\(\/&\/g/);
   });
-  it('the sitemap lists the hubs, the archive pages and the generated detail pages', () => {
+  it('the sitemap lists the hubs, the cases pages and the generated detail pages', () => {
     const s = read('src/lib/sitemap-entries.ts');
     expect(s).toContain("{ path: '/pakar'");
     expect(s).toContain("{ path: '/klaim'");
     expect(s).toContain('getArsip');
-    expect(s).toContain("{ path: '/arsip'");
+    expect(s).toContain("{ path: '/kasus'");
   });
   it('the privacy test also scans the archive folder', () => {
     expect(read('tests/privacy.test.ts')).toContain("'src/content/arsip'");
@@ -138,9 +143,11 @@ describe('pages and policy', () => {
 const files = () => (existsSync('src/content/arsip') ? readdirSync('src/content/arsip').filter((f) => f.endsWith('.md')) : []);
 
 describe.skipIf(files().length === 0)('generated archive content (only when it has been imported locally)', () => {
-  it('has frontmatter that validates, with the original address', () => {
+  it('has valid frontmatter with title and archivedAt', () => {
     for (const f of files()) {
-      expect(read(`src/content/arsip/${f}`), f).toMatch(/^---\n[\s\S]*?\nsourceUrl: "?https:\/\/www\.infraloka\.co\.id\/blog\//);
+      const s = read(`src/content/arsip/${f}`);
+      expect(s, f).toMatch(/^---\ntitle: /);
+      expect(s, f).toMatch(/^---\n[\s\S]*?\narchivedAt: /);
     }
   });
   it('has no blog-relative image links and every image exists', () => {

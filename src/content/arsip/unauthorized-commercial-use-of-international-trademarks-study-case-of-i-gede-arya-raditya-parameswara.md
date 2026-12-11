@@ -1,7 +1,6 @@
 ---
 title: "Unauthorized Commercial Use of International Trademarks: Study Case of I Gede Arya Raditya Parameswara"
-sourceUrl: "https://www.infraloka.co.id/blog/unauthorized-commercial-use-of-international-trademarks-study-case-of-i-gede-arya-raditya-parameswara"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research report and cross-jurisdiction risk audit analyzing commercial trademark infringement, nominative fair use limits, and legal exposure under Indonesian and UK law.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -168,4 +167,4 @@ Google PageSpeed Insights report — Mobile view of the same website. Performanc
 1. **Indonesia Track:** Administrative report to DJKI, civil lawsuit at Commercial Court (*Pengadilan Niaga Jakarta Pusat*) under UU 20/2016 & KUH Perdata Art. 1365, and criminal report to Bareskrim Polri (Ditipideksus).
 2. **UK Track:** Civil action at Intellectual Property Enterprise Court (IPEC) or High Court Chancery Division, plus criminal report under Section 92 UK Trade Marks Act 1994 (up to 10 years imprisonment).
 
-**#IGedeArya #Amazon #AEGIS #TrademarkInfringement #Infraloka #RahmatWibowo**
+**#IGedeArya #Amazon #AEGIS #TrademarkInfringement #the author's company #RahmatWibowo**

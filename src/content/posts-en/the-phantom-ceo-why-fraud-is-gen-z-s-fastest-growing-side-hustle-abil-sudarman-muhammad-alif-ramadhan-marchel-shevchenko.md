@@ -95,7 +95,7 @@ A legitimate young founder can tell you the legal name of their entity and when 
 
 **Earned titles feel different.** They come with weight, with receipts, with the kind of specific detail that can only exist when something actually happened. If someone's story has no specific details, that is because nothing specific has happened.
 
-[**Rahmat Wibowo**](https://www.linkedin.com/article/edit/7467261460839145472/#) from [**InfraLoka**](https://www.linkedin.com/article/edit/7467261460839145472/#)
+[**Rahmat Wibowo**](https://www.linkedin.com/article/edit/7467261460839145472/#) from [**the author's company**](https://www.linkedin.com/article/edit/7467261460839145472/#)
 
 ![Article content](/img/0a11689ac0811d8d5f923575.png)
 

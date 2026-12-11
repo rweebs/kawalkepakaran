@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 072/SOMASI/RW/IX/2026: Rafiq Al Hafizh Adha (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-072-rafiq-al-hafizh-adha-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -83,4 +82,3 @@ The letter also describes later-stage measures, including a wanted-person listin
 Mr. Rafiq Al Hafizh Adha is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

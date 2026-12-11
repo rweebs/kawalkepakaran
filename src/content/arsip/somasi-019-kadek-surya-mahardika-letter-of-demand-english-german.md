@@ -1,7 +1,6 @@
 ---
 title: "Letter of Demand No. 019/SOMASI/RW/VIII/2026: Kadek Surya Mahardika (English + Deutsch Abmahnung)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-019-kadek-surya-mahardika-letter-of-demand-english-german"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -75,7 +74,6 @@ Ich bot eine einvernehmliche Klärung per E-Mail an. Bei Nichterfüllung kündig
 
 Mr. Kadek Surya Mahardika is invited to respond, correct, or add context; a substantive reply may be published alongside this article. Herr Mahardika ist eingeladen, zu antworten, zu berichtigen oder Kontext zu ergänzen; eine inhaltliche Antwort kann neben diesem Artikel veröffentlicht werden.
 
-English-only edition: [Letter of Demand No. 019 (English)](/arsip/artikel/somasi-019-kadek-surya-mahardika-letter-of-demand-english).
+English-only edition: [Letter of Demand No. 019 (English)](/kasus/artikel/somasi-019-kadek-surya-mahardika-letter-of-demand-english).
 
 #Somasi #Abmahnung #Defamation #LegalNotice #Germany
-

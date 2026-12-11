@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 015/SOMASI/RW/VIII/2026: Astari Marthaningtyas (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-015-astari-marthaningtyas-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -70,7 +69,6 @@ I offered an amicable settlement, including by video call because she is in Thai
 
 Ms. Astari Marthaningtyas is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-See also the shorter earlier summary, [Rahmat Wibowo vs. Astari Marthaningtyas](/arsip/artikel/rahmat-wibowo-vs-astari-marthaningtyas-dispute-summary), and the bilingual English and Thai edition of this letter: [Legal Notice No. 015 (English + ภาษาไทย)](/arsip/artikel/somasi-015-astari-marthaningtyas-letter-of-demand-english-thai).
+See also the shorter earlier summary, [Rahmat Wibowo vs. Astari Marthaningtyas](/kasus/artikel/rahmat-wibowo-vs-astari-marthaningtyas-dispute-summary), and the bilingual English and Thai edition of this letter: [Legal Notice No. 015 (English + ภาษาไทย)](/kasus/artikel/somasi-015-astari-marthaningtyas-letter-of-demand-english-thai).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

@@ -1,7 +1,6 @@
 ---
 title: "Why Aidityas Adhakim Is Named in Complaint No. 068/ADUAN/RW/09/2026 (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-068-aidityas-adhakim-reported-party-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 ![Case record: Aidityas Adhakim, named in Complaint No. 068/ADUAN/RW/09/2026](/img/arsip-aduan-068-aidityas-adhakim-001.webp)
 
-*This post explains why I named Mr. Aidityas Adhakim as reported party T-1 in my public complaint to the Jakarta Regional Police (Polda Metro Jaya) dated 21 September 2026. It is my account, not a police finding or court judgment. I do not assert that he is guilty of any offence. The wider context is in the main post on [Complaint No. 068](/arsip/artikel/aduan-068-gen-ai-labs-ideafest-public-complaint-english).*
+*This post explains why I named Mr. Aidityas Adhakim as reported party T-1 in my public complaint to the Jakarta Regional Police (Polda Metro Jaya) dated 21 September 2026. It is my account, not a police finding or court judgment. I do not assert that he is guilty of any offence. The wider context is in the main post on [Complaint No. 068](/kasus/artikel/aduan-068-gen-ai-labs-ideafest-public-complaint-english).*
 
 ## Why I reported him
 
@@ -50,4 +49,3 @@ The complaint's own review rated the defamation claim against him as moderate, n
 Mr. Aidityas Adhakim is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #PublicComplaint #ReportedParty #DigitalConduct #CaseRecord
-

@@ -1,7 +1,6 @@
 ---
 title: "Have You Been Studying Diligently? Study Case of Rahmat Fabhian Aminuddin"
-sourceUrl: "https://www.infraloka.co.id/blog/have-you-been-studying-diligently"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -195,4 +194,4 @@ And finally, working professionals who feel chronically undisciplined with their
 
 *This article reflects a personal reading and review of the book. All factual content is drawn directly from the text, student testimonies, and data included by the author. The views expressed are those of the reviewer.*
 
-**#NadiemMakarim #MerdekaBelajar #HigherEducation #StudyMethod #MetodeBelajar24Jam #ITB #LearningScience #Softskill #TimeManagement #IndonesiaEducation #CharacterEducation #Grit #BodyClock #StudentLife #KampusMerdeka #Neuroscience #SevenHabits #PersonalDevelopment #AcademicSuccess #BookReview #PendidikanTinggi #Infraloka #RahmatWibowo**
+**#NadiemMakarim #MerdekaBelajar #HigherEducation #StudyMethod #MetodeBelajar24Jam #ITB #LearningScience #Softskill #TimeManagement #IndonesiaEducation #CharacterEducation #Grit #BodyClock #StudentLife #KampusMerdeka #Neuroscience #SevenHabits #PersonalDevelopment #AcademicSuccess #BookReview #PendidikanTinggi #the author's company #RahmatWibowo**

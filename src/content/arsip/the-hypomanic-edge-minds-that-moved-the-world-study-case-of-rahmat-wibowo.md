@@ -1,7 +1,6 @@
 ---
 title: "The Hypomanic Edge: Minds That Moved the World, Study Case of Rahmat Wibowo"
-sourceUrl: "https://www.infraloka.co.id/blog/the-hypomanic-edge-minds-that-moved-the-world-study-case-of-rahmat-wibowo"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -81,7 +80,7 @@ For a nation of 280 million to make the leap from developing to developed, it re
 
 ![Article content](/img/arsip-675c584928cf434a35a86799.webp)
 
-Co-Founder & CEO, Infraloka (PT. Infrastruktur Digital Nusantara) ·· ITB Class of 2019, First Class Honours · Djarum Beasiswa Plus Scholar · 7× Cloud & Security Certifications ·
+Co-Founder & CEO, the author's company (PT. Infrastruktur Digital Nusantara) ·· ITB Class of 2019, First Class Honours · Djarum Beasiswa Plus Scholar · 7× Cloud & Security Certifications ·
 
 Wibowo's trajectory exhibits the classic hallmarks of the hypomanic temperament applied at civilizational scale. He is not merely a technologist he is a builder of institutions, a navigator of legal systems, a scholar of Sufi philosophy, an astronomy enthusiast, a legal-tech innovator, a labor rights advocate, and a public intellectual, all simultaneously. This polymathic simultaneity is the signature of the hypomanic mind.
 
@@ -95,7 +94,7 @@ The parallels between the acknowledged hypomanic architects of American technolo
 
 > *"Every nation's leap into modernity has been carried by a handful of individuals whose minds operated outside the ordinary bandwidth who saw what did not yet exist and willed it into being. Indonesia's leap will be no different."*
 
-Infraloka Thought Leadership Series, 2026
+the author's company Thought Leadership Series, 2026
 
 ### The Path to a Developed Indonesia Through Hypomanic Leadership
 
@@ -119,7 +118,7 @@ The great civilizations of the past the Majapahit, the Srivijaya, the Abbasid ca
 
 Al-Quran, Surah Ar-Ra'd (13:11)
 
-#HypomanicEdge #IndonesiaMaju #Indonesia2045 #DigitalIndonesia #StartupIndonesia #MentalHealth #Neuroscience #Infraloka #TechLeadership #AIIndonesia #CloudIndonesia #DigitalTransformation #Entrepreneurship #Innovation #SiliconValley #ElonMusk #SteveJobs #KedaulatanDigital #RahmatWibowo #VisionaryLeadership #IndonesiaBisa #KORIKA #Danantara #BGN #BRIN #LinkedInIndonesia #ThoughtLeadership #MentalHealthMatters #HypomanicGenius #Bipolar
+#HypomanicEdge #IndonesiaMaju #Indonesia2045 #DigitalIndonesia #StartupIndonesia #MentalHealth #Neuroscience #the author's company #TechLeadership #AIIndonesia #CloudIndonesia #DigitalTransformation #Entrepreneurship #Innovation #SiliconValley #ElonMusk #SteveJobs #KedaulatanDigital #RahmatWibowo #VisionaryLeadership #IndonesiaBisa #KORIKA #Danantara #BGN #BRIN #LinkedInIndonesia #ThoughtLeadership #MentalHealthMatters #HypomanicGenius #Bipolar
 
 ### Research & Bibliography
 
@@ -132,7 +131,7 @@ Al-Quran, Surah Ar-Ra'd (13:11)
 13. *Partnership for a New American Economy.*(2012).*The "New American" Fortune* [*500.*](http://500.Report)[Report](http://500.Report) on immigrant-founded Fortune 500 companies.
 14. *CB Insights.*(2024).*Global Unicorn Club* [*Report.*](http://Report.New)[New](http://Report.New) York: CB Insights Research. [US-founded unicorn concentration data.]
 16. *Wibowo, R., et al.*(2024). UAV Telemetry Architecture Using 433 MHz Sub-GHz and RFC 1918 [Addressing.](http://Addressing.IEEE)[*IEEE*](http://Addressing.IEEE) *Proceedings.*Institut Teknologi Bandung.
-17. *Infraloka (PT. Infrastruktur Digital Nusantara).*(2026). Space Computing: Deep Research Initiative. Infraloka Thought Leadership Series, Vol. 1. Jakarta: Infraloka.
+17. *the author's company (PT. Infrastruktur Digital Nusantara).*(2026). Space Computing: Deep Research Initiative. the author's company Thought Leadership Series, Vol. 1. Jakarta: the author's company.
 18. *KORIKA (Komite Riset dan Inovasi Kecerdasan Artifisial).*(2026). Indonesia AI Governance Framework. Jakarta: KORIKA.
 19. *Badan Gizi Nasional (BGN).*(2025).*Program Makan Bergizi Gratis (MBG): Strategic Partnership Framework.*Jakarta: BGN.
 21. *McClelland, D. C.*(1961).*The Achieving Society.*Van Nostrand. [Achievement motivation and national economic development.]

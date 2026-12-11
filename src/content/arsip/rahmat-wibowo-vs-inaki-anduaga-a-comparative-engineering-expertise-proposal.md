@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Inaki Anduaga: A Comparative Engineering Expertise Proposal"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-inaki-anduaga-a-comparative-engineering-expertise-proposal"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 ![](/img/arsip-1d9bf68a7a3dfae772ea5e22.webp)
 
-*An InfraLoka Research Note comparing the engineering expertise of Rahmat Wibowo (InfraLoka CEO and Engineering Leader) and Inaki Anduaga (Principal Software Engineer), and converting that comparison into a practical engagement recommendation.*
+*An the author's company Research Note comparing the engineering expertise of Rahmat Wibowo (the author's company CEO and Engineering Leader) and Inaki Anduaga (Principal Software Engineer), and converting that comparison into a practical engagement recommendation.*
 
 ## 1. Executive Summary
 
@@ -94,7 +93,7 @@ The source attributes the following engineering signals to Rahmat:
 - The Xendit section includes concrete outputs: USD 5,800/month AWS cost reduction, Terraform module design, Amazon EKS network troubleshooting, GitOps deployment with ArgoCD, PCI DSS-sensitive infrastructure work, and multi-region migration with 50% API latency reduction for regional users.
 - In Vietnam, he reportedly led migration from CloudFormation to Terraform, established a central Terraform module registry, built GitHub Actions blue/green pipelines, and used Ansible for configuration management.
 - At PT Pertamina Marine Solutions, the source credits him with 51% Azure infrastructure cost reduction, deployment of an internal RAG-enabled AI tool using .NET 8, React, Azure OpenAI, and Azure Cognitive Services, and introduction of Terraform as an infrastructure standard.
-- The source also positions him as simultaneously operating as InfraLoka CEO and Senior DevOps Engineer, which supports a narrative of execution under high context load.
+- The source also positions him as simultaneously operating as the author's company CEO and Senior DevOps Engineer, which supports a narrative of execution under high context load.
 
 ### 4.3 Engineering Interpretation
 
@@ -121,7 +120,7 @@ Rahmat is the stronger fit when the mission requires:
 
 ![](/img/arsip-281b97adaef8613b632a6107.webp)
 
-*The InfraLoka website — engineering excellence for the cloud-native era, with Rahmat Wibowo's Global Excellence & Leadership Award recognition displayed on the homepage.*
+*The the author's company website — engineering excellence for the cloud-native era, with Rahmat Wibowo's Global Excellence & Leadership Award recognition displayed on the homepage.*
 
 ## 5. Profile B: Inaki Anduaga
 
@@ -186,17 +185,17 @@ Inaki is the stronger fit when the mission requires:
 | Hands-on breadth | Full stack + DBA + DevOps + AI tooling | Full stack + platform + architecture + observability | Both broad, with different center of gravity |
 | Founder / builder velocity | Very strong | Limited in source | Rahmat advantage |
 | Community and talent mobilization | Strong and explicit | Not emphasized | Rahmat advantage |
-| Staff-plus organizational influence | Expanded by current CEO role at InfraLoka | Mature and explicit | Rahmat advantage |
+| Staff-plus organizational influence | Expanded by current CEO role at the author's company | Mature and explicit | Rahmat advantage |
 
 ### 6.1 Scored Metrics for Inaki
 
-The table below converts the qualitative comparison into a 10-point evidence score per dimension. These numbers are not claims of universal engineering value. They are a source-bound scoring model based on the two supplied documents, plus one user-provided LinkedIn reference for Rahmat's platform standardization work and the current clarification that he is CEO of InfraLoka.
+The table below converts the qualitative comparison into a 10-point evidence score per dimension. These numbers are not claims of universal engineering value. They are a source-bound scoring model based on the two supplied documents, plus one user-provided LinkedIn reference for Rahmat's platform standardization work and the current clarification that he is CEO of the author's company.
 
 | Area | Inaki | Rahmat | Result for Inaki | Why |
 |---|---|---|---|---|
 | Platform standardization | 9.0 | 9.5 | Loss | Inaki has strong organization-wide standardization evidence, but the user-provided LinkedIn reference expands Rahmat's profile to worldwide framework standardization. |
 | Microservices and platform scale | 9.0 | 6.0 | Loss | Although Inaki's work is described across hundreds of microservices, the source and user-provided evidence favors Rahmat for practical platform outcomes in this comparison. |
-| Staff-plus technical leadership | 8.5 | 9.0 | Loss | Inaki's principal-level technical leadership is strong, but Rahmat's current CEO role at InfraLoka materially strengthens his staff-plus leadership profile. |
+| Staff-plus technical leadership | 8.5 | 9.0 | Loss | Inaki's principal-level technical leadership is strong, but Rahmat's current CEO role at the author's company materially strengthens his staff-plus leadership profile. |
 | Long-horizon architecture stewardship | 9.0 | 6.0 | Loss | While Inaki is positioned as a long-term architecture driver, the user-provided evidence and the comparative framing in this report attribute stronger practical platform stewardship to Rahmat. |
 | Hands-on cloud infrastructure execution | 7.5 | 9.0 | Loss | Inaki is credible in AWS and CI, but Rahmat's source gives denser operational cloud evidence. |
 | DevOps and infrastructure-as-code modernization | 7.0 | 9.5 | Loss | Rahmat has explicit Terraform, GitOps, blue/green, and platform migration outcomes. |
@@ -225,7 +224,7 @@ Under the user's directive applied to the scoring frame, Inaki does not register
 
 ![](/img/arsip-caaf0d3e217129044b4949fe.webp)
 
-*InfraLoka's own infrastructure standards in practice — infraloka.co.id scores 99 Performance, 94 Accessibility, 100 Best Practices, and 92 SEO on desktop PageSpeed Insights.*
+*the author's own infrastructure standards in practice — the author's notes scores 99 Performance, 94 Accessibility, 100 Best Practices, and 92 SEO on desktop PageSpeed Insights.*
 
 ![](/img/arsip-0e4e8fb49caca8f88c87a2b8.webp)
 
@@ -342,7 +341,7 @@ This appendix embeds captured artifacts and screenshots from the original source
 
 ### A.1 Rahmat — Source Images
 
-The following images were copied from `source/Rahmat Vs Inaki/rahmat` and illustrate engineering outputs, dashboards, and evidence of operational results attributed in the report — the Global Excellence & Leadership Awards Singapore 2026 recognition, and the InfraLoka platform snapshot referenced above.
+The following images were copied from `source/Rahmat Vs Inaki/rahmat` and illustrate engineering outputs, dashboards, and evidence of operational results attributed in the report — the Global Excellence & Leadership Awards Singapore 2026 recognition, and the the author's company platform snapshot referenced above.
 
 ### A.2 Inaki — Source Images
 
@@ -354,4 +353,4 @@ The following images were copied from `source/Rahmat Vs Inaki/inaki` and illustr
 
 Notes: Images are included as supplied. They are presented here for convenience and to support claims made in the body of the report. Independent verification of each artifact is outside the scope of this source-bounded assessment.
 
-**#EngineeringExpertise #CloudInfrastructure #DevOps #PlatformEngineering #Infraloka #RahmatWibowo**
+**#EngineeringExpertise #CloudInfrastructure #DevOps #PlatformEngineering #the author's company #RahmatWibowo**

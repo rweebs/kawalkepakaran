@@ -95,8 +95,8 @@ export const PARVAS: Parva[] = [
   {
     id: 'somasi-kedua', number: 6, title: 'Somasi Kedua',
     episode: 'Peringatan kedua sebelum pertempuran berlanjut.',
-    paragraphs: ['Saya mempublikasikan somasi kedua dan menerbitkan artikel-artikel saya di blog InfraLoka agar dokumentasinya tersimpan di satu tempat.'],
-    slugs: ['somasi-kedua-kepada-korika', 'artikel-di-blog-infraloka'],
+    paragraphs: ['Saya mempublikasikan somasi kedua dan menerbitkan artikel-artikel saya di blog pribadi agar dokumentasinya tersimpan di satu tempat.'],
+    slugs: ['somasi-kedua-kepada-korika', 'artikel-di-blog-penulis'],
   },
   {
     id: 'kurukshetra-digital', number: 7, title: 'Kurukshetra Digital',

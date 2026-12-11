@@ -1,7 +1,6 @@
 ---
 title: "AEGIS Engineering Quality Audit: Rahmat Wibowo vs. Indonesia's Master TechBros — Ardya Dipta, Didiet Noor, Imre Nagi & Mustafa Zaki Assegaf"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-indonesian-master-techbros-aegis-engineering-quality-audit"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -603,7 +602,7 @@ Backend engineering, GCP + AWS, system engineering. Scored on domain specificity
 
 **Engineering Note — No Wappalyzer Data:** The absence of a Wappalyzer fingerprint for Rahmat is the primary evidence gap in this analysis. It means the most objective engineering quality signal available — observed stack decisions on a personally-controlled site — is unavailable. This does not reduce his engineering quality score; it prevents the stack quality dimension from contributing. The neutral score (5.0/10) held for this dimension is appropriate under evidence-constrained assessment.
 
-The closest available third-party-verifiable stack evidence in the record is InfraLoka's own site, infraloka.co.id — which the evidence set does capture via Wappalyzer and PageSpeed:
+The closest available third-party-verifiable stack evidence in the record is the author's own site, the author's notes — which the evidence set does capture via Wappalyzer and PageSpeed:
 
 ![](/img/arsip-ea4bb6dc4cc562ce7d260e2b.webp)
 
@@ -738,4 +737,4 @@ The following engineering-quality assessment improvements are noted for future M
 
 *This report was produced using AEGIS Module [H] v2.0 with explicit social-signal bias correction applied. Scoring methodology: engineering quality signals only. Social visibility, follower count, years of experience, employer prestige, and content output assigned zero weight in all scoring dimensions. All performance estimates carry ±15-point uncertainty (LAB analysis only; no CRuX field data available — insufficient real-user traffic). Evidence images embedded across Sections 13–17. Analysis date: 23 June 2026.*
 
-**#AEGIS #EngineeringAudit #CloudArchitecture #PCIDSS #RahmatWibowo #Infraloka #IndonesianTechBro**
+**#AEGIS #EngineeringAudit #CloudArchitecture #PCIDSS #RahmatWibowo #the author's company #IndonesianTechBro**

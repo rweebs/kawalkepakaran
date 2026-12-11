@@ -1,7 +1,6 @@
 ---
 title: "When “Let It Go” Is Used to Silence: Willy PT and NOICE"
-sourceUrl: "https://www.infraloka.co.id/blog/when-let-it-go-is-used-to-silence-willy-pt-and-noice"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -49,4 +48,4 @@ Rahmat Wibowo spent two years attempting to resolve a labor dispute through prop
 
 Under **UU ITE No. 1/2024**, **KUHP 2023**, and **UU PDP**, the publications documented here ; including the weaponization of health information and coordinated mockery of ongoing legal proceedings ; carry material legal implications that remain under active review.
 
-**#HarassmentDocumentation #LaborRights #NOICE #Ableism #SomasiAsAService #Infraloka #UUITE #UUPD P #PublicAccountability #Bowobharata #RahmataLilAlamin**
+**#HarassmentDocumentation #LaborRights #NOICE #Ableism #SomasiAsAService #the author's company #UUITE #UUPD P #PublicAccountability #Bowobharata #RahmataLilAlamin**

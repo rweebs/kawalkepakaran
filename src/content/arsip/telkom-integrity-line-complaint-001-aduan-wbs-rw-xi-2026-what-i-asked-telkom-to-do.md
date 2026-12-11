@@ -1,7 +1,6 @@
 ---
 title: "Telkom AI Center (Indigo) Integrity Line Complaint 001/ADUAN-WBS/RW/XI/2026: What I Asked Telkom to Do"
-sourceUrl: "https://www.infraloka.co.id/blog/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -24,7 +23,7 @@ This is my own account of a document I filed. It is an allegation and a set of r
 - **Subject:** (1) due diligence on a speaker at the "AI Introductory: The Founders' Trinity – Be The Hacker" event, which carried Telkom logos, and (2) my removal from the event's WhatsApp group and Zoom session without a chance to explain.
 - **Attachments:** one PDF containing the report, five screenshots (appendix A), a compilation of twelve evidence items about the speaker (appendix K-1), and a formal notice (somasi) I sent the speaker on 29 August 2026 (appendix S-1).
 
-For the sequence of events, see [what happened in the group](/arsip/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
+For the sequence of events, see [what happened in the group](/kasus/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
 
 ## What the report says it is not
 
@@ -68,7 +67,4 @@ The report asks that my identity be kept from the people it names. It also state
 ## Right of reply and correction policy
 
 Telkom Integrity Line, Telkom AI Center of Excellence, AI Connect and anyone named in the underlying report are invited to send a response, correction or added context. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change. I will also update this article if Telkom replies.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #Whistleblowing #TelkomAICenter #Indigo
+ #Whistleblowing #TelkomAICenter #Indigo

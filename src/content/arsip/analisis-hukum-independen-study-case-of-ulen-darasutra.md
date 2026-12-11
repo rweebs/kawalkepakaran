@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS HUKUM INDEPENDEN — Study Case of Ulen Darasutra"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-independen-study-case-of-ulen-darasutra"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Ulen Darasutra.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -286,4 +285,4 @@ Mengajukan **gugatan Perbuatan Melawan Hukum** kepada Pengadilan Negeri yang ber
 
 ![Lampiran B-1: Repost @ulendaraa (Ulen Darasutra) 24 September 2023 — menyebarkan fitnah @sicupuh dengan komentar "akhirnya tiap reuni ada pembahasan baru"](/img/arsip-268e04d639a608e5abf9f91c.webp){width=85%}
 
-**#ulendarasutra #Infraloka #RahmatWibowo #AEGIS**
+**#ulendarasutra #perusahaan penulis #RahmatWibowo #AEGIS**

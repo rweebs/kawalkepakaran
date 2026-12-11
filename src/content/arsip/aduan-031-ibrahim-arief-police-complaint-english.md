@@ -1,7 +1,6 @@
 ---
 title: "Police Complaint No. 031/LAP-PIDANA/RW/V/2026: Ibrahim Arief (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-031-ibrahim-arief-police-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -22,7 +21,7 @@ The complaint concerns four public comments that Mr. Arief made on a professiona
 1. **A remark on my legal ability (September 2023).** In my English rendering of the original: *"I think you're overestimating his ability and his understanding of our legal process."* It received 29 upvotes (Evidence E-1).
 2. **A remark when I said I would pursue legal remedies (25 September 2023).** *"I'll have my lawyer on stand by. Be careful if you want to bring the law into it, if you don't understand it can backfire."* It received 68 upvotes, the most of the four. I read it as using the prospect of legal action to discourage me from reporting (Evidence E-2).
 3. **A "toxic talent" label (28 September 2023).** He revisited my older posts on other forums and described me as a *"toxic talent who needs a reality check."* It received 29 upvotes (Evidence E-3).
-4. **A blacklist confirmation (25 October 2023).** Answering another user, he confirmed that since the story first appeared he had put me on his *"personal blacklist."* It received 8 upvotes. I read it as an announcement that could shape how other hiring professionals saw me (Evidence E-4).
+4. **A case record confirmation (25 October 2023).** Answering another user, he confirmed that since the story first appeared he had put me on his *"personal case record."* It received 8 upvotes. I read it as an announcement that could shape how other hiring professionals saw me (Evidence E-4).
 
 ![Evidence E-1: comment on my legal ability, September 2023](/img/arsip-aduan-031-ibrahim-arief-002.webp)
 
@@ -30,7 +29,7 @@ The complaint concerns four public comments that Mr. Arief made on a professiona
 
 ![Evidence E-3: comment of 28 September 2023, "toxic talent"](/img/arsip-aduan-031-ibrahim-arief-004.webp)
 
-![Evidence E-4: comment of 25 October 2023, "personal blacklist"](/img/arsip-aduan-031-ibrahim-arief-005.webp)
+![Evidence E-4: comment of 25 October 2023, "personal case record"](/img/arsip-aduan-031-ibrahim-arief-005.webp)
 
 ## Steps before the complaint
 
@@ -48,7 +47,7 @@ I prepared the complaint myself, without a lawyer. It cites Art. 27 and Art. 27A
 
 - This is my account and my legal reading; no authority has made a finding.
 - The comments date from 2023. I quote them in translation from screenshots, and the forum context around them is not reproduced here.
-- Whether opinion-style remarks such as "toxic talent" or a personal blacklist meet the legal elements is a question for the authorities and a court.
+- Whether opinion-style remarks such as "toxic talent" or a personal case record meet the legal elements is a question for the authorities and a court.
 - The drafts in my file are not fully consistent on numbering and on which ITE articles apply, which is one reason I treat this as a record of my position and not a settled analysis.
 - I am not a lawyer, and this post is not legal advice.
 
@@ -56,5 +55,6 @@ I prepared the complaint myself, without a lawyer. It cites Art. 27 and Art. 27A
 
 Mr. Ibrahim Arief is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-#PoliceComplaint #Defamation #ITELaw #DigitalConduct #CaseRecord
+See also [the Fomo comments of 24 and 25 September 2023](/kasus/artikel/ibrahim-arief-ibam-fomo-24-25-september-2023-never-hire-list-drop-out-and-lawyer-on-stand-by-what-the-record-shows), [the X posts of 1 October 2023 and 24 August 2024](/kasus/artikel/ibrahim-arief-ibamarief-x-posts-1-october-2023-and-24-august-2024-the-never-hire-list-what-the-record-shows) and [why Peruri is named](/kasus/artikel/peruri-ina-digital-edu-and-the-govtech-edu-label-on-ibrahim-arief-account-why-peruri-is-named-and-what-i-do-not-say).
 
+#PoliceComplaint #Defamation #ITELaw #DigitalConduct #CaseRecord

@@ -1,5 +1,11 @@
 /* BOWOBHARATA game island. Uses the site tokens from global.css; cards wrap long names and dossier text. */
-.bg-game { scroll-margin-top: var(--nav-h, 59px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; color: var(--text-primary); }
+.bg-game {
+  --bg-primary: #0b1020; --bg-secondary: #121a33; --bg-card: #121a33; --bg-glass-border: rgba(148, 163, 184, 0.22);
+  --text-primary: #f1f5f9; --text-secondary: #a3b1c6; --text-accent: #93c5fd; --color-heading: #FFFFFF;
+  --accent-amber: #e3b341; --accent-blue: #3b82f6; --accent-green: #10b981;
+  --gradient-hero: linear-gradient(135deg, #0b1020 0%, #1a2147 50%, #0b1020 100%);
+  scroll-margin-top: var(--nav-h, 59px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; color: var(--text-primary); line-height: 1.65;
+}
 .bg-game[data-mode='3d']:not([data-screen='gate']) { height: min(calc(100svh - var(--nav-h, 59px)), 56rem); grid-template-rows: minmax(0, 1fr); }
 
 .bg-stage { scroll-margin-top: var(--nav-h, 59px); position: absolute; inset: 0; border-radius: var(--radius-lg); overflow: hidden; background: var(--gradient-hero); }
@@ -7,7 +13,7 @@
 
 .bg-screen { position: relative; z-index: 1; }
 .bg-screen { display: grid; align-content: start; gap: 0.75rem; max-width: 46rem; width: 100%; margin: 0 auto; padding: 1.25rem; border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg);
-  background: var(--bg-card); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); overflow-wrap: anywhere; box-sizing: border-box; }
+  background: var(--bg-card); overflow-wrap: anywhere; box-sizing: border-box; }
 .bg-game[data-mode='3d'] .bg-screen { background: rgba(11, 16, 32, 0.86); min-height: 0; max-height: 100%; overflow-y: auto; align-self: start; }
 /* The screens that scroll inside the stage leave room for their last control to clear the fixed song pill. */
 .bg-game[data-mode='3d'] :is(.bg-recorded, .bg-sanjaya, .bg-fail, .bg-paused, .bg-error, .bg-loading, .bg-slow, .bg-finale) { padding-bottom: 4.5rem; }
@@ -19,7 +25,8 @@
 .bg-episode { color: var(--text-secondary); font-style: italic; }
 .bg-krishna { margin: 0; padding-left: 0.9rem; border-left: 3px solid var(--accent-blue); color: var(--text-accent); }
 .bg-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; margin-top: 0.25rem; }
-.bg-game .btn { min-height: 44px; min-width: 44px; align-self: flex-start; }
+.bg-game .btn { min-height: 44px; min-width: 44px; align-self: flex-start; padding: 0.6rem 1.25rem; font-size: 1rem; font-weight: 600; background: #1d4ed8; }
+.bg-game .btn:hover { background: #2563eb; }
 .bg-game a { color: var(--text-accent); display: inline-block; min-height: 44px; line-height: 44px; }
 .bg-game .bg-allegation a, .bg-game .bg-rows a { min-height: 0; line-height: inherit; padding: 0.6rem 0; margin: -0.6rem 0; }
 

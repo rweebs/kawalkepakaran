@@ -82,10 +82,11 @@ async function collect(): Promise<SitemapEntry[]> {
     { path: '/metode', lastmod: pageLastmod('/metode') },
     { path: '/glosarium', lastmod: pageLastmod('/glosarium') },
     { path: '/kasus/abil-sudarman', lastmod: pageLastmod('/kasus/abil-sudarman') },
-    { path: '/arsip', lastmod: arsipLastmod },
-    { path: '/pakar/arsip', lastmod: arsipLastmod },
-    { path: '/klaim/arsip', lastmod: arsipLastmod },
-    ...arsip.map((a) => ({ path: arsipPath(a.id, 'id'), lastmod: iso(a.data.archivedAt), group: 'articles' as const })),
+    { path: '/kasus', lastmod: arsipLastmod },
+    ...arsip.map((a) => {
+      const header = firstImage(a.body ?? '');
+      return { path: arsipPath(a.id, 'id'), lastmod: iso(a.data.archivedAt), images: header ? [header.src] : [], group: 'articles' as const };
+    }),
     ...pakar.map((p) => ({ path: `/pakar/${p.id}`, lastmod: expertLastmod(p), group: 'claims' as const })),
     ...klaim.map((k) => ({ path: `/klaim/${k.id}`, lastmod: claimLastmod(k), group: 'claims' as const })),
     { path: '/kasus/abil-sudarman/artikel', lastmod: latest },
@@ -122,7 +123,10 @@ async function collect(): Promise<SitemapEntry[]> {
     ...pakar.map((p) => ({ path: `/en/experts/${p.id}`, lastmod: expertLastmod(p), group: 'claims' as const })),
     ...klaim.map((k) => ({ path: `/en/claims/${k.id}`, lastmod: claimLastmod(k), group: 'claims' as const })),
     ...localizedEvents('en').map((e) => ({ path: eventPath(e, 'en'), lastmod: e.date, group: 'articles' as const })),
-    ...arsip.map((a) => ({ path: arsipPath(a.id, 'en'), lastmod: iso(a.data.archivedAt), group: 'articles' as const })),
+    ...arsip.map((a) => {
+      const header = firstImage(a.body ?? '');
+      return { path: arsipPath(a.id, 'en'), lastmod: iso(a.data.archivedAt), images: header ? [header.src] : [], group: 'articles' as const };
+    }),
     ...postsEn.map((p) => {
       const header = firstImage(p.body ?? '');
       return { path: `/en/cases/abil-sudarman/articles/${p.id}`, lastmod: iso(p.data.publishedDate), images: header ? [header.src] : [], group: 'articles' as const };

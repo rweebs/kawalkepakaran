@@ -1,7 +1,6 @@
 ---
 title: "A Fair Review of an SEO Blogger's Own Site: farisyudza.com by Faris Yudza Ghifari"
-sourceUrl: "https://www.infraloka.co.id/blog/a-fair-review-of-an-seo-blogger-s-own-site-farisyudza-com-by-faris-yudza-ghifari"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -135,4 +134,3 @@ If you are hiring Faris Yudza, or any SEO freelancer, ask for:
 Mr. Faris Yudza Ghifari is invited to respond, correct, or add context, for instance Search Console trends for farisyudza.com, client results, the reason for the site's speed profile, or fixes already made. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #SEO #PageSpeed #CoreWebVitals #Accessibility #ProfessionalReview
-

@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Pemenuhan Unsur Pidana — Study Case of Luca Cada Lora"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-pemenuhan-unsur-pidana-study-case-of-luca-cada-lora"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding luca cada lora.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -141,4 +140,4 @@ Bukti-bukti lanjutan yang memperlihatkan intensi membatasi ruang gerak dan merus
 
 > Laporan ini adalah analisis independen berdasarkan penelitian hukum, bukti-bukti tertulis, dan sejarah kasus. Laporan bertujuan untuk mempersiapkan langkah pidana, namun **bukan merupakan produk pro justitia** hingga didaftarkan melalui instansi berwenang bersama penasihat hukum (PERADI).
 
-**#lucacadalora #Infraloka #RahmatWibowo #AEGIS**
+**#lucacadalora #perusahaan penulis #RahmatWibowo #AEGIS**

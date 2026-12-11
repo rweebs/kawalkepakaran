@@ -1,7 +1,6 @@
 ---
 title: "David vs. Goliath: The Legal Battle of Rahmat Wibowo vs. Amazon Web Services and ITB"
-sourceUrl: "https://www.infraloka.co.id/blog/david-vs-goliath-the-legal-battle-of-rahmat-wibowo-vs-amazon-web-services-and-itb"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -93,7 +92,7 @@ The foundation of this case rests on 26 pieces of documented evidence, including
 * **E-05 (Cross-Border Defamation):** An extensive personal attack authored by *fabian* (an AWS Solutions Architect based in Kuala Lumpur), establishing Malaysia CMA jurisdiction.
 * **E-07 (Criminal Intimidation):** A private DM threatening to imprison the victim, weaponizing wealth, and insulting his family.
 * **E-18 (Termination Letter):** Official AWS notice proving dismissal at 1.5 months without performance warnings or a full probationary review.
-* **E-19 (HR Notification):** WhatsApp logs proving AWS HR was informed of the 2.6-million view harassment campaign and subsequent blacklisting, yet took no protective action.
+* **E-19 (HR Notification):** WhatsApp logs proving AWS HR was informed of the 2.6-million view harassment campaign and subsequent case documentation, yet took no protective action.
 
 ---
 
@@ -139,3 +138,5 @@ Under the law, Rahmat Wibowo is pursuing:
 ![Article content](/img/arsip-dd91476192ae40b96d74a110.webp)
 
 #LaborRights #TechIndustry #CorporateAccountability #DevOps #EmploymentLaw #Cyberbullying #TechEthics
+
+*Related: the Makarim & Taira S. series — [why the firm is named](/kasus/artikel/makarim-taira-s-law-firm-why-the-firm-is-named-and-what-i-do-not-say), [the letter of 14 July 2026](/kasus/artikel/makarim-taira-s-surat-tanggapan-14-july-2026-what-the-letter-says-point-by-point) and [right of reply](/kasus/artikel/makarim-taira-s-right-of-reply-and-what-would-settle-it).*

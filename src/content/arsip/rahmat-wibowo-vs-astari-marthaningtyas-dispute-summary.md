@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Astari Marthaningtyas: A Cease-and-Desist Over Social Media Posts"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-astari-marthaningtyas-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -41,7 +40,6 @@ I also invited her to reach out by email to discuss or settle the matter, includ
 
 The notice set a deadline of 31 August 2026. As of this writing, I have not filed a police report or civil suit over this matter, and I want to be clear that the notice itself explains what I said I would consider doing if the deadline passed without a response — it does not mean any of those steps have been taken. I'm sharing this because it's an accurate record of a dispute I initiated through a formal legal notice, and because I believe documenting my own actions and reasoning at each stage is the fairest way to handle a disagreement like this.
 
-I'm not a lawyer, and this post is not legal advice. Nothing here should be read as a finding by any court or authority — it's my account of a notice I sent and why I sent it. For more on how Indonesia's electronic information law actually works in practice, see [my explainer on the ITE Law](https://www.infraloka.co.id/blog/the-hidden-bugs-inside-uu-ite).
+I'm not a lawyer, and this post is not legal advice. Nothing here should be read as a finding by any court or authority — it's my account of a notice I sent and why I sent it. For more on how Indonesia's electronic information law actually works in practice, see my explainer on the ITE Law.
 
 #Defamation #SocialMedia #IndonesiaLaw #CeaseAndDesist #DigitalRights
-

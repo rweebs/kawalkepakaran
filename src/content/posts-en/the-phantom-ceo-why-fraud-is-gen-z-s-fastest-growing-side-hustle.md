@@ -1,5 +1,5 @@
 ---
-title: "The Phantom CEO: Why Fraud Is Gen Z's Fastest-Growing Side Hustle By Rahmat Wibowo From Infraloka"
+title: "The Phantom CEO: Why Fraud Is Gen Z's Fastest-Growing Side Hustle By Rahmat Wibowo"
 author: "Rahmat Wibowo"
 publishedDate: 2026-10-04
 classification: pendapat
@@ -91,7 +91,7 @@ A legitimate young founder can tell you the legal name of their entity and when 
 
 **Earned titles feel different.** They come with weight, with receipts, with the kind of specific detail that can only exist when something actually happened. If someone's story has no specific details, that is because nothing specific has happened.
 
-[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) from [InfraLoka](https://www.linkedin.com/company/infraloka/)
+[Rahmat Wibowo](https://www.linkedin.com/in/rahmatwi/) from the author's company
 
 ![Article content](/img/4efbfd32e0a2f7f3b21364dc.png)
 

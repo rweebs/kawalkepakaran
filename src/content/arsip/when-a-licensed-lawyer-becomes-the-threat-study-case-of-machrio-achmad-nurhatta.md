@@ -1,7 +1,6 @@
 ---
 title: "When a Licensed Lawyer Becomes the Threat, Study Case of Machrio Achmad Nurhatta, Machi Achmad and Partners"
-sourceUrl: "https://www.infraloka.co.id/blog/when-a-licensed-lawyer-becomes-the-threat-study-case-of-machrio-achmad-nurhatta"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -117,4 +116,4 @@ Based on the analysis, the strategic path forward has three parallel tracks:
 
 **Disclaimer:** This article is based on an independent legal case analysis using publicly available Indonesian legal frameworks (UU No. 18/2003, UU ITE No. 1/2024, KUHP 2023, KUH Perdata, KUHAP). It is educational and analytical in nature, not formal legal advice. Any legal action should be taken in consultation with a licensed PERADI advocate with full knowledge of the complete evidence set and local court precedent. Probabilities are preliminary estimates and may shift materially based on additional evidence, PERADI proceedings, and investigative outcomes.
 
-#IndonesiaLaw #PERADI #AdvocateEthics #LegalAccountability #KUHP2023 #UUITENo12024 #HukumIndonesia #ProfessionalMisconduct #LegalEthics #DigitalEvidence #RuleOfLaw #JusticeForAll #WorkplaceJustice #Infraloka #RahmatWibowo #Transparency
+#IndonesiaLaw #PERADI #AdvocateEthics #LegalAccountability #KUHP2023 #UUITENo12024 #HukumIndonesia #ProfessionalMisconduct #LegalEthics #DigitalEvidence #RuleOfLaw #JusticeForAll #WorkplaceJustice #the author's company #RahmatWibowo #Transparency

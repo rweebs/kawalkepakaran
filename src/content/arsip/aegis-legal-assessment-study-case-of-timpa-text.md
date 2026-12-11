@@ -1,7 +1,6 @@
 ---
 title: "AEGIS Legal Assessment: Study Case of Timpa Text"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-legal-assessment-study-case-of-timpa-text"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,12 +14,11 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Timpa text.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
 PEMENGARUH (influencer) Ferry Irwandi menjadi saksi a de charge atau saksi meringankan yang dihadirkan terdakwa Khariq Anhar dalam sidang dugaan pelanggaran Undang-Undang Informasi dan Transaksi Elektronik (UU ITE). Aktivis mahasiswa asal Riau itu didakwa karena melakukan timpa teks terhadap tangkapan layar pernyataan Presiden Partai Buruh Said Iqbal yang dimuat di portal berita.
-
 
 Dalam persidangan di Pengadilan Negeri Jakarta Pusat pada Senin, 6 Juli 2026, tim penasihat hukum Khariq mendapat kesempatan mengajukan pertanyaan lebih dahulu. "Sebagai warga negara Indonesia, apakah saudara saksi merasa dirugikan akibat adanya postingan Khariq yang tadi?" tanya salah seorang penasihat hukum.
 
@@ -40,7 +38,6 @@ Penasihat hukum Khariq kemudian menanyakan apakah penggunaan materi yang berasal
 
 Ferry mengaku bukan ahli hukum. Namun, berdasarkan pengalamannya sebagai kreator konten, praktik timpa teksmerupakan hal yang lazim. "Bahkan, dilakukan oleh institusi-institusi politik sendiri dalam bentuk satire, jokes, ataupun hal-hal yang sifatnya menghibur untuk audiensnya."
 
-
 ## Duduk Perkara Timpa Teks Khariq Anhar
 Perkara timpa teks ini sudah dua kali menjerat Khariq Anhar. Majelis hakim Pengadilan Negeri Jakarta Pusat sebelumnya membebaskan mahasiswa Universitas Riau itu dari seluruh dakwaan pada Jumat, 23 Januari 2026. Namun, jaksa kembali menjeratnya melalui perkara baru. Jaksa mendakwa Khariq mengubah narasi pada tangkapan layar unggahan portal berita berjudul "Said Iqbal Tegaskan Agar Anarko, Pelajar & BEM Jangan Gabung Aksi 28 Agustus: Ini Murni Isu Buruh!". Warganet mengenal praktik tersebut dengan istilah timpa teks.
 
@@ -50,4 +47,4 @@ Khariq kemudian mengunggah hasil editan tersebut ke akun media sosial Instagram 
 
 Baringin Jaya Tobing kemudian melaporkan Khariq ke Polda Metro Jaya setelah mengaku melihat unggahan tersebut. Laporan itu teregistrasi dengan Nomor LP/B/6073/VIII/2025/SPKT/POLDA METRO JAYA tertanggal 27 Agustus 2025. Jaksa mendakwa Khariq melanggar Pasal 48 ayat (1) atau ayat (2) juncto Pasal 32 ayat (1) atau ayat (2) UU ITE juncto Undang-Undang tentang Penyesuaian Pidana atau Pasal 51 ayat (1) juncto Pasal 35 UU ITE juncto Undang-Undang tentang Penyesuaian Pidana.
 
-**#timpatext #Infraloka #RahmatWibowo #AEGIS**
+**#timpatext #perusahaan penulis #RahmatWibowo #AEGIS**

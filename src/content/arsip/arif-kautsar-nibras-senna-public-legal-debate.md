@@ -1,7 +1,6 @@
 ---
 title: "Arif Kautsar Nibras Senna: When a Public Legal Debate Became Personal"
-sourceUrl: "https://www.infraloka.co.id/blog/arif-kautsar-nibras-senna-public-legal-debate"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -29,7 +28,7 @@ For that reason, this article describes what the screenshots show. It does not d
 
 ## How the exchange began
 
-My original thread asked whether the conduct of lawyer Machrio Achmad Nurhatta was consistent with the ethical obligations of an advocate. I document that underlying dispute separately in [When a Licensed Lawyer Becomes the Threat](/arsip/artikel/when-a-licensed-lawyer-becomes-the-threat-study-case-of-machrio-achmad-nurhatta). Other participants argued about whether private conversations could lawfully be published and whether my interpretation of the law was correct.
+My original thread asked whether the conduct of lawyer Machrio Achmad Nurhatta was consistent with the ethical obligations of an advocate. I document that underlying dispute separately in [When a Licensed Lawyer Becomes the Threat](/kasus/artikel/when-a-licensed-lawyer-becomes-the-threat-study-case-of-machrio-achmad-nurhatta). Other participants argued about whether private conversations could lawfully be published and whether my interpretation of the law was correct.
 
 Arif then wrote, in Indonesian:
 
@@ -89,9 +88,9 @@ Correcting terminology is legitimate when precision matters. Using a spelling er
 
 Those replies weakened my position. They shifted attention away from the original question—professional conduct in a legal dispute—and gave readers a reasonable basis to see my own communication as hostile.
 
-## Why I am recording this in my professional blacklist
+## Why I am recording this in my Case Record
 
-My [professional blacklist](https://www.infraloka.co.id/blog/professional-blacklist) is a personal risk register. It records people and organizations with whom I would not currently choose to work, contract, partner, or share sensitive professional matters. Inclusion is not a criminal verdict, a licensing sanction, or a demand that others reach the same conclusion.
+My [Case Record](/blog/professional-case record) is a personal risk register. It records people and organizations with whom I would not currently choose to work, contract, partner, or share sensitive professional matters. Inclusion is not a criminal verdict, a licensing sanction, or a demand that others reach the same conclusion.
 
 Based on this exchange, I would not presently choose to work with Arif. My concern is not that he disagreed with me. Professionals must be able to disagree. My concern is the conflict pattern visible in the screenshots:
 
@@ -135,5 +134,4 @@ No part of this article asks an employer, university, professional body, or law-
 Arif Kautsar Nibras Senna is invited to provide a response, correction, or additional context. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety, and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the material change.
 
 This article documents a public dispute from my perspective. It should be read as a personal professional-risk assessment grounded in a limited screenshot record—not as a judicial finding.
-
-#ProfessionalBlacklist #DigitalConduct #ConflictResolution #ProfessionalJudgment
+ #DigitalConduct #ConflictResolution #ProfessionalJudgment

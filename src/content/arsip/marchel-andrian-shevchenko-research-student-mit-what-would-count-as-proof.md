@@ -1,7 +1,6 @@
 ---
 title: "Marchel Andrian Shevchenko's \"Research Student at MIT\": What Would Count as Proof"
-sourceUrl: "https://www.infraloka.co.id/blog/marchel-andrian-shevchenko-research-student-mit-what-would-count-as-proof"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -17,7 +16,7 @@ This is a methods piece. It does not conclude that the claim is false, and it do
 
 ## Scope and identity note
 
-The profile belongs to Marchel Andrian Shevchenko, speaker at a Telkom AI Center of Excellence event on 8 November 2026. His LinkedIn education section lists "Massachusetts Institute of Technology, Research Student, Computer Science, Sep 2024 – Present", and his Instagram bio reads "Research Student @mit". The national higher-education database entry I captured lists him as an undergraduate at Universitas Teknologi Yogyakarta. These are screenshots from around 29 August 2026 and are not authenticated. See [the side-by-side](/arsip/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown).
+The profile belongs to Marchel Andrian Shevchenko, speaker at a Telkom AI Center of Excellence event on 8 November 2026. His LinkedIn education section lists "Massachusetts Institute of Technology, Research Student, Computer Science, Sep 2024 – Present", and his Instagram bio reads "Research Student @mit". The national higher-education database entry I captured lists him as an undergraduate at Universitas Teknologi Yogyakarta. These are screenshots from around 29 August 2026 and are not authenticated. See [the side-by-side](/kasus/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown).
 
 ## Why the two entries are not automatically in conflict
 
@@ -51,12 +50,9 @@ I have not found any item in the list above. That is limited to my own search, w
 
 ## What I asked for
 
-I asked the Telkom Integrity Line to verify the claim from primary sources, which is the only route that gives an answer. See [what I asked Telkom to do](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
+I asked the Telkom Integrity Line to verify the claim from primary sources, which is the only route that gives an answer. See [what I asked Telkom to do](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
 
 ## Right of reply and correction policy
 
 Marchel Andrian Shevchenko is invited to send any of the documents above, or a response. Documents may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #CredentialVerification #MIT #ClaimsVsRecord
+ #CredentialVerification #MIT #ClaimsVsRecord

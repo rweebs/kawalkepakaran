@@ -1,7 +1,6 @@
 ---
 title: "Marcello Faria: Letter of Demand No. 017/SOMASI/RW/VIII/2026 (English + 日本語 催告書)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-017-marcello-faria-letter-of-demand-english-japanese"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -73,7 +72,6 @@ Indonesia: Art. 433(2) with Art. 441(1) of the new Criminal Code; Art. 27A jo. A
 
 Mr. Marcello Faria is invited to respond, correct, or add context; a substantive reply may be published alongside this article. ファリア氏は、回答・訂正・補足をすることができ、内容のある回答は本記事とあわせて掲載することがあります。
 
-English-only edition: [Letter of Demand No. 017 (English)](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english).
+English-only edition: [Letter of Demand No. 017 (English)](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english).
 
 #Somasi #催告書 #Defamation #LegalNotice #Japan
-

@@ -1,7 +1,6 @@
 ---
 title: "Cahyo Subroto, President Director of PT Pena Teknologi Indonesia: Legal Notice No. 050/SOMASI/RW/IX/2026"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-050-cahyo-subroto-president-director-case-record-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -47,6 +46,6 @@ Of the company and Mr. Subroto, by 17:00 WIB on 4 September 2026: revise the emp
 
 Mr. Cahyo Subroto and PT Pena Teknologi Indonesia are invited to respond, correct, or add context, including their account of the interview and the intent of the terms. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-See also: [the company-focused post on MrScraper](/arsip/artikel/somasi-050-mrscraper-web-scraping-company-case-record-english) and [the follow-up complaint](/arsip/artikel/rahmat-wibowo-vs-mrscraper-labor-dispute).
+See also: the company-focused post on MrScraper and [the follow-up complaint](/kasus/artikel/rahmat-wibowo-vs-mrscraper-labor-dispute).
 
 #Somasi #DisabilityRights #EmploymentLaw #LegalNotice #DigitalConduct

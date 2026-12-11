@@ -31,6 +31,27 @@ describe('the PageSpeed page is gone', () => {
   });
 });
 
+describe('retired archive URLs redirect to active pages', () => {
+  it('maps /arsip, /en/archive, /klaim/arsip, and /pakar/arsip to active routes', () => {
+    expect(legacyTarget('/arsip')).toBe('/kasus');
+    expect(legacyTarget('/arsip/artikel/foo')).toBe('/kasus/artikel/foo');
+    expect(legacyTarget('/en/archive')).toBe('/en/cases');
+    expect(legacyTarget('/en/archive/articles/foo')).toBe('/en/cases/articles/foo');
+    expect(legacyTarget('/klaim/arsip')).toBe('/klaim');
+    expect(legacyTarget('/en/claims/archive')).toBe('/en/claims');
+    expect(legacyTarget('/pakar/arsip')).toBe('/pakar');
+    expect(legacyTarget('/en/experts/archive')).toBe('/en/experts');
+  });
+  it('public/_redirects carries the retired archive 301 rules', () => {
+    const body = read('public/_redirects');
+    expect(body).toContain('/arsip /kasus 301');
+    expect(body).toContain('/arsip/* /kasus/:splat 301');
+    expect(body).toContain('/en/archive /en/cases 301');
+    expect(body).toContain('/klaim/arsip /klaim 301');
+    expect(body).toContain('/pakar/arsip /pakar 301');
+  });
+});
+
 describe('the timeline (linimasa) is untouched except for dead PageSpeed links', () => {
   it('keeps its pages and route', () => {
     expect(ROUTES.timeline.id).toBe('/kasus/abil-sudarman/linimasa');

@@ -1,7 +1,6 @@
 ---
 title: "Workplace Harassment and Toxic Seniority: Study Case of Trio Sepuh Kolot : Laksito Anindyo, Wihnu Manupraba, and Adrianus Hendrawan"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-tech-veterans-assessment-study-case-of-trio-sepuh-kolot"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *An AEGIS legal research investigation into systematic workplace bullying, senior-level intimidation, and legal liability under Indonesian Labor and Criminal Law.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -67,4 +66,4 @@ Based on systematic legal documentation, the three individuals ("Trio Sepuh Kolo
 | Coordinated Pattern | Multiple senior actors acting in unison | **Satisfied** |
 | Employer Liability (KUHPer Art. 1367) | Corporate vicarious liability for workplace toxicity | **Applicable** |
 
-**#TrioSepuhKolot #WorkplaceBullying #ToxicSeniority #Javan #RahmatWibowo #Infraloka #AEGIS**
+**#TrioSepuhKolot #WorkplaceBullying #ToxicSeniority #Javan #RahmatWibowo #the author's company #AEGIS**

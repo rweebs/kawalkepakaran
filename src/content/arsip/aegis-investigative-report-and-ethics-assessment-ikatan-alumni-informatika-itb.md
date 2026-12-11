@@ -1,7 +1,6 @@
 ---
 title: "AEGIS Investigative Report and Legal Assessment: Rahmat Wibowo v. Ikatan Alumni Informatika ITB Under Achmad Zaky"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-ethics-assessment-ikatan-alumni-informatika-itb"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -17,7 +16,7 @@ draft: false
 
 *A comprehensive legal analysis of corporate defamation, electronic communications, and organizational responsibility under Indonesian law (KUHP 1/2023 Pasal 433 & 441).*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -72,8 +71,7 @@ Dokumen ini menyajikan analisis hukum komprehensif mengenai kasus pencemaran nam
 
 > **Kesimpulan AEGIS:** Penggunaan media komunikasi digital grup alumni untuk menyebarkan narasi pencemaran nama baik memenuhi seluruh unsur perbuatan melawan hukum pidana Pasal 433 ayat (2) jo. Pasal 441 ayat (1) KUHP Baru. Tidak terdapat pengecualian kepentingan umum atau pembelaan diri yang sah.
 
-**#IAInformatikaITB #AchmadZaky #ITB #RahmatWibowo #Infraloka #AEGIS**
-
+**#IAInformatikaITB #AchmadZaky #ITB #RahmatWibowo #perusahaan penulis #AEGIS**
 
 ## Evidence & Digital Documentation
 

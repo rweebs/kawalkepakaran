@@ -1,7 +1,6 @@
 ---
 title: "When \"Legal Threats\" Become the Threat, Misconduct By Burman Noviansyah CMU CISO Program Graduate and Xendit Company"
-sourceUrl: "https://www.infraloka.co.id/blog/when-legal-threats-become-the-threat-misconduct-by-burman-noviansyah-cmu-ciso-program-graduate-and-xendit-company"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -83,8 +82,8 @@ This is a pattern I have seen consistently throughout this process. When the sub
 
 I am not writing this out of anger. I am writing it because accountability in Indonesia's tech ecosystem requires documentation. When individuals connected to well-resourced companies use private channels to deliver thinly veiled threats, and when those messages invoke legal machinery selectively and inaccurately, the public interest demands that someone describe exactly what was said and what the law actually says in response.
 
-I have filed formal reports at Bareskrim and through PERADI. I am proceeding with the somasi process through Infraloka's legal infrastructure. Every communication is documented. And I will continue to write about what I experience, precisely and without exaggeration, because transparency is the only protection available to individuals who face institutional pressure.
+I have filed formal reports at Bareskrim and through PERADI. I am proceeding with the somasi process through the author's legal infrastructure. Every communication is documented. And I will continue to write about what I experience, precisely and without exaggeration, because transparency is the only protection available to individuals who face institutional pressure.
 
 If you are a founder, engineer, or professional in Indonesia's tech industry who has faced similar pressure, I am open to conversation. This ecosystem grows stronger when people stop staying silent out of fear and start building the documentation culture that accountability requires.
 
-**#IndonesianLaborLaw #DigitalAccountability #Infraloka #SomasiAsAService #TechEcosystem #KUHP2023 #UUITE #WorkerRights #PublicAccountability #IndonesiaTech #HukumKetenagakerjaan #StartupIndonesia #Xendit #CyberLaw #InformationSecurity**
+**#IndonesianLaborLaw #DigitalAccountability #the author's company #SomasiAsAService #TechEcosystem #KUHP2023 #UUITE #WorkerRights #PublicAccountability #IndonesiaTech #HukumKetenagakerjaan #StartupIndonesia #Xendit #CyberLaw #InformationSecurity**

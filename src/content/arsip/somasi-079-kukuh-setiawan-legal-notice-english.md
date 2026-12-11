@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 079/SOMASI/RW/X/2026: Kukuh Setiawan (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-079-kukuh-setiawan-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -62,4 +61,3 @@ Because he appears to live in Australia, the letter sets out the basis for Indon
 Mr. Kukuh Setiawan is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, including the identification of the account, I will correct it and note the change.
 
 #Somasi #Defamation #LegalNotice #DigitalConduct
-

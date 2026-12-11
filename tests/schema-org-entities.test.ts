@@ -47,10 +47,10 @@ describe('one publisher, one author', () => {
     expect(claim('id').author['@id']).toBe(ORGANIZATION_ID);
     expect(ORGANIZATION_ID).toBe(`${SITE.url}/#organization`);
   });
-  it('names Infraloka only as the parent organisation', () => {
-    const o = organizationLd('id');
-    expect(o.parentOrganization['@id']).toBe('https://www.infraloka.co.id/#organization');
-    expect(o['@id']).not.toContain('infraloka');
+  it('declares Kawal Kepakaran as an independent organisation with no parentOrganization', () => {
+    const o = organizationLd('id') as Record<string, unknown>;
+    expect(o.parentOrganization).toBeUndefined();
+    expect(JSON.stringify(o).toLowerCase()).not.toContain('infraloka');
   });
   it('links the policies in the page language, corrections at the log anchor', () => {
     expect(organizationLd('id')).toMatchObject({

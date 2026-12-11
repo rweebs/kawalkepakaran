@@ -1,7 +1,6 @@
 ---
 title: "Telkom AI Center (Indigo) and What a Corporate Logo Owes Event Participants: A Speaker Due-Diligence Checklist"
-sourceUrl: "https://www.infraloka.co.id/blog/what-a-corporate-logo-on-a-community-event-owes-participants-a-speaker-due-diligence-checklist"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 This is a general piece. It draws on one case, a Telkom AI Center of Excellence event I attended on 8 November 2026, but it makes no claim that the organisers skipped any step. I do not know what checks were done. I only know that I never saw them.
 
-For the case itself, see [what happened in the group](/arsip/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
+For the case itself, see [what happened in the group](/kasus/artikel/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link).
 
 ## Why a logo carries weight
 
@@ -52,12 +51,9 @@ Removal is also a legitimate tool. A moderator can remove someone who posts accu
 
 ## What I asked for
 
-I asked the Telkom Integrity Line to review the speaker selection and to verify credentials from primary sources. I did not ask for a penalty. The request is in [Telkom Integrity Line complaint 001/ADUAN-WBS/RW/XI/2026](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
+I asked the Telkom Integrity Line to review the speaker selection and to verify credentials from primary sources. I did not ask for a penalty. The request is in [Telkom Integrity Line complaint 001/ADUAN-WBS/RW/XI/2026](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
 
 ## Right of reply and correction policy
 
 Telkom AI Center of Excellence, AI Connect and the event organisers are invited to send a response, correction or added context, including a description of the checks that were run. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DueDiligence #CommunityEvents #TelkomAICenter
+ #DueDiligence #CommunityEvents #TelkomAICenter

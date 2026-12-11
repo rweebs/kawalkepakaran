@@ -12,7 +12,7 @@ export interface TimelineEn {
 
 export const CHANNEL_EN: Record<string, string> = {
   'LinkedIn': 'LinkedIn',
-  'Blog InfraLoka': 'InfraLoka blog',
+  'Blog penulis': 'Author blog',
   'Threads': 'Threads',
   'Situs ini': 'This site',
 };
@@ -122,7 +122,7 @@ export const EVENTS_EN: Record<string, TimelineEn> = {
     title: 'I wrote posts in very harsh language on 13 June',
     paragraphs: [
       'On this day I uploaded several posts about Abil Sudarman. In one I cited a ZeroGPT score and my own IQ, then accused Abil of being a BINUS drop-out who submitted a fake CV to KORIKA, and urged that he be reported. In another I tagged many people and institutions, accused him of cheating, credential forgery, financial exploitation and document manipulation, and called him a fraudster who should be removed from Indonesia.',
-      'I also promoted InfraLoka\'s "Somasi as a Service" while listing things I had written about Abil, and wrote that he is hypocritical because he built his brand by criticising AI education and then marketed his own school.',
+      'I also promoted my own "Somasi as a Service" offering while listing things I had written about Abil, and wrote that he is hypocritical because he built his brand by criticising AI education and then marketed his own school.',
       'The language on this day is the harshest I have used about Abil.',
     ],
     src: ['ZeroGPT/IQ post', 'Warning post', 'Somasi as a Service promotion', 'Post about hypocrisy'],
@@ -172,7 +172,7 @@ export const EVENTS_EN: Record<string, TimelineEn> = {
     title: 'I compared five sites with PageSpeed',
     paragraphs: [
       'I published a comparison of five Southeast Asian product sites using a PageSpeed benchmark, asking whether those sites were really engineered or just built by "vibe coding". In that piece I also named Abil Sudarman, Marchel Shevchenko and Muhammad Alif Ramadhan and wrote about their alleged credential forgery.',
-      'To be clear: the comparison also put my own InfraLoka site next to the others. That is my interest, and readers are entitled to weigh it.',
+      'To be clear: the comparison also put my own site next to the others. That is my interest, and readers are entitled to weigh it.',
     ],
     src: ['Article on LinkedIn', 'Introductory post'],
     rel: [],
@@ -203,17 +203,17 @@ export const EVENTS_EN: Record<string, TimelineEn> = {
       'I published a second and final warning letter to KORIKA, stating that I would report to the police and pursue criminal and civil action, and demanding the dishonourable dismissal of the admins and leadership, with a deadline of 21 July 2026. The letter concerns alleged bullying and defamation against me.',
       'This letter is addressed to KORIKA and its officials, not to Abil Sudarman, but it arises from the same dispute. It states my legal position, not a ruling.',
     ],
-    src: ['Article on the InfraLoka blog'],
+    src: [],
     rel: ['Second and Final Legal Warning'],
   },
-  'artikel-di-blog-infraloka': {
-    slug: 'articles-on-infraloka-blog',
-    title: 'I published my articles on the InfraLoka blog',
+  'artikel-di-blog-penulis': {
+    slug: 'articles-on-author-blog',
+    title: 'I published my articles on my personal blog',
     paragraphs: [
-      'I published on the InfraLoka blog a number of articles that had earlier appeared on LinkedIn: the investigative report on Abil Sudarman\'s credentials, a Dunning-Kruger case study detailing the legal action I filed, three "Phantom CEO" articles, the article on the foreign-degree verification loophole, and the analysis of Malaka Campus and ASSAI.',
-      'In one article I also mock Abil and fellow "phantom CEOs" and compare them with how I built InfraLoka. I acknowledge that the comparison flatters my own image.',
+      'I published on my personal blog a number of articles that had earlier appeared on LinkedIn: the investigative report on Abil Sudarman\'s credentials, a Dunning-Kruger case study detailing the legal action I filed, three "Phantom CEO" articles, the article on the foreign-degree verification loophole, and the analysis of Malaka Campus and ASSAI.',
+      'In one article I also mock Abil and fellow "phantom CEOs" and compare them with how I built my own project. I acknowledge that the comparison flatters my own image.',
     ],
-    src: ['Investigative report', 'Dunning-Kruger case study', 'The Paper Wall'],
+    src: [],
     rel: ['Dunning-Kruger case study', 'The Phantom CEO'],
   },
   'balasan-berulang-di-threads': {

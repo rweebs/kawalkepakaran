@@ -1,7 +1,6 @@
 ---
 title: "AEGIS Engineering Audit: Tech With Lucy (Lucy Wang) — Architectural Integrity Report on Zero To Cloud"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-engineering-audit-tech-with-lucy-lucy-wang-zero-to-cloud-architectural-integrity-report"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -116,4 +115,4 @@ The YouTube channel "Tech With Lucy" (@TechwithLucy) shows 272K subscribers and 
 
 While "Tech With Lucy" demonstrates exceptional marketing acumen and has successfully built a lucrative brand around AWS certifications, an AEGIS-standard engineering audit reveals a fundamental lack of architectural integrity in its execution. By hosting an AWS-focused education platform on Google Cloud using a poorly-performant, off-the-shelf LMS, the operation aligns more closely with the "Tech Influencer" archetype (characterized by the Dunning-Kruger effect in deep engineering) than with authentic, first-principles software engineering. True technical mastery requires bridging the gap between what is taught and what is built.
 
-**#TechWithLucy #EngineeringAudit #Infraloka #RahmatWibowo**
+**#TechWithLucy #EngineeringAudit #the author's company #RahmatWibowo**

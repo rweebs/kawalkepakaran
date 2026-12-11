@@ -1,7 +1,6 @@
 ---
 title: "Telkom AI Center (Indigo) Event with Marchel Shevchenko: Removed One Minute After Sharing a Fact-Check Link"
-sourceUrl: "https://www.infraloka.co.id/blog/telkom-ai-center-indigo-founders-trinity-removed-one-minute-after-fact-check-link"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -60,14 +59,11 @@ I think the removal was a poor way to handle a warning that came with a source. 
 
 ## What I did next
 
-I filed a whistleblowing report with the Telkom Integrity Line, with reference 001/ADUAN-WBS/RW/XI/2026. I did not ask Telkom to punish anyone. I asked for verification from primary sources and a review of how the event was set up. The details are in a companion article: [what I asked Telkom to do](/arsip/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
+I filed a whistleblowing report with the Telkom Integrity Line, with reference 001/ADUAN-WBS/RW/XI/2026. I did not ask Telkom to punish anyone. I asked for verification from primary sources and a review of how the event was set up. The details are in a companion article: [what I asked Telkom to do](/kasus/artikel/telkom-integrity-line-complaint-001-aduan-wbs-rw-xi-2026-what-i-asked-telkom-to-do).
 
-For the speaker's public claims set against the public records I could find, see: [what the public records show and do not show](/arsip/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown).
+For the speaker's public claims set against the public records I could find, see: [what the public records show and do not show](/kasus/artikel/telkom-ai-center-indigo-speaker-claims-vs-public-records-what-is-and-is-not-shown).
 
 ## Right of reply and correction policy
 
 Telkom AI Center of Excellence, AI Connect, the account holder shown as "~Dinda Maharani", the event host and the speaker are invited to send a response, correction or added context. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #TelkomAICenter #Indigo #DueDiligence
+ #TelkomAICenter #Indigo #DueDiligence

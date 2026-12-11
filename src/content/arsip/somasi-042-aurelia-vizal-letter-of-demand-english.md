@@ -1,7 +1,6 @@
 ---
 title: "Letter of Demand No. 042/SOMASI/RW/VIII/2026: Aurelia Vizal (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-042-aurelia-vizal-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -83,7 +82,6 @@ I wrote that the conduct damaged my reputation before more than 100,000 people, 
 
 Ms. Aurelia Vizal is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety, and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-This letter also exists in a bilingual English and Chinese edition: [Letter of Demand No. 042 (English + 中文)](/arsip/artikel/somasi-042-aurelia-vizal-letter-of-demand-english-chinese).
+This letter also exists in a bilingual English and Chinese edition: [Letter of Demand No. 042 (English + 中文)](/kasus/artikel/somasi-042-aurelia-vizal-letter-of-demand-english-chinese).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

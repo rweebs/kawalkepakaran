@@ -1,7 +1,6 @@
 ---
 title: "Letter of Demand No. 018/SOMASI/RW/VIII/2026: Maria Khelli (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-018-maria-khelli-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -70,4 +69,3 @@ I offered coordination by email. If she did not comply, I stated I would file cr
 Ms. Maria Khelli is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

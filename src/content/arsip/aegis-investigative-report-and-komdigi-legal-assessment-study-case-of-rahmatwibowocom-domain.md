@@ -1,7 +1,6 @@
 ---
 title: "AEGIS Investigative Report and Komdigi Regulatory Audit: Study Case of Rahmatwibowo.com Domain"
-sourceUrl: "https://www.infraloka.co.id/blog/aegis-investigative-report-and-komdigi-legal-assessment-study-case-of-rahmatwibowocom-domain"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS regulatory assessment examining unauthorized domain registration, cyber-harassment, and personal data violations.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -207,4 +206,4 @@ Hormat saya,
 **Rahmat Wibowo**
 Email:  | Telepon: 
 
-**#rahmatwibowocom #Infraloka #RahmatWibowo #AEGIS**
+**#rahmatwibowocom #perusahaan penulis #RahmatWibowo #AEGIS**

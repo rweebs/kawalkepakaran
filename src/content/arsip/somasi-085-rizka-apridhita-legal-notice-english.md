@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 085/SOMASI/RW/X/2026: Rizka Apridhita (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-085-rizka-apridhita-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"

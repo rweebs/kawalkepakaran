@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 006/SOMASI/RW/IV/2026: Rifqi Naufal Abdjul (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-006-rifqi-naufal-abdjul-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"

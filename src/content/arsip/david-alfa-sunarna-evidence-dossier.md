@@ -1,7 +1,6 @@
 ---
 title: "David Alfa Sunarna: Evidence Dossier"
-sourceUrl: "https://www.infraloka.co.id/blog/david-alfa-sunarna-evidence-dossier"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -11,11 +10,11 @@ draft: false
 ---
 ![David Alfa Sunarna evidence dossier header](/img/arsip-dossier-david-alfa-sunarna-header.webp)
 
-*Founder at Web Ekspor, SME web consultant. Evidence captured June 21, 2026 and drawn from the comparative analysis published by InfraLoka.*
+*Founder at Web Ekspor, SME web consultant. Evidence captured June 21, 2026 and drawn from the comparative analysis published by the author's company.*
 
 ## Snapshot
 
-David Alfa Sunarna is the founder of Web Ekspor and works as a web consultant for small and medium businesses. His Instagram audience was recorded at 744K followers on June 21, 2026. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
+David Alfa Sunarna is the founder of Web Ekspor and works as a web consultant for small and medium businesses. His Instagram audience was recorded at 744K followers on June 21, 2026. This dossier expands his section of the [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps), using only the evidence recorded there.
 
 ## Verified record
 
@@ -56,12 +55,12 @@ The weighted score is **40.0 out of 100**, the highest of the five people in thi
 
 - This is an assessment based on public sources captured on June 21, 2026. It describes a website and a public profile, not the person's character or whole career.
 - A template-based business model is a legitimate business choice. The assessment concerns the performance engineering of the primary product only.
-- David Alfa Sunarna or his representatives may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id). Verified corrections will be published here.
+- David Alfa Sunarna or his representatives may reply or request a correction at [[redacted]](mailto:[redacted]). Verified corrections will be published here.
 
 ## Sources
 
 - LinkedIn Corporation. (2026, June 21). Public profile data.
 - Wappalyzer Technology Profiler. (2026, June 21). Technology audit.
 - Google PageSpeed Insights. (2026, June 21). Google Lighthouse v13.6.0.
-- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/arsip/artikel/engineering-expertise-comparative-analysis-infraloka-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
-- Also in this series: [Timothy Ronald](/arsip/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/arsip/artikel/raymond-chin-evidence-dossier) · [Jerome Polin Sijabat](/arsip/artikel/jerome-polin-evidence-dossier) · [Sabda PS](/arsip/artikel/sabda-ps-evidence-dossier)
+- Full method and the other dossiers: [Engineering Expertise Comparative Analysis](/blog/engineering-expertise-comparative-analysis-the author's company-vs-indonesian-techbro-david-alfa-sunarna-raymond-chin-jerome-polin-timothy-ronald-sabda-ps)
+- Also in this series: [Timothy Ronald](/kasus/artikel/timothy-ronald-evidence-dossier) · [Raymond Chin](/kasus/artikel/raymond-chin-evidence-dossier) · [Jerome Polin Sijabat](/kasus/artikel/jerome-polin-evidence-dossier) · [Sabda PS](/kasus/artikel/sabda-ps-evidence-dossier)

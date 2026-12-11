@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 065/SOMASI/RW/IX/2026: Gatot Gunarso (English + 中文 律师函)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-065-gatot-gunarso-letter-of-demand-english-chinese"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -91,7 +90,6 @@ If unmet, I stated I would file a criminal complaint and civil suit in Indonesia
 
 Mr. Gatot Gunarso is invited to respond, correct, or add context; a substantive reply may be published alongside this article. 欢迎 Gatot Gunarso 先生回应、更正或补充说明，实质性回应可与本文并列刊登。
 
-English-only edition: [Legal Notice No. 065 (English)](/arsip/artikel/somasi-065-gatot-gunarso-letter-of-demand-english).
+English-only edition: [Legal Notice No. 065 (English)](/kasus/artikel/somasi-065-gatot-gunarso-letter-of-demand-english).
 
 #Somasi #律师函 #Defamation #LegalNotice #AcademicIntegrity
-

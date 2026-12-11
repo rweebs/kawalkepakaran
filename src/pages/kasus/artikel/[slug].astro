@@ -1,0 +1,113 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostHeader from '../../../components/PostHeader.astro';
+import { arsipStaticPaths, arsipPath, KIND_LABEL, STATUS_LABEL } from '../../../lib/arsip';
+import { firstImage } from '../../../lib/header-image';
+import { getPakar } from '../../../lib/pakar';
+import { descriptionFromMarkdown, truncateAtWord } from '../../../lib/seo';
+import { articleLd, pakarEntityRef } from '../../../lib/schema-org';
+import { siteOg } from '../../../lib/og';
+import { SITE } from '../../../lib/site';
+import type { CollectionEntry } from 'astro:content';
+import { UI } from '../../../i18n/ui';
+import { formatDateLocale, localizedPath, routePath, type Locale } from '../../../i18n';
+
+export async function getStaticPaths() {
+  return arsipStaticPaths('id');
+}
+// Indonesian page. The English page (src/pages/en/cases/articles/[slug].astro) passes locale="en".
+const { entry, shortTitle, locale = 'id' } = Astro.props as {
+  entry: CollectionEntry<'arsip'> | CollectionEntry<'arsipId'>;
+  shortTitle: string;
+  locale?: Locale;
+};
+const p = entry.data;
+const { Content } = await render(entry);
+const path = arsipPath(entry.id, locale);
+const image = firstImage(entry.body ?? '');
+const parties = (await getPakar()).filter((x) => p.parties.includes(x.id));
+const T = {
+  id: {
+    crumb: 'Kasus',
+    recordedOn: 'Dicatat pada',
+    asOf: 'status prosedural per',
+    trimmed: 'Dipangkas: bagian yang menyebut kondisi kesehatan, diagnosis, atau perawatan medis dibuang dari catatan ini.',
+    kind: 'Jenis',
+    status: 'Status',
+    parties: 'Pihak yang disebut',
+    langNote: 'Tulisan ini disajikan dalam bahasa aslinya (Bahasa Inggris).',
+    publicInterest: 'Catatan ini diterbitkan demi kepentingan publik dan memuat pendapat serta dokumentasi pribadi penulis (Rahmat Wibowo) sebagai pihak dalam perkara ini.',
+    limitsH: 'Apa yang tidak dibuktikan',
+    limits: 'Halaman ini merupakan catatan dan pendapat penulis berdasarkan dokumen yang dirujuk. Isinya bukan temuan kepolisian, bukan putusan pengadilan, tidak membuktikan kesalahan pidana atau perdata pihak mana pun, dan belum adanya tanggapan bukan merupakan pengakuan.',
+    reply: 'Setiap pihak yang disebut berhak menanggapi, mengoreksi, atau menambahkan konteks melalui',
+    replyLabel: 'hak jawab',
+    metaFallback: 'Catatan kasus aktif, pendapat penulis demi kepentingan publik, dan hak jawab di Kawal Kepakaran.',
+  },
+  en: {
+    crumb: 'Cases',
+    recordedOn: 'Recorded on',
+    asOf: 'procedural status as of',
+    trimmed: 'Trimmed: parts mentioning health conditions, diagnoses, or medical care were removed from this record.',
+    kind: 'Type',
+    status: 'Status',
+    parties: 'Parties named',
+    langNote: 'This post is presented in its original language (Indonesian).',
+    publicInterest: 'Published in the public interest, this record contains the personal opinion and documentation of the author (Rahmat Wibowo) as a party to this matter.',
+    limitsH: 'What this does not prove',
+    limits: 'This page records the author\'s notes and opinion based on the cited materials. It is not a police finding or court ruling, does not prove criminal or civil liability of any party, and the absence of a reply is not an admission of anything.',
+    reply: 'Every party named has the right to respond, correct, or add context through the',
+    replyLabel: 'right of reply',
+    metaFallback: 'Active case record, author opinion in the public interest, and right of reply on Kawal Kepakaran.',
+  },
+}[locale];
+const cleanSeo = (s: string) => s.replace(/["“”&]/g, '').replace(/\s+/g, ' ').trim();
+const partyNames = parties.slice(0, 2).map((x) => cleanSeo(x.data.name)).filter(Boolean);
+const rawDesc = cleanSeo(descriptionFromMarkdown(entry.body ?? ''));
+const hasParty = partyNames.length > 0 && partyNames.some((n) => rawDesc.toLowerCase().includes(n.toLowerCase()));
+const baseDesc = rawDesc.length >= 70
+  ? (partyNames.length > 0 && !hasParty ? `${partyNames.join(', ')} — ${rawDesc}` : rawDesc)
+  : `${partyNames.length > 0 && !cleanSeo(p.title).toLowerCase().includes(partyNames[0].toLowerCase()) ? `${partyNames.join(', ')}: ` : ''}${cleanSeo(p.title)}. ${T.metaFallback}`;
+const description = truncateAtWord(baseDesc, 145);
+const publishedIso = p.archivedAt.toISOString().slice(0, 10);
+const canonicalUrl = new URL(path, SITE.url).toString();
+const ld = articleLd({
+  url: canonicalUrl,
+  headline: p.title,
+  description,
+  datePublished: publishedIso,
+  image: new URL(siteOg(locale).src, SITE.url).toString(),
+  locale,
+  about: parties.map((x) => pakarEntityRef({
+    url: new URL(localizedPath('experts', locale, x.id), SITE.url).toString(),
+    name: x.data.name,
+    kind: x.data.kind,
+  })),
+});
+---
+<BaseLayout title={shortTitle} description={description} path={path} locale={locale} jsonLd={ld}
+  ogType="article" publishedTime={publishedIso} section={T.crumb}
+  alternates={{ id: arsipPath(entry.id, 'id'), en: arsipPath(entry.id, 'en') }}
+  breadcrumbs={[{ name: T.crumb, path: localizedPath('archive', locale) }, { name: p.title, path }]}>
+  <article class="reading has-header">
+    <PostHeader title={p.title} slug={entry.id} image={image} />
+    <h1 lang={p.lang}>{p.title}</h1>
+    <p class="linimasa-note">{T.publicInterest}</p>
+    <p class="muted">{UI[locale].disclaimer}</p>
+    <p>
+      <strong>{T.kind}:</strong> {KIND_LABEL[p.kind as keyof typeof KIND_LABEL][locale]}
+      · <strong>{T.status}:</strong> {STATUS_LABEL[p.status as keyof typeof STATUS_LABEL][locale]} <span class="muted">({T.asOf} {formatDateLocale(p.archivedAt, locale)})</span>
+      {p.lang !== locale && <> · {T.langNote}</>}
+    </p>
+    {p.trimmed && <p class="notice">{T.trimmed}</p>}
+    {parties.length > 0 && (
+      <p><strong>{T.parties}:</strong> {parties.map((x, i) => <>{i > 0 && ', '}<a href={localizedPath('experts', locale, x.id)}>{x.data.name}</a></>)}</p>
+    )}
+    <div class="prose" lang={p.lang}><Content /></div>
+    <section aria-labelledby="batas-h" id="batas" class="claim-limits">
+      <h2 id="batas-h">{T.limitsH}</h2>
+      <p>{T.limits}</p>
+    </section>
+    <p class="notice">{T.reply} <a href={routePath('reply', locale)}>{T.replyLabel}</a>.</p>
+  </article>
+</BaseLayout>

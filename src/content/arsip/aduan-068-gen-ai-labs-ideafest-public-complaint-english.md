@@ -1,7 +1,6 @@
 ---
 title: "Public Complaint No. 068/ADUAN/RW/09/2026: Gen AI Labs and IdeaFest 2026 (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-068-gen-ai-labs-ideafest-public-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -55,4 +54,3 @@ The complaint asks the police to identify the holders of the two X accounts, sec
 Anyone named in this post is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #PublicComplaint #OnlineSafety #DigitalConduct #CaseRecord
-

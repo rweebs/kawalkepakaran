@@ -10,9 +10,23 @@ export async function getArsip() {
   return visibleArsip(await getCollection('arsip'), INCLUDE_DRAFTS);
 }
 
-/** The archive posts that name a party (a /pakar profile), by title. */
-export async function articlesForPakar(slug: string) {
-  return (await getArsip()).filter((a) => a.data.parties.includes(slug)).sort((a, b) => a.data.title.localeCompare(b.data.title));
+export async function getArsipId() {
+  return visibleArsip(await getCollection('arsipId'), INCLUDE_DRAFTS);
+}
+
+/** Case articles for a given locale: Indonesian uses native `arsipId` counterparts when present, falling back to `arsip`. */
+export async function getArsipForLocale(locale: Locale) {
+  const base = await getArsip();
+  if (locale !== 'id') return base;
+  const idEntries = await getArsipId();
+  if (idEntries.length === 0) return base;
+  const idMap = new Map(idEntries.map((e) => [e.id, e]));
+  return base.map((e) => idMap.get(e.id) ?? e);
+}
+
+/** The case posts that name a party (a /pakar profile), by title. */
+export async function articlesForPakar(slug: string, locale: Locale = 'id') {
+  return (await getArsipForLocale(locale)).filter((a) => a.data.parties.includes(slug)).sort((a, b) => a.data.title.localeCompare(b.data.title));
 }
 
 export const arsipPath = (id: string, locale: Locale) => `${localizedPath('archive', locale)}/${locale === 'id' ? 'artikel' : 'articles'}/${id}`;
@@ -32,9 +46,9 @@ export const PAKAR_KIND_LABEL = {
 // A short title without characters that grow in HTML (& becomes &amp;), so the page title stays within the 65-character limit.
 const shorten = (title: string, max: number) => truncateAtWord(title.replace(/&/g, 'and').replace(/["“”]/g, ''), max);
 
-/** Static paths for an archive post page. Titles that collide once shortened get a number, so no two pages share a <title>. */
-export async function arsipStaticPaths() {
-  const entries = (await getArsip()).sort((a, b) => a.id.localeCompare(b.id));
+/** Static paths for a case article page. Titles that collide once shortened get a number, so no two pages share a <title>. */
+export async function arsipStaticPaths(locale: Locale = 'id') {
+  const entries = (await getArsipForLocale(locale)).sort((a, b) => a.id.localeCompare(b.id));
   const groups = new Map<string, string[]>();
   for (const e of entries) {
     const k = shorten(e.data.title, 48);

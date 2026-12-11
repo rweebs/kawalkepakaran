@@ -1,7 +1,6 @@
 ---
 title: "Legal Risk Analysis, Judgment Forecast, and AEGIS-Style Evidentiary Review"
-sourceUrl: "https://www.infraloka.co.id/blog/legal-risk-analysis-judgment-forecast-and-aegis-style-evidentiary-review"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Pekerja Kesepian.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | the author's company LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -352,4 +351,4 @@ If reduced to a single practical verdict, the case is best described as follows:
 
 > This is an independent legal analysis and forecast, not formal legal advice. It is limited to sources directly verified from PDFs available in this workspace. No UU ITE citation is included here because the relevant primary PDF was not present for verification at the time of drafting. Any formal filing should be reviewed by licensed Indonesian counsel before submission.
 
-**#pekerjakesepian #Infraloka #RahmatWibowo #AEGIS**
+**#pekerjakesepian #the author's company #RahmatWibowo #AEGIS**

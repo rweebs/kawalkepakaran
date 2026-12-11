@@ -1,6 +1,12 @@
 /* BOWOBHARATA war mode island. Site tokens from global.css. Comfort: nothing changes brightness or position faster than
    2 Hz; gauges ease over 0.6 s, cards fade in over 0.8 s, and reduced motion drops the fades. No red vignette, no flash. */
-.bw-war { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; color: var(--text-primary); }
+.bw-war {
+  --bg-primary: #0b1020; --bg-secondary: #121a33; --bg-card: #121a33; --bg-glass-border: rgba(148, 163, 184, 0.22);
+  --text-primary: #f1f5f9; --text-secondary: #a3b1c6; --text-accent: #93c5fd; --color-heading: #FFFFFF;
+  --accent-amber: #e3b341; --accent-blue: #3b82f6; --accent-green: #10b981;
+  --gradient-hero: linear-gradient(135deg, #0b1020 0%, #1a2147 50%, #0b1020 100%);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; color: var(--text-primary);
+}
 
 .bw-screen { display: grid; align-content: start; gap: 0.75rem; max-width: 46rem; width: 100%; margin: 0 auto; padding: 1.25rem; box-sizing: border-box;
   border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); background: rgba(11, 16, 32, 0.88); overflow-wrap: anywhere; }
@@ -9,7 +15,8 @@
 .bw-kicker { color: var(--accent-amber); font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .bw-note { color: var(--text-secondary); }
 .bw-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.25rem; }
-.bw-war .btn { min-height: 44px; min-width: 44px; }
+.bw-war .btn { min-height: 44px; min-width: 44px; padding: 0.6rem 1.25rem; font-size: 1rem; font-weight: 600; background: #1d4ed8; }
+.bw-war .btn:hover { background: #2563eb; }
 /* A button that waits (the Throw while the dice tumble) keeps its focus: aria-disabled looks as disabled does. */
 .bw-war .btn:disabled, .bw-war .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
 

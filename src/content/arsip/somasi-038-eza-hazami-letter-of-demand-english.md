@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 038/SOMASI/RW/VIII/2026: Eza Hazami (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-038-eza-hazami-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -71,7 +70,6 @@ I said I was open to settling by email within the deadline. If he did not comply
 
 Mr. Eza Hazami is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-See also [Legal risk analysis and outcome prediction: Eza Hazami](/arsip/artikel/analisis-risiko-hukum-prediksi-putusan-study-case-of-eza-hazami).
+See also [Legal risk analysis and outcome prediction: Eza Hazami](/kasus/artikel/analisis-risiko-hukum-prediksi-putusan-study-case-of-eza-hazami).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

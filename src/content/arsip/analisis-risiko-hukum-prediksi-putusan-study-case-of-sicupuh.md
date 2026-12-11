@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS RISIKO HUKUM & PREDIKSI PUTUSAN — Study Case of Sicupuh, Iluni UI, dan Iluni FHUI Dibawah Pimpinan Pramudya A. Oktavinanda"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-sicupuh"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Sicupuh.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -720,4 +719,4 @@ Strategi litigasi paling tahan uji adalah menempatkan Sicupuh sebagai target lia
 
 > Laporan ini adalah analisis risiko hukum independen berdasarkan dokumen dan sumber yang tersedia per 12 Juli 2026. Laporan ini bukan nasihat hukum formal, bukan penetapan fakta oleh pengadilan, dan tidak menggantikan pendapat advokat berlisensi. Probabilitas akan berubah mengikuti bukti baru, autentikasi, aturan organisasi terkini, pengaduan, dan diskresi hakim.
 
-**#sicupuh #Infraloka #RahmatWibowo #AEGIS**
+**#sicupuh #perusahaan penulis #RahmatWibowo #AEGIS**

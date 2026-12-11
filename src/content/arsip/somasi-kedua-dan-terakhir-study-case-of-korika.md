@@ -1,7 +1,6 @@
 ---
 title: "SOMASI KEDUA DAN TERAKHIR — Study Case of Korika"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-kedua-dan-terakhir-study-case-of-korika"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "somasi"
 status: "dikirim"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Korika.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -59,4 +58,4 @@ Hormat saya,
 <br><br><br>
 **Rahmat Wibowo**
 
-**#korika #Infraloka #RahmatWibowo #AEGIS**
+**#korika #perusahaan penulis #RahmatWibowo #AEGIS**

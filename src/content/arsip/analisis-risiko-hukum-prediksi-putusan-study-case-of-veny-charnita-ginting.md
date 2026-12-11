@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Prediksi Putusan — Study Case of Veny Charnita Ginting"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-veny-charnita-ginting"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Veny Charnita Ginting.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -260,4 +259,4 @@ Prediksi akhir:
 
 Laporan ini adalah analisis independen berdasarkan dokumen yang tersedia dan verifikasi pasal dari PDF primer. Ini bukan nasihat hukum formal. Tindakan hukum sebaiknya diambil bersama advokat berlisensi.
 
-**#venycharnitaginting #Infraloka #RahmatWibowo #AEGIS**
+**#venycharnitaginting #perusahaan penulis #RahmatWibowo #AEGIS**

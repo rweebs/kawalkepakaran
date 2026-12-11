@@ -1,7 +1,6 @@
 ---
 title: "Inclusion Is a Practice, Not a Product Line: Rahma Utami, Suarise and a Reader with a Psychosocial Disability"
-sourceUrl: "https://www.infraloka.co.id/blog/rahma-utami-suarise-inclusion-is-a-practice-public-record"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -91,7 +90,7 @@ Beneath a post joking about the energy of Threads users, she wrote: *"Gw di forw
 
 ## What I am not saying
 
-- **I am not saying Suarise's accessibility work is bad.** Whether an audit is sound or a WCAG recommendation is right stands or falls on its own. A person's conduct does not make their expertise false. Treating it that way would be the mistake I criticised in [Laughter Is Not a Rebuttal](/arsip/artikel/laughter-is-not-a-rebuttal-logic-audit-fuadit-muhammad-plus62-ai-threads).
+- **I am not saying Suarise's accessibility work is bad.** Whether an audit is sound or a WCAG recommendation is right stands or falls on its own. A person's conduct does not make their expertise false. Treating it that way would be the mistake I criticised in [Laughter Is Not a Rebuttal](/kasus/artikel/laughter-is-not-a-rebuttal-logic-audit-fuadit-muhammad-plus62-ai-threads).
 - **I am not saying every post above was aimed at me.** I have marked where the target is my reading.
 - **I am not saying she may not criticise me, or be angry about a legal notice.** She may. Disagreement and anger are not the issue.
 - **I am not saying "she is a hypocrite" as a conclusion.** Calling someone a hypocrite does not answer a legal notice, and I do not use it as one.

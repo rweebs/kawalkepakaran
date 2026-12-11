@@ -67,8 +67,11 @@ export default function PantauHero({ hero, locale = 'id' }: { hero: Hero; locale
   const d = (s: string) => fmtDay(s, locale);
   const ym = yearsMonths(hero.daysTargeted ?? 0);
   const tile = (key: string, value: number, unit: string, caption: string, href: string) => (
-    <a className="ph-tile" href={href} key={key}>
-      <span className="ph-tile__v">{fmtN(value, locale)}</span>
+    <a className={`ph-tile ph-tile--${key}`} href={href} key={key}>
+      <span className="ph-tile__top">
+        <span className="ph-tile__v">{fmtN(value, locale)}</span>
+        <span className="ph-tile__arrow" aria-hidden="true">↗</span>
+      </span>
       <span className="ph-tile__u">{unit}</span>
       <span className="ph-tile__k">{caption}</span>
     </a>
@@ -93,7 +96,7 @@ export default function PantauHero({ hero, locale = 'id' }: { hero: Hero; locale
           ))}
         </ol>
       </nav>
-      <details className="pantau__how ph-story">
+      <details className="pantau__how ph-story" open>
         <summary>{t.storyH}</summary>
         <ol>{t.story(hero, ym.years, ym.months, d).map((s, i) => <li key={i}>{s}</li>)}</ol>
         <p className="muted">{t.presume}</p>

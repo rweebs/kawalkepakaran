@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 072/SOMASI/RW/IX/2026: Two Bank Indonesia Employees (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-072-bank-indonesia-employees-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -60,4 +59,3 @@ The letter was also addressed to Bank Indonesia as the workplace of both men. I 
 Mr. Andres Jerriel Sinabutar and Mr. Andija Rahman Dzikra are invited to respond, correct, or add context, including to state that an account is not theirs. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #LegalNotice #DigitalConduct #CaseRecord
-

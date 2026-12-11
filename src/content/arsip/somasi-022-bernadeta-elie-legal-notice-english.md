@@ -1,11 +1,10 @@
 ---
 title: "Legal Notice No. 022/SOMASI/RW/IV/2026: Bernadeta Elie (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-022-bernadeta-elie-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
-parties: ["bernadeta-elie"]
+parties: ["bernadeta-elie","turner-townsend"]
 trimmed: false
 draft: false
 ---
@@ -49,4 +48,3 @@ I wrote the letter myself, without a lawyer. It cites Art. 27A with Art. 45(4) a
 Ms. Bernadeta Elie is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

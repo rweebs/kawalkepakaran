@@ -1,7 +1,6 @@
 ---
 title: "ANALISIS HUKUM INDEPENDEN — Study Case of Rifqi Naufal Abdjul"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-hukum-independen-study-case-of-rifqi-naufal-abdjul"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Rifqi Naufal Abdjul.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -295,4 +294,4 @@ Mengajukan **gugatan Perbuatan Melawan Hukum** kepada Pengadilan Negeri berdasar
 
 ![Lampiran B-2: @rifqinau (Rifqi Naufal Abdjul) tweet thread 19 Oktober 2023 — "Nunggu gorengan mas @velcrossze" dan "Yg one sided love bang konten tuh" — 768 tayangan](/img/arsip-bf33733af165dafd140acb5b.webp){width=85%}
 
-**#rifqinaufalabdjul #Infraloka #RahmatWibowo #AEGIS**
+**#rifqinaufalabdjul #perusahaan penulis #RahmatWibowo #AEGIS**

@@ -9,7 +9,7 @@ original: true
 ---
 ![Case record: Abil Sudarman, named in Complaint No. 068/ADUAN/RW/09/2026](/img/aduan-068-abil-sudarman-001.png)
 
-*This post explains why I named Mr. Abil Sudarman as reported party T-3 in my public complaint to the Jakarta Regional Police (Polda Metro Jaya) dated 21 September 2026. It is my account, not a police finding or court judgment. I do not assert that he is guilty of any offence. The wider context is in the main post on [Complaint No. 068](https://www.infraloka.co.id/blog/aduan-068-gen-ai-labs-ideafest-public-complaint-english).*
+*This post explains why I named Mr. Abil Sudarman as reported party T-3 in my public complaint to the Jakarta Regional Police (Polda Metro Jaya) dated 21 September 2026. It is my account, not a police finding or court judgment. I do not assert that he is guilty of any offence. The wider context is in the main post on Complaint No. 068.*
 
 ## Why I reported him
 

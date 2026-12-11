@@ -1,7 +1,6 @@
 ---
 title: "Removed From a 121-Member Professional Group Without Warning: My Complaint Against Anthony Tanner and Maria Magdalena"
-sourceUrl: "https://www.infraloka.co.id/blog/whatsapp-group-removal-disability-complaint-anthony-tanner-maria-magdalena"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 ![WhatsApp group info for "AI & Startup Colaboration Meetup & JNexX" showing 121 members](/img/arsip-jnexx-group-info-121-members.webp)
 
-I was a member of a 121-person WhatsApp group that, as far as I could observe, included startup founders, company leaders, and university leadership. I shared information about InfraLoka there. Within days of publicly disclosing that I live with a health condition spectrum traits, I was told in front of the whole group that I "exist" too much, and minutes later I was removed. Nobody had ever contacted me privately before that.
+I was a member of a 121-person WhatsApp group that, as far as I could observe, included startup founders, company leaders, and university leadership. I shared information about the author's company there. Within days of publicly disclosing that I live with a health condition spectrum traits, I was told in front of the whole group that I "exist" too much, and minutes later I was removed. Nobody had ever contacted me privately before that.
 
 I have filed a complaint with the Indonesian National Police. This article documents what happened. It is my account, not a court finding.
 
@@ -30,15 +29,15 @@ A complaint is an allegation. No investigator has reviewed it, no case has been 
 
 ## What happened, in order
 
-1. I joined the group and shared information about InfraLoka.
+1. I joined the group and shared information about the author's company.
 
    ![My "Profile Rahmat Wibowo" document forwarded to the group on 15 September around 16:55](/img/arsip-jnexx-profile-document-shared.webp)
 
 4. Shortly afterward, Maria Magdalena wrote in the group, in Indonesian:
 
-   > “Pak @InfraLoka ini benar-benar eksis ya… tiada hari tanpa posting di group”
+   > “Pak @the author's company ini benar-benar eksis ya… tiada hari tanpa posting di group”
 
-   In English: *“Sir, @InfraLoka really is 'existing' hard, isn't it… not a day goes by without a post in the group.”* I answered lightheartedly with a song lyric.
+   In English: *“Sir, @the author's company really is 'existing' hard, isn't it… not a day goes by without a post in the group.”* I answered lightheartedly with a song lyric.
 
    ![Maria Magdalena's message in the group and my reply](/img/arsip-jnexx-maria-magdalena-eksis-message.webp)
 
@@ -103,7 +102,4 @@ This article does not ask any employer, university, professional body, or law-en
 ## Right of reply and correction policy
 
 Anthony Tanner and Maria Magdalena are invited to send a response, correction, or added context. A substantive response may be published alongside this article, subject to reasonable editing for privacy, safety, and relevance. If reliable evidence shows that any factual statement here is wrong, I will correct it and note the change.
-
-*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://infraloka.co.id)*
-
-#ProfessionalBlacklist #DisabilityRights #MentalHealth #ProfessionalConduct
+ #DisabilityRights #MentalHealth #ProfessionalConduct

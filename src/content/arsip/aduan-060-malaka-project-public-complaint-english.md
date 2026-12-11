@@ -1,7 +1,6 @@
 ---
 title: "Public Complaint No. 060/ADUAN/RW/09/2026: Malaka Project and \"Perguruan Tinggi Malaka\" (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/aduan-060-malaka-project-public-complaint-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "aduan"
 status: "tidak-diketahui"
@@ -50,4 +49,3 @@ The complaint is candid that some elements are not met. It says that, to my know
 Malaka Project, Mr. Ferry Irwandi and Mr. Sabda Putra Subekti are invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, including that a licence or legal entity exists, I will correct it and note the change.
 
 #PublicComplaint #HigherEducation #Regulation #DigitalConduct #CaseRecord
-

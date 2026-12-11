@@ -1,0 +1,10 @@
+---
+import Page from '../../../kasus/artikel/[slug].astro';
+import { arsipStaticPaths } from '../../../../lib/arsip';
+
+export async function getStaticPaths() {
+  return arsipStaticPaths('en');
+}
+const { entry, shortTitle } = Astro.props;
+---
+<Page entry={entry} shortTitle={shortTitle} locale="en" />

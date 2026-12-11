@@ -1,7 +1,6 @@
 ---
 title: "Case Record: Dimas Agung Hendarto and the LinkedIn Condition"
-sourceUrl: "https://www.infraloka.co.id/blog/dimas-agung-hendarto-hsp-lawyer-case-record-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"

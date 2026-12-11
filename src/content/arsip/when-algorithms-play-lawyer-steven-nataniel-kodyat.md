@@ -1,7 +1,6 @@
 ---
 title: "When Algorithms Play Lawyer : Steven Nataniel Kodyat"
-sourceUrl: "https://www.infraloka.co.id/blog/when-algorithms-play-lawyer-steven-nataniel-kodyat"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -157,4 +156,4 @@ The case documented here illustrates in granular detail what happens when this d
 
 If you are facing a formal legal proceeding, get a licensed attorney. Use AI to help you understand the landscape. Do not let AI navigate it for you. The stakes are too high for the machine to drive.
 
-#ArtificialIntelligence#LegalTech#AIRisk#IndonesiaLaw#UUITE#Defamation#AIGovernance#LegalAI#DigitalLaw#TechPolicy#AIEthics#LegalCompliance#StartupIndonesia#Infraloka#AIResponsibility#UUPDP
+#ArtificialIntelligence#LegalTech#AIRisk#IndonesiaLaw#UUITE#Defamation#AIGovernance#LegalAI#DigitalLaw#TechPolicy#AIEthics#LegalCompliance#StartupIndonesia#the author's company#AIResponsibility#UUPDP

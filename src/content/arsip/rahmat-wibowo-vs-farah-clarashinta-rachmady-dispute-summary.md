@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Farah Clarashinta Rachmady: A Legal Notice Over Alleged Defamation Across Two Incidents (2023 and 2026)"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-farah-clarashinta-rachmady-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -44,4 +43,3 @@ I set a deadline of 3 September 2026 for a response. I'm documenting this disput
 I'm not a lawyer, and nothing in this post is a finding of fact. If Ms. Rachmady or Python Indonesia responds or disputes any of this, I'm open to updating this account.
 
 #Defamation #DisabilityRights #IndonesiaLaw #LegalNotice #Somasi #OnlineHarassment
-

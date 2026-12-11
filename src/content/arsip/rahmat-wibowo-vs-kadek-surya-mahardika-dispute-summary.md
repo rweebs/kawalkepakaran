@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Kadek Surya Mahardika: A Cyber-Attack and Defamation Dispute"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post describes a formal cease-and-desist letter (Somasi No. 019/SOMASI/RW/VIII/2026) that I sent to Kadek Surya Mahardika, a fellow ITB alumnus who posts on X (Twitter) as @kadeksuryam, on 29 August 2026. This is my account as the person who sent that letter. Kadek Surya Mahardika has not had a chance to respond in this post, and nothing here is a finding of fact, a court ruling, or a conviction. Where I did not witness something directly, I've said so. I'm not a lawyer, and sending a somasi is a private legal notice, not a criminal charge.*
 
-This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/arsip/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Marcello Faria and Maria “Khelli”](/arsip/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english)), [Naufaldi Rafif Satriya](/arsip/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/arsip/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
+This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/kasus/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Marcello Faria and Maria “Khelli”](/kasus/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english)), [Naufaldi Rafif Satriya](/kasus/artikel/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/kasus/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
 
 ## Background
 
@@ -48,4 +47,3 @@ As of publishing this post, I have not received what I would consider a substant
 I'm documenting this because it's a direct, factual account — from my side only — of a legal notice I sent over conduct I believe affected me, and because I believe the underlying sequence of events is relevant to anyone evaluating it.
 
 #DefamationLaw #OnlineHarassment #IndonesiaLaw #ITEDeadline #CyberLaw #Somasi
-

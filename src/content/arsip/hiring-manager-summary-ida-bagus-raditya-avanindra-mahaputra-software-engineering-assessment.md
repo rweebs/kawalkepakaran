@@ -1,7 +1,6 @@
 ---
 title: "Hiring Manager Summary: Ida Bagus Raditya Avanindra Mahaputra — Software Engineering Assessment"
-sourceUrl: "https://www.infraloka.co.id/blog/hiring-manager-summary-ida-bagus-raditya-avanindra-mahaputra-software-engineering-assessment"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -259,4 +258,4 @@ Conditions:
 
 ---
 
-**#HiringManagerSummary #SoftwareEngineeringAssessment #Infraloka #RahmatWibowo**
+**#HiringManagerSummary #SoftwareEngineeringAssessment #the author's company #RahmatWibowo**

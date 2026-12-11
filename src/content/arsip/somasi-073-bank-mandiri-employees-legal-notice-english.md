@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 073/SOMASI/RW/IX/2026: Two Bank Mandiri Employees (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-073-bank-mandiri-employees-legal-notice-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -23,7 +22,7 @@ The letter says that the evidence against Mr. Prakoso is his own writing on X, w
 
 The background is the same as in my other notices: in September 2023 I was dismissed from a probationary role, it became a wide topic on social media, and accounts repeated narratives that belittled me.
 
-1. **Mr. Prakoso (@radittya).** On 22 October 2023 another account wrote that I had criticised my former employer, made a "fuck AWS" video, insulted its HR staff on LinkedIn, and also asked that HR to restore my reputation because I had been blacklisted. On 23 October 2023 at 21:20, @radittya quoted that post with the single word *"Rangkumannya"* ("the summary"), which presented it as a trustworthy recap. That post was viewed 1,688 times. The same day he wrote *"Bang @pandji buat noice doong"*, asking a verified account with a large following to make content of the matter, and that account answered that it did not know who I was (Evidence E-1). I dispute the allegations in the quoted post, and from my screenshots I cannot see that he checked them with me first.
+1. **Mr. Prakoso (@radittya).** On 22 October 2023 another account wrote that I had criticised my former employer, made a "fuck AWS" video, insulted its HR staff on LinkedIn, and also asked that HR to restore my reputation because I had been documented in case records. On 23 October 2023 at 21:20, @radittya quoted that post with the single word *"Rangkumannya"* ("the summary"), which presented it as a trustworthy recap. That post was viewed 1,688 times. The same day he wrote *"Bang @pandji buat noice doong"*, asking a verified account with a large following to make content of the matter, and that account answered that it did not know who I was (Evidence E-1). I dispute the allegations in the quoted post, and from my screenshots I cannot see that he checked them with me first.
 2. **Ms. Rahmadianti ("Zee").** The forum is a Discord community of about 500 members called "Pekerja Kesepian", with a bot for anonymous "confessions". Two anonymous confession posts demeaned me. One described "low individuals with no brains" who "can't survive without a caregiver", linking my blog, and another suggested that someone lying had better not overexplain. I cannot attribute them to her, and I included them only as context. What I attribute to her is this: her account is among five that gave a laughing reaction to one confession post, and on 20 March 2026 at 16:08 she answered a member's message joking that angels are tired of writing things down and should note other people's deeds instead, *"afraid the angel will get stressed too"*, with *"WKWKWKWK NGKAK"* ("hahaha, cracking up"). I read that message as a joke about my habit of documenting other people's conduct and suggesting that I am mentally strained, but the message she reacted to in the list is not visible in my screenshot (Evidence E-2 and E-3).
 3. **Linking the accounts.** I linked the Discord name "Zee" to Ms. Rahmadianti through my earlier records, and her public professional profile lists PT Bank Mandiri and Universitas Brawijaya. The letter says that if the account is not hers she can say so with proof, and that part of the letter is then not directed at her.
 
@@ -59,4 +58,3 @@ The letter was also addressed to PT Bank Mandiri as the workplace of both people
 Mr. Raditya Bagoes Prakoso and Ms. Zahra Aulia Rahmadianti are invited to respond, correct, or add context, including to state that an account is not theirs. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Somasi #Defamation #LegalNotice #DigitalConduct #CaseRecord
-

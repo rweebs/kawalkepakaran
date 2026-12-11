@@ -41,8 +41,9 @@ describe('https-only URLs', () => {
   it.each(['javascript:alert(1)', 'data:text/html,x', 'http://example.com'])('rejects %s as an archive source', (u) => {
     expect(arsipSchema.safeParse({ title: 't', sourceUrl: u, archivedAt: '2026-01-01', lang: 'id', kind: 'catatan' }).success).toBe(false);
   });
-  it('accepts https', () => {
+  it('accepts https and allows omitting sourceUrl', () => {
     expect(arsipSchema.safeParse({ title: 't', sourceUrl: 'https://example.com/x', archivedAt: '2026-01-01', lang: 'id', kind: 'catatan' }).success).toBe(true);
+    expect(arsipSchema.safeParse({ title: 't', archivedAt: '2026-01-01', lang: 'id', kind: 'catatan' }).success).toBe(true);
   });
 });
 

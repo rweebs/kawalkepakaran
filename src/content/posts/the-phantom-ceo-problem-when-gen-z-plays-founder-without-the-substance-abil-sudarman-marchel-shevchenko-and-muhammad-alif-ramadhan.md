@@ -57,7 +57,7 @@ CEO hantu yang masih di tahun kedua Sarjana Teknik Elektro, yang tidak pernah me
 
 ### Apa yang Sebenarnya Dituntut oleh Sebuah Gelar
 
-Ini bukan argumen menentang ambisi. Saya percaya pada tujuan yang berani. Saya membangun Infraloka sambil mengelola tanggung jawab SRE di Pertamina Marine Solution. Saya tahu artinya membangun sambil bekerja. Tetapi ada perbedaan kategoris antara membangun dengan sungguh-sungguh dan memeragakan pembangunan untuk penonton.
+Ini bukan argumen menentang ambisi. Saya percaya pada tujuan yang berani. Saya membangun perusahaan penulis sambil mengelola tanggung jawab SRE di Pertamina Marine Solution. Saya tahu artinya membangun sambil bekerja. Tetapi ada perbedaan kategoris antara membangun dengan sungguh-sungguh dan memeragakan pembangunan untuk penonton.
 
 Gelar CEO tanpa entitas terdaftar bukanlah gelar. Itu cosplay. Klaim pendiri tanpa produk bukan kisah kewirausahaan. Itu kisah branding. Dan pasar Indonesia, para investor yang kini menuntut uji tuntas forensik, para mitra yang pernah terbakar oleh penipuan unicorn, para pemberi kerja yang harus menilai profil-profil ini, mereka semakin mampu membedakannya.
 
@@ -71,7 +71,7 @@ Mereka adalah anak-anak muda di puncak Mount Stupid, dan Lembah Keputusasaan men
 
 Indonesia pantas mendapatkan pendiri yang membangun. Bukan pendiri yang memposting.
 
-**#StartupIndonesia #GenZ #Kepemimpinan #DunningKruger #InflasiKredensial #EkosistemStartup #Kewirausahaan #CEOHantu #TeknologiIndonesia #Akuntabilitas #eFishery #EkonomiKepercayaan #RahmatanLilAlamin #Infraloka**
+**#StartupIndonesia #GenZ #Kepemimpinan #DunningKruger #InflasiKredensial #EkosistemStartup #Kewirausahaan #CEOHantu #TeknologiIndonesia #Akuntabilitas #eFishery #EkonomiKepercayaan #RahmatanLilAlamin**
 
 **Referensi**
 

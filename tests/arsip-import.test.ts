@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { arsipSchema, klaimSchema, pakarSchema } from '../src/lib/schemas';
 import {
-  parseSlugs, parseRules, partiesFor, kindFor, langFor, titleFrom, stripTitle, rewriteImages, holdFlags, trimMentions, trimMedical, releaseByTrimming, statusFor, slugify, frontmatter, pakarFromParty, klaimFromDocument, klaimId, imageName, rewriteLinks,
+  parseSlugs, parseRules, partiesFor, kindFor, langFor, titleFrom, stripTitle, rewriteImages, holdFlags, trimMentions, trimMedical, releaseByTrimming, statusFor, slugify, frontmatter, pakarFromParty, klaimFromDocument, klaimId, imageName, rewriteLinks, sanitizeSlug, stripInfraloka, sanitizeKuhp, kuhpFlags,
 } from '../scripts/arsip-lib.mjs';
 
 const SLUGS_SRC = `export const professionalBlacklistSlugs = new Set<string>([
@@ -151,17 +151,19 @@ describe('trimMentions', () => {
 });
 
 describe('links inside copied posts', () => {
-  const known = new Set(['known-post']);
-  it('sends a /blog link to the archive copy when the post was copied, and to the original blog when it was not', () => {
-    const r = rewriteLinks('See [a](/blog/known-post) and [b](/blog/other-post).', known);
-    expect(r).toContain('[a](/arsip/artikel/known-post)');
-    expect(r).toContain('[b](https://www.infraloka.co.id/blog/other-post)');
+  const known = new Map([['known-post', 'known-post'], ['old-infraloka-post', 'old-post']]);
+  it('sends a /blog link to /kasus/artikel/<sanitized> when copied, and strips the link when not copied (zero infraloka.co.id)', () => {
+    const r = rewriteLinks('See [a](/blog/known-post), [c](/blog/old-infraloka-post), and [b](/blog/other-post).', known);
+    expect(r).toContain('[a](/kasus/artikel/known-post)');
+    expect(r).toContain('[c](/kasus/artikel/old-post)');
+    expect(r).toContain('and b.');
+    expect(r).not.toContain('infraloka');
   });
   it('turns a /in/ link into a LinkedIn address', () => {
     expect(rewriteLinks('[p](/in/jeff-johnson-0b6a341a/)', known)).toBe('[p](https://www.linkedin.com/in/jeff-johnson-0b6a341a/)');
   });
-  it('sends any other root-relative link to the original site', () => {
-    expect(rewriteLinks('[x](/somewhere/else)', known)).toBe('[x](https://www.infraloka.co.id/somewhere/else)');
+  it('de-links any other unknown root-relative link instead of pointing to infraloka.co.id', () => {
+    expect(rewriteLinks('[x](/somewhere/else)', known)).toBe('x');
   });
   it('leaves images, external links, anchors, mail links and plain relative links alone', () => {
     const t = '![i](/img/arsip-x.webp) [e](https://example.org/a) [h](#top) [m](mailto:a@b.co) [r](notes.md)';
@@ -169,9 +171,54 @@ describe('links inside copied posts', () => {
   });
 });
 
+describe('sanitizeSlug', () => {
+  it('removes infraloka, blacklist, and conclusory slurs from slugs', () => {
+    expect(sanitizeSlug('aegis-critical-profile-assessment-of-rahmat-wibowo-from-infraloka')).toBe('aegis-critical-profile-assessment-of-rahmat-wibowo');
+    expect(sanitizeSlug('oxium-s-claims-under-pressure-blacklist-report')).toBe('oxium-s-claims-under-pressure-report');
+    expect(sanitizeSlug('company-x-scammer-fraud-case')).not.toMatch(/scammer|fraud|blacklist|infraloka/);
+    expect(sanitizeSlug('daftar-hitam-penipu-kriminal')).not.toMatch(/daftar-hitam|penipu|kriminal/);
+  });
+});
+
+describe('stripInfraloka', () => {
+  it('removes InfraLoka attribution footers, URLs, and inline brand mentions', () => {
+    const md = [
+      'Intro mentioning InfraLoka and [our site](https://www.infraloka.co.id/story).',
+      '',
+      'Contact admin@infraloka.co.id or visit https://infraloka.com/blog/test.',
+      '',
+      '*Published by Rahmat Wibowo, InfraLoka — [infraloka.co.id](https://www.infraloka.co.id)*',
+    ].join('\n');
+    const out = stripInfraloka(md, 'en');
+    expect(out.toLowerCase()).not.toContain('infraloka');
+    expect(out).toContain('our site');
+    expect(out).not.toContain('Published by Rahmat Wibowo');
+  });
+});
+
+describe('KUHP Pasal 433/434/441 sanitization and red-flag scanner', () => {
+  it('neutralizes #ProfessionalBlacklist hashtags and unhedged criminal labels while keeping statutory citations intact', () => {
+    const title = sanitizeKuhp('Professional Blacklist: Acme Fraud and Scammer Report', { isTitle: true });
+    expect(title.toLowerCase()).not.toContain('blacklist');
+    expect(title.toLowerCase()).not.toContain('scammer');
+
+    const body = sanitizeKuhp('Berdasarkan UU No. 1 Tahun 2023 KUHP Pasal 433 dan Pasal 434.\n\n#ProfessionalBlacklist #DaftarHitam');
+    expect(body).toContain('UU No. 1 Tahun 2023 KUHP Pasal 433 dan Pasal 434');
+    expect(body).not.toMatch(/#ProfessionalBlacklist|#DaftarHitam/i);
+  });
+
+  it('holds unhedged criminal guilt claims and personal/family smears while passing attributed public-record documentation', () => {
+    expect(kuhpFlags('Budi Santoso is a scammer and criminal who stole money.').action).toBe('hold');
+    expect(kuhpFlags('Budi Santoso adalah penipu ulung dan bajingan.').action).toBe('hold');
+    expect(kuhpFlags('Istrinya dan anak-anaknya semua memalukan dan tidak bermoral.').action).toBe('hold');
+    expect(kuhpFlags('According to police complaint LP/123/2025, the author filed a report regarding alleged misrepresentation under UU No. 1 Tahun 2023 Pasal 433.').action).toBe('pass');
+    expect(kuhpFlags('Catatan ini memuat pendapat penulis berdasarkan dokumen somasi dan tangkapan layar publik.').action).toBe('pass');
+  });
+});
+
 describe('publishing', () => {
   it('writes draft: false only when asked, and draft: true otherwise', () => {
-    const base = { title: 'T', slug: 's', lang: 'en', kind: 'somasi', status: 'dikirim', parties: [], trimmed: false, archivedAt: '2026-10-10' };
+    const base = { title: 'T', lang: 'en', kind: 'somasi', status: 'dikirim', parties: [], trimmed: false, archivedAt: '2026-10-10' };
     expect(frontmatter(base)).toContain('draft: true');
     expect(frontmatter({ ...base, draft: false })).toContain('draft: false');
   });
@@ -197,14 +244,15 @@ describe('generated records', () => {
     return o;
   };
   const fm = frontmatter({
-    title: 'Legal Notice No. 046: "Ibrahim" & Co', slug: 'somasi-046-x', lang: 'en', kind: 'somasi', status: 'dikirim',
+    title: 'Legal Notice No. 046: "Ibrahim" & Co', lang: 'en', kind: 'somasi', status: 'dikirim',
     parties: ['govtech-edu', 'ibrahim-arief'], trimmed: true, archivedAt: '2026-10-10',
   });
-  it('writes frontmatter that the archive schema accepts, with a draft flag and the original address', () => {
+  it('writes frontmatter that the archive schema accepts, with a draft flag and no infraloka sourceUrl', () => {
     const o = read(fm);
     expect(arsipSchema.safeParse(o).success).toBe(true);
     expect(o.draft).toBe(true);
-    expect(o.sourceUrl).toBe('https://www.infraloka.co.id/blog/somasi-046-x');
+    expect(o.sourceUrl).toBeUndefined();
+    expect(fm.toLowerCase()).not.toContain('infraloka');
     expect(o.trimmed).toBe(true);
     expect(o.parties).toEqual(['govtech-edu', 'ibrahim-arief']);
   });

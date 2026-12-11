@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 048/SOMASI/RW/IX/2026: Andriy Hadinata and Ecommurz (English Translation of the Indonesian Letter)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-048-ecommurz-andriy-hadinata-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -111,7 +110,6 @@ I offered settlement discussion by email. If unmet, I stated I would file two se
 
 Mr. Andriy Hadinata, Ecommurz and Penerbit Buku Kompas are each invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-See also [Rahmat Wibowo vs. Ecommurz](/arsip/artikel/rahmat-wibowo-vs-ecommurz-hrd-labor-dispute).
+See also [Rahmat Wibowo vs. Ecommurz](/kasus/artikel/rahmat-wibowo-vs-ecommurz-hrd-labor-dispute).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DisabilityRights
-

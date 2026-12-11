@@ -1,7 +1,6 @@
 ---
 title: "A Fair Review of a Mentor's Own Site: gedearya.com by I Gede Arya Raditya Parameswara"
-sourceUrl: "https://www.infraloka.co.id/blog/a-fair-review-of-a-mentor-s-own-site-gedearya-com-by-i-gede-arya-raditya-parameswara"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -19,7 +18,7 @@ A mentor's homepage is the promise a prospective mentee reads first. This post r
 
 ## Disclosure and scope
 
-This post is independent. It does not depend on my earlier report on the same site, [Unauthorized Commercial Use of International Trademarks: Study Case of I Gede Arya Raditya Parameswara](/arsip/artikel/unauthorized-commercial-use-of-international-trademarks-study-case-of-i-gede-arya-raditya-parameswara), which is a legal analysis with an adversarial framing. That report asks whether displaying logos is a legal violation. This one asks a simpler question: how well does the site serve a visitor, and does the evidence match the claim?
+This post is independent. It does not depend on my earlier report on the same site, [Unauthorized Commercial Use of International Trademarks: Study Case of I Gede Arya Raditya Parameswara](/kasus/artikel/unauthorized-commercial-use-of-international-trademarks-study-case-of-i-gede-arya-raditya-parameswara), which is a legal analysis with an adversarial framing. That report asks whether displaying logos is a legal violation. This one asks a simpler question: how well does the site serve a visitor, and does the evidence match the claim?
 
 Several images below were collected by other people and posted on social media, including pages from a 33-page complaint and posts by third parties. I did not create them and could not authenticate every one. I include them so you can see the source for yourself, and I state in each caption what the image does and does not show. I make no finding on anything a third party alleges about him. The spelling "Parameswara" follows the name in his own LinkedIn message; some sources spell it "Prameswara."
 
@@ -130,4 +129,3 @@ I did not use any of these to assess the site or the mentoring. Employment terms
 Mr. I Gede Arya Raditya Parameswara is invited to respond, correct, or add context, for instance the number and definition of placements behind the homepage claim, whether the logo grid reflects mentee outcomes, current PageSpeed results, or fixes already made. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
 #Mentoring #PageSpeed #CoreWebVitals #Accessibility #ProfessionalReview
-

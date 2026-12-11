@@ -64,7 +64,7 @@ export const PARVAS_EN: Record<string, ParvaEn> = {
   'somasi-kedua': {
     title: 'The Second Warning',
     episode: 'A second warning before the battle continues.',
-    paragraphs: ['I published the second warning letter and put my articles on the InfraLoka blog so that the documentation is kept in one place.'],
+    paragraphs: ['I published the second warning letter and put my articles on my personal blog so that the documentation is kept in one place.'],
   },
   'kurukshetra-digital': {
     title: 'Digital Kurukshetra',

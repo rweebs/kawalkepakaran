@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 028/SOMASI/RW/VIII/2026: Galih Indra Firmansyah (English Translation of the Indonesian Letter)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-028-galih-indra-firmansyah-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -78,7 +77,6 @@ I said I was open to a written settlement discussion within the deadline. If he 
 
 Mr. Galih Indra Firmansyah is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-See also the earlier summary, [Rahmat Wibowo vs. Galih Indra Firmansyah](/arsip/artikel/rahmat-wibowo-vs-galih-indra-firmansyah-dispute-summary).
+See also the earlier summary, [Rahmat Wibowo vs. Galih Indra Firmansyah](/kasus/artikel/rahmat-wibowo-vs-galih-indra-firmansyah-dispute-summary).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

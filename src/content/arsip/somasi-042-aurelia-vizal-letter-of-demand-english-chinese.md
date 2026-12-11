@@ -1,7 +1,6 @@
 ---
 title: "Letter of Demand No. 042/SOMASI/RW/VIII/2026: Aurelia Vizal (English + 中文 律師函)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-042-aurelia-vizal-letter-of-demand-english-chinese"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -97,7 +96,6 @@ Because Ms. Vizal is physically in Taiwan, the letter also explained, in English
 
 Ms. Aurelia Vizal is invited to respond, correct, or add context; a substantive reply may be published alongside this article, edited only for privacy, safety and relevance. 歡迎 Aurelia Vizal 女士回應、更正或補充說明，實質回應得於本文旁刊登，僅為隱私、安全及相關性而作必要編輯。
 
-English-only edition: [Letter of Demand No. 042 (English)](/arsip/artikel/somasi-042-aurelia-vizal-letter-of-demand-english).
+English-only edition: [Letter of Demand No. 042 (English)](/kasus/artikel/somasi-042-aurelia-vizal-letter-of-demand-english).
 
 #Somasi #律師函 #Defamation #LegalNotice #Taiwan
-

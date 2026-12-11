@@ -1,7 +1,6 @@
 ---
 title: "Fomo Employer Label “Unit4”: Case Record and Notice"
-sourceUrl: "https://www.infraloka.co.id/blog/fomo-employer-label-unit4-case-record-and-notice"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -32,7 +31,7 @@ Measured against the articles mapped in my case analysis (KUHP Articles 433, 434
 
 ## Legal basis
 
-The articles I rely on are quoted in full, in Indonesian with an English translation, in a separate post: [Legal Basis: KUHP 2023 and the 2024 ITE Law](/arsip/artikel/legal-basis-kuhp-2023-and-uu-ite-2024-defamation-threats-cyberbullying-and-corporate-liability-english). In short:
+The articles I rely on are quoted in full, in Indonesian with an English translation, in a separate post: [Legal Basis: KUHP 2023 and the 2024 ITE Law](/kasus/artikel/legal-basis-kuhp-2023-and-uu-ite-2024-defamation-threats-cyberbullying-and-corporate-liability-english). In short:
 
 - **ITE Law, as amended by Law No. 1 of 2024:** Article 27A (defamation by electronic means) with Article 45 paragraphs (4) to (7), including the complaint requirement and the exceptions for public interest and self-defence. It applied from 2 January 2024 until the KUHP took effect.
 - **KUHP (Law No. 1 of 2023, in force since 2 January 2026):** Articles 433 to 438 and 440 to 442 on defamation, slander and insult, and Article 483 on threats.

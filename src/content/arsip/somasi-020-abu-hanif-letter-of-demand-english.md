@@ -1,7 +1,6 @@
 ---
 title: "Letter of Demand No. 020/SOMASI/RW/VIII/2026: Abu Hanif Muhammad Syarubany (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-020-abu-hanif-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -83,7 +82,6 @@ I said I was open to an amicable settlement in good faith by email. If he did no
 
 Mr. Abu Hanif Muhammad Syarubany is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-This letter also exists in a bilingual English and Korean edition: [Letter of Demand No. 020 (English + 한국어)](/arsip/artikel/somasi-020-abu-hanif-letter-of-demand-english-korean).
+This letter also exists in a bilingual English and Korean edition: [Letter of Demand No. 020 (English + 한국어)](/kasus/artikel/somasi-020-abu-hanif-letter-of-demand-english-korean).
 
 #Somasi #Defamation #ITELaw #LegalNotice #DigitalConduct
-

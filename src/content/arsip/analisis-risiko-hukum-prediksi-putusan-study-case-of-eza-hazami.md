@@ -1,7 +1,6 @@
 ---
 title: "Analisis Risiko Hukum & Prediksi Putusan — Study Case of Eza Hazami"
-sourceUrl: "https://www.infraloka.co.id/blog/analisis-risiko-hukum-prediksi-putusan-study-case-of-eza-hazami"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "id"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *A comprehensive AEGIS legal research investigation and case audit regarding Eza Hazami.*
 
-**RAHMAT WIBOWO | INFRALOKA LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
+**RAHMAT WIBOWO | perusahaan penulis LEGAL RESEARCH | PT INFRASTRUKTUR DIGITAL NUSANTARA**
 
 ---
 
@@ -313,4 +312,4 @@ Laporan ini adalah analisis independen berdasarkan penelitian hukum dan sejarah 
 **Kasus:** Eza Hazami (@ezash, Single Tweet, 213.2k Views)  
 **Status Dokumen:** Analisis Independen (Tidak Menggantikan Nasihat Advokat Berlisensi)
 
-**#ezahazami #Infraloka #RahmatWibowo #AEGIS**
+**#ezahazami #perusahaan penulis #RahmatWibowo #AEGIS**

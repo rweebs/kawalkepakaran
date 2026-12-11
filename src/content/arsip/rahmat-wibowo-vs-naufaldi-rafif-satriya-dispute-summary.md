@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Naufaldi Rafif Satriya: A Cease-and-Desist Over Public Mockery and Defamation Allegations"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-naufaldi-rafif-satriya-dispute-summary"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -15,7 +14,7 @@ draft: false
 
 *This post describes a formal legal notice (Somasi No. 026/SOMASI/RW/VIII/2026) I sent to Naufaldi Rafif Satriya, who posts on X (Twitter) as @F2aldi, on 29 August 2026. This is a cease-and-desist letter, not a police report or a court filing — no criminal report or civil lawsuit has been filed as of this writing, and none of what follows is a finding of fact or guilt. Naufaldi has not had a chance to respond in this post. Everything below is my account of what I experienced and what I believe the evidence shows, written in the hope of an amicable resolution before any further legal step becomes necessary.*
 
-This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/arsip/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/arsip/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello Faria and Maria “Khelli”](/arsip/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/arsip/artikel/somasi-017-marcello-faria-letter-of-demand-english)), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/arsip/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
+This is one of several related cease-and-desist letters I sent to individual ITB alumni over the same underlying pattern of posts; see also [Aria Ghora Prabono](/kasus/artikel/rahmat-wibowo-vs-aria-ghora-prabono-defamation-cease-and-desist), [Kadek Surya Mahardika](/kasus/artikel/rahmat-wibowo-vs-kadek-surya-mahardika-dispute-summary), [Marcello Faria and Maria “Khelli”](/kasus/artikel/rahmat-wibowo-vs-marcello-and-kelli-dispute-summary) (and his [letter of demand No. 017](/kasus/artikel/somasi-017-marcello-faria-letter-of-demand-english)), and my [broader summary of the coordinated ITB alumni group cease-and-desist](/kasus/artikel/rahmat-wibowo-vs-coordinated-itb-alumni-group-legal-dispute-summary).
 
 ## Who this is about
 
@@ -57,4 +56,3 @@ As of this writing, I have not filed a criminal report or a civil lawsuit agains
 I'm documenting this because it's a direct, factual account of a step I've taken in a dispute I believe is legitimate, and because I think anyone evaluating this situation should have access to what actually happened rather than only the allegations that have circulated about me.
 
 #IndonesiaLaw #Defamation #KUHPBaru #OnlineHarassment #CeaseAndDesist #DigitalRights
-

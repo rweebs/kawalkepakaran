@@ -1,7 +1,6 @@
 ---
 title: "Rahmat Wibowo vs. Nomni AI (PT Nomnie Technologies Indonesia, formerly Liven.love): Case Summary"
-sourceUrl: "https://www.infraloka.co.id/blog/rahmat-wibowo-vs-pt-nomnie-technologies-indonesia-nomni-ai-formerly-liven-love"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "ringkasan"
 status: "tidak-diketahui"
@@ -13,7 +12,7 @@ draft: false
 
 ![](/img/arsip-c7c1488e73f8190daa4e502d.webp)
 
-*A short summary of my labor dispute with Nomni AI (nomni.ai), PT Nomnie Technologies Indonesia, formerly Liven.love. For the full account, see [My Labor Dispute with PT Nomnie Technologies Indonesia](/arsip/artikel/aegis-investigative-report-rahmat-wibowo-vs-pt-nomnie-technologies-indonesia-nomni-ai-labor-dispute-panel-verdict).*
+*A short summary of my labor dispute with Nomni AI (nomni.ai), PT Nomnie Technologies Indonesia, formerly Liven.love. For the full account, see [My Labor Dispute with PT Nomnie Technologies Indonesia](/kasus/artikel/aegis-investigative-report-rahmat-wibowo-vs-pt-nomnie-technologies-indonesia-nomni-ai-labor-dispute-panel-verdict).*
 
 ## Summary
 

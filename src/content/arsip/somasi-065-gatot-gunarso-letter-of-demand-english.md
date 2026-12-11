@@ -1,7 +1,6 @@
 ---
 title: "Legal Notice No. 065/SOMASI/RW/IX/2026: Gatot Gunarso (English Edition)"
-sourceUrl: "https://www.infraloka.co.id/blog/somasi-065-gatot-gunarso-letter-of-demand-english"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "somasi"
 status: "dikirim"
@@ -77,7 +76,6 @@ Alongside the notice I filed an ethics and student-conduct report (No. 066/PENGA
 
 Mr. Gatot Gunarso is invited to respond, correct, or add context. A substantive reply may be published alongside this article, edited only for privacy, safety and relevance. If reliable evidence shows any statement here is wrong, I will correct it and note the change.
 
-This letter also exists in a bilingual English and Chinese edition: [Legal Notice No. 065 (English + 中文)](/arsip/artikel/somasi-065-gatot-gunarso-letter-of-demand-english-chinese).
+This letter also exists in a bilingual English and Chinese edition: [Legal Notice No. 065 (English + 中文)](/kasus/artikel/somasi-065-gatot-gunarso-letter-of-demand-english-chinese).
 
 #Somasi #Defamation #ITELaw #LegalNotice #AcademicIntegrity
-

@@ -1,7 +1,6 @@
 ---
 title: "The Ibam Files: A Logical Fallacy Audit of the #KawalIbam Campaign"
-sourceUrl: "https://www.infraloka.co.id/blog/the-ibam-files-a-logical-fallacy-audit-of-the-kawalibam-campaign"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "analisis"
 status: "tidak-diketahui"
@@ -17,7 +16,7 @@ draft: false
 
 ## Background
 
-This is one of several pieces I've written about this dispute, each covering a different angle: a [legal risk analysis](/arsip/artikel/analisis-risiko-hukum-prediksi-putusan-study-case-of-ibrahim-arief), a [formal legal assessment](/arsip/artikel/aegis-legal-assessment-study-case-of-kawal-ibam), a look at [the "Kawal Ibam" narrative beyond salary](/arsip/artikel/beyond-salary-the-kawal-ibam-narrative-study-case-of-ibrahim-arief), and [a field guide to the playing-victim pattern](/arsip/artikel/the-art-of-playing-victim-a-field-guide-to-manufactured-innocence-study-case-of-ibrahim-arief-kawal-ibam). This post focuses specifically on the logical fallacies in the public statements themselves.
+This is one of several pieces I've written about this dispute, each covering a different angle: a [legal risk analysis](/kasus/artikel/analisis-risiko-hukum-prediksi-putusan-study-case-of-ibrahim-arief), a [formal legal assessment](/kasus/artikel/aegis-legal-assessment-study-case-of-kawal-ibam), a look at [the "Kawal Ibam" narrative beyond salary](/kasus/artikel/beyond-salary-the-kawal-ibam-narrative-study-case-of-ibrahim-arief), and [a field guide to the playing-victim pattern](/kasus/artikel/the-art-of-playing-victim-a-field-guide-to-manufactured-innocence-study-case-of-ibrahim-arief-kawal-ibam). This post focuses specifically on the logical fallacies in the public statements themselves.
 
 I'm a private individual who has never had an employment relationship, a reporting relationship, or a performance-review relationship with Ibrahim Arief. Starting around September 2023, I became the subject of public commentary from him and his associates: a "toxic talent" label, a personal "never-hire list" that named me, and a threat to invoke Indonesia's ITE Law (Article 45B) against anyone who repeated criticism of him. Separately, he has repeatedly promoted an offering letter from a UK-based entity his own campaign material refers to as "Facebook London" as a career credential, despite never having worked there. He later became a defendant in a Chromebook and device-management procurement corruption case unrelated to our dispute. The #KawalIbam campaign, built mostly on third-party testimonials rather than case facts, ran alongside that legal process.
 
@@ -60,7 +59,7 @@ I'm a private individual who has never had an employment relationship, a reporti
 
 Ten distinct fallacy types recur across a compressed seven-week span (September–November 2023). None of them engage with the one kind of evidence that could actually settle the underlying dispute cheaply — Indonesian court records, which are public. The consistent substitute for that evidence was a signal of authority, a threat, or a reframing.
 
-As a side technical note (verified, not opinion): an independent Google PageSpeed Insights audit of kawalibam.org on 7 September 2026 recorded scores of 81/100 (mobile) and 77/100 (desktop), with Core Web Vitals failing on Cumulative Layout Shift. For comparison, the same audit of infraloka.co.id on the same date scored 94/100 (mobile) and 99/100 (desktop). Both figures are independently checkable through PageSpeed Insights and are included as technical data, not a judgment of any individual's ability.
+As a side technical note (verified, not opinion): an independent Google PageSpeed Insights audit of kawalibam.org on 7 September 2026 recorded scores of 81/100 (mobile) and 77/100 (desktop), with Core Web Vitals failing on Cumulative Layout Shift. For comparison, the same audit of the author's notes on the same date scored 94/100 (mobile) and 99/100 (desktop). Both figures are independently checkable through PageSpeed Insights and are included as technical data, not a judgment of any individual's ability.
 
 ## What happened next
 
@@ -87,4 +86,3 @@ Separately, I've compiled a formal complaint over the pattern described above, c
 Honestly, I still find it hard to understand how someone who never worked with me, was never my manager, and never had a single direct professional interaction with me could feel entitled to publicly judge my capability, put my name on a personal list, and label me "toxic talent." I'm not writing this out of anger — it's disappointment, at how easily someone's reputation can be put at risk by people who don't actually know them. The impact on me was real: what should have been a private matter connected to my termination from AWS turned into something repeatedly attached to my name in public. It took me about a year and a half, including therapy, to recover and return to functioning fully in society in early 2026. Some seniors and fellow alumni have suggested resolving this amicably through *tabayyun* (mutual clarification) first — advice I respect and remain open to. I believe reconciliation is always possible between people who once genuinely knew each other, because misunderstanding is human and any of us, including me, can be wrong. But when a judgment repeats from 2023 into 2024 with no real relationship or interaction behind it at any point, what's left for me isn't anger — it's a sense of loss over a process that could have been resolved better, earlier, and with more good faith on both sides.
 
 #LogicalFallacies #KawalIbam #IbrahimArief #IndonesiaLaw #DefamationLaw #DisabilityRights
-

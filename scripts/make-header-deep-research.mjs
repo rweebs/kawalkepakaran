@@ -52,7 +52,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <text x="${W / 2}" y="96" text-anchor="middle" fill="#f59e0b" font-family="${FONT}" font-size="26" font-weight="700" letter-spacing="6">LAPORAN RISET MENDALAM</text>
   <text x="${W / 2}" y="152" text-anchor="middle" fill="#f8fafc" font-family="${FONT}" font-size="54" font-weight="800">Verifikasi Kredensial Berskala Keyakinan</text>
 
-  ${card(110, 'Subjek A', 'Infraloka', '#38bdf8')}
+  ${card(110, 'Subjek A', 'Rahmat Wibowo', '#38bdf8')}
   ${card(W - 510, 'Subjek B', 'ASSAI', '#f59e0b')}
 
   <g>
@@ -76,7 +76,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
   <rect x="260" y="690" width="1152" height="80" rx="40" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="2"/>
   <text x="${W / 2}" y="742" text-anchor="middle" fill="#e2e8f0" font-family="${FONT}" font-size="30" font-weight="600">Kerangka bukti yang sama diterapkan pada kedua subjek</text>
 
-  <text x="${W / 2}" y="850" text-anchor="middle" fill="#94a3b8" font-family="${FONT}" font-size="24">Rahmat Wibowo (Infraloka) vs. Abil Sudarman (ASSAI) · pendapat penulis, bukan putusan</text>
+  <text x="${W / 2}" y="850" text-anchor="middle" fill="#94a3b8" font-family="${FONT}" font-size="24">Rahmat Wibowo vs. Abil Sudarman (ASSAI) · pendapat penulis, bukan putusan</text>
 </svg>`;
 
 await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(OUT);

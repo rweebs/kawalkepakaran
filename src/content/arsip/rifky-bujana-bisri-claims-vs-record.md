@@ -1,7 +1,6 @@
 ---
 title: "Rifky Bujana Bisri and Netra Runtime: Claims vs the Verifiable Record"
-sourceUrl: "https://www.infraloka.co.id/blog/rifky-bujana-bisri-claims-vs-record"
-archivedAt: 2026-11-08
+archivedAt: 2026-12-11
 lang: "en"
 kind: "catatan"
 status: "tidak-diketahui"
@@ -61,7 +60,7 @@ Rifky Bujana Bisri (Instagram and Threads handle rifkybujanabisri) presents hims
 - The author is a participant in the Threads exchange and has a conflict of interest. The assessment above does not rely on that reply.
 - Photographs (including the profile photo in the LinkedIn header) and the handles of other people visible in the original screenshots were left out on purpose and are not reproduced. The Instagram post is shown as transcribed text.
 - Only what the sources show is claimed. Where something cannot be checked, the post says it is not verifiable.
-- Rifky Bujana Bisri, or anyone acting for Netra Runtime, may reply or request a correction at [admin@infraloka.co.id](mailto:admin@infraloka.co.id), including to explain the education entry, the scholarship status or what Netra Runtime does. Verified replies and corrections will be published here.
+- Rifky Bujana Bisri, or anyone acting for Netra Runtime, may reply or request a correction at [[redacted]](mailto:[redacted]), including to explain the education entry, the scholarship status or what Netra Runtime does. Verified replies and corrections will be published here.
 
 ## Sources
 
